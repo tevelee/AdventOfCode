@@ -22,6 +22,24 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "AoC-2026",
+            dependencies: [
+                .target(name: "Utils"),
+                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
+            ],
+            path: "Sources/2026",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2026-Tests",
+            dependencies: ["AoC-2026"],
+            path: "Tests/2026",
+            resources: (1...12).map { .copy("Resources/2026_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
             name: "AoC-2025",
             dependencies: [
                 .target(name: "Utils"),

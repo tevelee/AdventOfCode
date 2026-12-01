@@ -12,10 +12,10 @@ struct FetchEvents: AsyncParsableCommand {
     var path: String
 
     @Option(name: .long)
-    var start = 2015
+    var start = 2026
 
     @Option(name: .long)
-    var end = 2024
+    var end = 2026
 
     @Option(name: .long)
     var session: String?
@@ -45,7 +45,8 @@ struct FetchEvents: AsyncParsableCommand {
     mutating func run() async throws {
         authenticateSession()
         for year in start...end {
-            for day in 1...25 {
+            let days = year < 2025 ? 25 : 12
+            for day in 1...days {
                 let id = ID(year: year, day: day)
                 if downloadInputs {
                     if try await !downloadInput(for: id) {
