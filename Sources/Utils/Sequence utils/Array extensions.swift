@@ -24,4 +24,8 @@ extension Sequence {
             }
         }
     }
+
+    @inlinable public func frequencies() -> [Element: Int] where Element: Hashable {
+        reduce(into: [:]) { $0[$1, default: 0] += 1 } // more optimal .grouped(by: \.self).mapValues(\.count)
+    }
 }

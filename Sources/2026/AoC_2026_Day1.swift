@@ -15,7 +15,7 @@ public final class AoC_2026_Day1 {
         productOfTop3(by: >)
     }
     
-    private lazy var frequencies = ids.grouped(by: \.self).mapValues(\.count)
+    private lazy var frequencies = ids.frequencies()
     private func productOfTop3(by order: (Int, Int) -> Bool) -> Int {
         frequencies.max(count: 3) { order($0.value, $1.value) }.product(of: \.key)
     }
