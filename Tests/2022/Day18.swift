@@ -1,0 +1,42 @@
+import AoC_2022
+import Testing
+
+private typealias CurrentPuzzle = AoC_2022_Day18
+extension CurrentPuzzle: Puzzle {}
+
+private struct Day18 {
+    private let example: Input = """
+    2,2,2
+    1,2,2
+    3,2,2
+    2,1,2
+    2,3,2
+    2,2,1
+    2,2,3
+    2,2,4
+    2,2,6
+    1,2,5
+    3,2,5
+    2,1,5
+    2,3,5
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 64)
+    }
+
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 58)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 4460)
+        #expect(try await problem.solvePart2() == 2498)
+    }
+}

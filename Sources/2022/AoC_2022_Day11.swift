@@ -2,22 +2,22 @@ import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day11 {
-    let input: Input
+    private let startingMonkeys: [Monkey]
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        startingMonkeys = try input.wholeInput.paragraphs.map { try Self.parse(string: $0.joined(separator: "\n")) }
     }
 
-    public func solvePart1() throws -> Int {
-        try run(rounds: 20) { Int($0 / 3) }
+    public func solvePart1() -> Int {
+        run(rounds: 20) { Int($0 / 3) }
     }
 
-    public func solvePart2() throws -> Int {
-        try run(rounds: 10_000) { $0 }
+    public func solvePart2() -> Int {
+        run(rounds: 10_000) { $0 }
     }
 
-    private func run(rounds: Int, rule: (Int) -> Int) throws -> Int {
-        var monkeys = try input.wholeInput.paragraphs.map { $0.joined(separator: "\n") }.map(parse)
+    private func run(rounds: Int, rule: (Int) -> Int) -> Int {
+        var monkeys = startingMonkeys
         let commonDivisor = monkeys.map(\.divisor).product()
         for _ in 1...rounds {
             for index in monkeys.indices {
@@ -34,7 +34,7 @@ public final class AoC_2022_Day11 {
         return monkeys.map(\.numberOfInspectedItems).max(count: 2).product()
     }
 
-    private func parse(string: String) throws -> Monkey {
+    private static func parse(string: String) throws -> Monkey {
         let regex = #/
         Monkey\ (?<monkey>\d+):\
         \ \ Starting\ items:\ (?<items>.*)\

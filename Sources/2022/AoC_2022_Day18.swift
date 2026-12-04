@@ -4,7 +4,7 @@ import Utils
 public final class AoC_2022_Day18 {
     private let input: Input
 
-    public init(_ input: Input) throws {
+    public init(_ input: Input) {
         self.input = input
     }
 
