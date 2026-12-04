@@ -1,11 +1,11 @@
 ## --- Day 19: Go With The Flow ---
 With the Elves well on their way constructing the North Pole base, you turn your attention back to understanding the inner workings of programming the device.
  
-You can't help but notice that the [device's opcodes](16) don't contain any **flow control** like jump instructions. The device's [manual](16) goes on to explain:
+You can't help but notice that the [device's opcodes](../../2018/Day16/Part1.md) don't contain any **flow control** like jump instructions. The device's [manual](../../2018/Day16/Part1.md) goes on to explain:
  
 "In programs where flow control is required, the [instruction pointer](https://en.wikipedia.org/wiki/Program_counter) can be **bound to a register** so that it can be manipulated directly. This way, `setr`/`seti` can function as absolute jumps, `addr`/`addi` can function as relative jumps, and other opcodes can cause truly fascinating<!--- Good luck maintaining a program that uses a bitwise operation on its instruction pointer, though. --> effects."
  
-This mechanism is achieved through a declaration like `#ip 1`, which would modify register `1` so that accesses to it let the program indirectly access the instruction pointer itself. To compensate for this kind of binding, there are now **six** registers (numbered `0` through `5`); the five not bound to the instruction pointer behave as normal. Otherwise, the same rules apply as [the last time you worked with this device](16).
+This mechanism is achieved through a declaration like `#ip 1`, which would modify register `1` so that accesses to it let the program indirectly access the instruction pointer itself. To compensate for this kind of binding, there are now **six** registers (numbered `0` through `5`); the five not bound to the instruction pointer behave as normal. Otherwise, the same rules apply as [the last time you worked with this device](../../2018/Day16/Part1.md).
  
 When the **instruction pointer** is bound to a register, its value is written to that register just before each instruction is executed, and the value of that register is written back to the instruction pointer immediately after each instruction finishes execution. Afterward, move to the next instruction by adding one to the instruction pointer, even if the value in the instruction pointer was just updated by an instruction. (Because of this, instructions must effectively set the instruction pointer to the instruction **before** the one they want executed next.)
  

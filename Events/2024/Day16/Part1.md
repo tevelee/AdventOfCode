@@ -1,5 +1,5 @@
 ## --- Day 16: Reindeer Maze ---
-It's time again for the [Reindeer Olympics](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2015/Tasks/AoC_2015_Day14_part1.md)! This year, the big event is the **Reindeer Maze**, where the Reindeer compete for the **lowest score**.
+It's time again for the [Reindeer Olympics](../../2015/Day14/Part1.md)! This year, the big event is the **Reindeer Maze**, where the Reindeer compete for the **lowest score**.
  
 You and The Historians arrive to search for the Chief right as the event is about to start. It wouldn't hurt to watch a little, right?
  

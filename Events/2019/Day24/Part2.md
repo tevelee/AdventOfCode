@@ -1,7 +1,7 @@
 ## --- Part Two ---
 After careful analysis, one thing is certain: **you have no idea where all these bugs are coming from**.
  
-Then, you remember: Eris is an old [Plutonian](20) settlement! Clearly, the bugs are coming from recursively-folded space.
+Then, you remember: Eris is an old [Plutonian](../../2019/Day20/Part1.md) settlement! Clearly, the bugs are coming from recursively-folded space.
  
 This 5x5 grid is **only one** level in an **infinite** number of recursion levels. The tile in the middle of the grid is actually another 5x5 grid, the grid in your scan is contained as the middle tile of a larger 5x5 grid, and so on. Two levels of grids look like this:
  

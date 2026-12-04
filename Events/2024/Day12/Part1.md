@@ -1,5 +1,5 @@
 ## --- Day 12: Garden Groups ---
-Why not search for the Chief Historian near the [gardener](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2023/Tasks/AoC_2023_Day5_part1.md) and his [massive farm](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2023/Tasks/AoC_2023_Day21_part1.md)? There's plenty of food, so The Historians grab something to eat while they search.
+Why not search for the Chief Historian near the [gardener](../../2023/Day05/Part1.md) and his [massive farm](../../2023/Day21/Part1.md)? There's plenty of food, so The Historians grab something to eat while they search.
  
 You're about to settle near a complex arrangement of garden plots when some Elves ask if you can lend a hand. They'd like to set up fences<!--- I originally wanted to title this puzzle "Fencepost Problem", but I was afraid someone would then try to count fenceposts by mistake and experience a fencepost problem. --> around each region of garden plots, but they can't figure out how much fence they need to order or how much it will cost. They hand you a map (your puzzle input) of the garden plots.
  
