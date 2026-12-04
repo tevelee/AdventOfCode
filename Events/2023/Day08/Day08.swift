@@ -1,14 +1,12 @@
-private import Algorithms
 import Utils
-import Graphs
 
 public final class AoC_2023_Day8 {
-    private let instructions: String
+    private let instructions: [Character]
     private let routes: [String: (left: String, right: String)]
 
     public init(_ input: Input) throws {
         let (first, last) = try input.wholeInput.paragraphs.elements()
-        self.instructions = first.joined()
+        self.instructions = Array(first.joined())
         self.routes = Dictionary(uniqueKeysWithValues: last.compactMap { line in
             guard let match = line.firstMatch(of: /(?<origin>.*?) = \((?<left>.*?), (?<right>.*?)\)/)?.output else {
                 return nil
@@ -18,30 +16,73 @@ public final class AoC_2023_Day8 {
     }
 
     public func solvePart1() -> Int {
-        solve(start: "AAA") { $0 == "ZZZ" }
+        visits(from: "AAA", to: { $0 == "ZZZ" }).arrivals.first ?? 0
     }
 
     public func solvePart2() -> Int {
-        routes.keys
-            .filter { $0.last == "A" }
-            .map { solve(start: $0) { $0.last == "Z" } }
-            .lowestCommonMultiple()
+        let ghosts = routes.keys.filter { $0.last == "A" }.map { start in
+            visits(from: start, to: { $0.last == "Z" })
+        }
+        guard let lastToRepeat = ghosts.max(by: { $0.cycleStart < $1.cycleStart }) else { return 0 }
+        if let step = lastToRepeat.arrivals.first(where: { step in
+            step < lastToRepeat.cycleStart && ghosts.allSatisfy { $0.arrives(at: step) }
+        }) {
+            return step
+        }
+
+        // Each ghost repeats its arrivals once per cycle. Intersect the offsets
+        // over one common period before moving on to the next ghost.
+        var period = 1
+        var offsets = [0]
+        for ghost in ghosts {
+            let combinedPeriod = period / greatestCommonDivisor(period, ghost.period) * ghost.period
+            offsets = offsets.flatMap { offset in
+                stride(from: offset, to: combinedPeriod, by: period).filter {
+                    ghost.cycleOffsets.contains($0 % ghost.period)
+                }
+            }
+            period = combinedPeriod
+        }
+        return offsets.map { offset in
+            let start = lastToRepeat.cycleStart
+            return start + nonNegativeModulo(of: offset - start, by: period)
+        }.min() ?? 0
     }
 
-    private func solve(start: String, until condition: @escaping (String) -> Bool) -> Int {
-        struct Vertex: Hashable {
-            let node: String
-            let numberOfSteps: Int
+    private struct NavigationState: Hashable {
+        let node: String
+        let instruction: Int
+    }
+
+    private struct Visits {
+        let arrivals: [Int]
+        let cycleStart: Int
+        let period: Int
+        let cycleOffsets: Set<Int>
+
+        func arrives(at step: Int) -> Bool {
+            step < cycleStart ? arrivals.contains(step) : cycleOffsets.contains(step % period)
         }
-        return LazyIncidenceGraph(neighbors: { [self] vertex in
-            let instruction = instructions[relativeIndex: vertex.numberOfSteps % instructions.count]
-            let routing = routes[vertex.node]!
-            return [
-                Vertex(node: instruction == "L" ? routing.left : routing.right, numberOfSteps: vertex.numberOfSteps + 1)
-            ]
-        })
-        .search(from: Vertex(node: start, numberOfSteps: 0), using: .dfs())
-        .first { condition($0.currentVertex.node) }?
-        .currentVertex.numberOfSteps ?? 0
+    }
+
+    private func visits(from start: String, to isDestination: (String) -> Bool) -> Visits {
+        var node = start
+        var step = 0
+        var firstVisit: [NavigationState: Int] = [:]
+        var arrivals: [Int] = []
+        while true {
+            let instruction = step % instructions.count
+            let state = NavigationState(node: node, instruction: instruction)
+            if let cycleStart = firstVisit[state] {
+                let period = step - cycleStart
+                let offsets = arrivals.filter { $0 >= cycleStart }.map { $0 % period }
+                return Visits(arrivals: arrivals, cycleStart: cycleStart, period: period, cycleOffsets: Set(offsets))
+            }
+            firstVisit[state] = step
+            if isDestination(node) { arrivals.append(step) }
+            let route = routes[node]!
+            node = instructions[instruction] == "L" ? route.left : route.right
+            step += 1
+        }
     }
 }
