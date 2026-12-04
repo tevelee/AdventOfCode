@@ -21,15 +21,15 @@ private struct Day10 {
     """
 
     @Test
-    func part1_intro() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart1() == 35)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 35)
     }
 
     @Test
-    func part2_intro() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart2() == 8)
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 8)
     }
 
     private let largerExample: Input = """
@@ -67,21 +67,21 @@ private struct Day10 {
     """
 
     @Test
-    func largerJoltageDifferences() async throws {
-        let problem = CurrentPuzzle(largerExample)
-        #expect(try await problem.solvePart1() == 220)
+    func largerJoltageDifferences() throws {
+        let problem = try CurrentPuzzle(largerExample)
+        #expect(problem.solvePart1() == 220)
     }
 
     @Test
-    func largerArrangementCount() async throws {
-        let problem = CurrentPuzzle(largerExample)
-        #expect(try await problem.solvePart2() == 19_208)
+    func largerArrangementCount() throws {
+        let problem = try CurrentPuzzle(largerExample)
+        #expect(problem.solvePart2() == 19_208)
     }
 
     @Test(.tags(.live))
-    func live() async throws {
+    func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(try await problem.solvePart1() == 2775)
-        #expect(try await problem.solvePart2() == 518_344_341_716_992)
+        #expect(problem.solvePart1() == 2775)
+        #expect(problem.solvePart2() == 518_344_341_716_992)
     }
 }
