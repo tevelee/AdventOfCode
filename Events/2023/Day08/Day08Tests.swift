@@ -50,6 +50,22 @@ private struct Day8 {
         #expect(problem.solvePart2() == 6)
     }
 
+    @Test
+    func part2_cyclesWithDifferentArrivalOffsets() throws {
+        let problem = try CurrentPuzzle("""
+        L
+
+        11A = (11B, 11B)
+        11B = (11Z, 11Z)
+        11Z = (11A, 11A)
+        22A = (22B, 22B)
+        22B = (22C, 22C)
+        22C = (22Z, 22Z)
+        22Z = (22A, 22A)
+        """)
+        #expect(problem.solvePart2() == 11)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
