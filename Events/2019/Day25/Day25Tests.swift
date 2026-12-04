@@ -35,7 +35,7 @@ private struct Day25 {
     }
 
     @Test
-    func readsKeypadPassword() throws {
+    func readsKeypadPassword() {
         let message = "You should be able to get in by typing 12345 on the keypad at the main airlock.\n"
         let problem = CurrentPuzzle(program: message.utf8.flatMap { [104, Int($0)] } + [99])
         #expect(problem.solvePart1() == 12_345)
