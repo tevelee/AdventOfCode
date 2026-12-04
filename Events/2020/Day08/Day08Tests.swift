@@ -19,33 +19,33 @@ private struct Day8 {
     """
 
     @Test
-    func part1_intro() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart1() == 5)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 5)
     }
 
     @Test
-    func part2_intro() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart2() == 8)
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 8)
     }
 
     @Test
-    func accumulatorInstruction() async throws {
-        let problem = CurrentPuzzle("acc +7\njmp -1")
-        #expect(try await problem.solvePart1() == 7)
+    func accumulatorInstruction() throws {
+        let problem = try CurrentPuzzle("acc +7\njmp -1")
+        #expect(problem.solvePart1() == 7)
     }
 
     @Test
-    func relativeJumps() async throws {
-        let problem = CurrentPuzzle("jmp +2\nacc +1\njmp +1\nacc +7\njmp -4")
-        #expect(try await problem.solvePart1() == 7)
+    func relativeJumps() throws {
+        let problem = try CurrentPuzzle("jmp +2\nacc +1\njmp +1\nacc +7\njmp -4")
+        #expect(problem.solvePart1() == 7)
     }
 
     @Test(.tags(.live))
-    func live() async throws {
+    func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(try await problem.solvePart1() == 1867)
-        #expect(try await problem.solvePart2() == 1303)
+        #expect(problem.solvePart1() == 1867)
+        #expect(problem.solvePart2() == 1303)
     }
 }

@@ -19,20 +19,20 @@ private struct Day7 {
     """
 
     @Test
-    func part1_intro() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart1() == 4)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 4)
     }
 
     @Test
-    func part2_intro1() async throws {
-        let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart2() == 32)
+    func part2_intro1() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 32)
     }
 
     @Test
-    func part2_intro2() async throws {
-        let problem = CurrentPuzzle("""
+    func part2_intro2() throws {
+        let problem = try CurrentPuzzle("""
         shiny gold bags contain 2 dark red bags.
         dark red bags contain 2 dark orange bags.
         dark orange bags contain 2 dark yellow bags.
@@ -41,13 +41,13 @@ private struct Day7 {
         dark blue bags contain 2 dark violet bags.
         dark violet bags contain no other bags.
         """)
-        #expect(try await problem.solvePart2() == 126)
+        #expect(problem.solvePart2() == 126)
     }
 
     @Test(.tags(.live))
-    func live() async throws {
+    func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(try await problem.solvePart1() == 226)
-        #expect(try await problem.solvePart2() == 9569)
+        #expect(problem.solvePart1() == 226)
+        #expect(problem.solvePart2() == 9569)
     }
 }
