@@ -25,6 +25,16 @@ private struct Day12 {
         #expect(problem.solvePart2() == 29)
     }
 
+    @Test
+    func cliffCutsOffTheSummit() throws {
+        let problem = try CurrentPuzzle("""
+        Sa
+        E
+        """)
+        #expect(problem.solvePart1() == nil)
+        #expect(problem.solvePart2() == nil)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
