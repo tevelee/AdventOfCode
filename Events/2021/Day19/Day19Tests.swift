@@ -151,6 +151,13 @@ private struct Day19 {
     }
 
     @Test
+    func part2_includesScannerZero() throws {
+        let reports = try example.wholeInput.paragraphs.prefix(2)
+        let problem = CurrentPuzzle(reports.map { $0.joined(separator: "\n") }.joined(separator: "\n\n"))
+        #expect(problem.solvePart2() == 1_357)
+    }
+
+    @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 3621)
