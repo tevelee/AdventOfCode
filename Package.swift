@@ -3,7 +3,10 @@
 import Foundation
 import PackageDescription
 
-private let asyncAlgorithms = Target.Dependency.product(name: "AsyncAlgorithms", package: "swift-async-algorithms")
+private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
+    .target(name: "Utils"),
+    .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
+]
 private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
 
 private func dayDirectory(_ day: Int) -> String {
@@ -13,6 +16,7 @@ private func dayDirectory(_ day: Int) -> String {
 private func event(
     _ year: Int,
     through lastDay: Int,
+    inputsThrough lastInputDay: Int? = nil,
     dependencies: [Target.Dependency] = ["Utils"],
     additionalSources: [String] = [],
     exclude: [String] = [],
@@ -23,7 +27,7 @@ private func event(
     let days = (1...lastDay).map(dayDirectory)
     let solutions = days.map { "\($0)/\($0).swift" } + additionalSources
     let tests = days.map { "\($0)/\($0)Tests.swift" }
-    let inputs = (1...(year < 2025 ? 25 : 12)).map { "\(dayDirectory($0))/\(year)_day\($0).txt" }
+    let inputs = (1...(lastInputDay ?? lastDay)).map { "\(dayDirectory($0))/\(year)_day\($0).txt" }
     let statements = days.flatMap { ["\($0)/Part1.md", "\($0)/Part2.md"] }.filter {
         FileManager.default.fileExists(atPath: eventDirectory.appendingPathComponent($0).path)
     }
@@ -39,7 +43,7 @@ private func event(
         ),
         .testTarget(
             name: "AoC-\(year)-Tests",
-            dependencies: [.target(name: "AoC-\(year)")],
+            dependencies: [.byName(name: "AoC-\(year)")],
             path: path,
             exclude: exclude + statements + solutions,
             sources: tests + ["TestSupport"],
@@ -48,7 +52,6 @@ private func event(
         ),
     ]
 }
-
 
 let package = Package(
     name: "AdventOfCode",
@@ -69,13 +72,13 @@ let package = Package(
          .package(url: "https://github.com/tevelee/swift-graphs.git", from: "0.4.4")
     ],
     targets: [
-        event(2026, through: 6, dependencies: ["Utils", asyncAlgorithms, .product(name: "Graphs", package: "swift-graphs")], additionalSources: ["AoC-2026.swift"]),
-        event(2025, through: 12, dependencies: ["Utils", asyncAlgorithms], exclude: (13...25).map(dayDirectory), swiftSettings: nil),
-        event(2024, through: 25, dependencies: ["Utils", asyncAlgorithms], swiftSettings: lapack),
-        event(2023, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"], swiftSettings: lapack),
-        event(2022, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"]),
-        event(2021, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"]),
-        event(2020, through: 25, additionalSources: ["Imports.swift"]),
+        event(2026, through: 6, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")], additionalSources: ["AoC-2026.swift"]),
+        event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, exclude: (13...25).map(dayDirectory), swiftSettings: nil),
+        event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
+        event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"], swiftSettings: lapack),
+        event(2022, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
+        event(2021, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
+        event(2020, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
         event(2019, through: 25),
         event(2018, through: 25),
         event(2017, through: 25),
