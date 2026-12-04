@@ -36,25 +36,20 @@ public final class AoC_2021_Day18 {
     }
 
     private static func parseNode(from input: Substring) -> Node? {
-        if let number = input.wholeMatch(of: /\d+/)?.output as? Int {
-            return .number(number)
-        }
+        if let number = Int(input) { return .number(number) }
+        guard input.first == "[", input.last == "]" else { return nil }
 
-        if input.first == "[" {
-            var depth = 0
-            for (index, char) in input.enumerated() {
-                if char == "[" {
-                    depth += 1
-                } else if char == "]" {
-                    depth -= 1
-                    if depth == 0 {
-                        let middleIndex = input.index(input.startIndex, offsetBy: index + 1)
-                        let components = input[input.index(after: input.startIndex)..<input.index(before: middleIndex)].components(separatedBy: ",")
-                        if let leftNode = parseNode(from: components[0][...]), let rightNode = parseNode(from: components[1][...]) {
-                            return .pair(left: leftNode, right: rightNode)
-                        }
-                    }
-                }
+        let pair = input.dropFirst().dropLast()
+        var depth = 0
+        for index in pair.indices {
+            switch pair[index] {
+            case "[": depth += 1
+            case "]": depth -= 1
+            case "," where depth == 0:
+                guard let left = parseNode(from: pair[..<index]),
+                      let right = parseNode(from: pair[pair.index(after: index)...]) else { return nil }
+                return .pair(left: left, right: right)
+            default: break
             }
         }
         return nil
