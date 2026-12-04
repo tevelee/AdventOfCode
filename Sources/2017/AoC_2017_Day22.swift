@@ -7,6 +7,6 @@ public final class AoC_2017_Day22 {
         grid = try input.wholeInput
     }
 
-    public func solvePart1(bursts: Int = 10_000) -> Int { 0 }
-    public func solvePart2(bursts: Int = 10_000_000) -> Int { 0 }
+    public func solvePart1(bursts: Int) -> Int { 0 }
+    public func solvePart2(bursts: Int) -> Int { 0 }
 }

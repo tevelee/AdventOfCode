@@ -8,6 +8,6 @@ public final class AoC_2019_Day12 {
     }
 
     func positions(after steps: Int, initialVelocities: [SIMD3<Int>]) -> [SIMD3<Int>] { [] }
-    public func solvePart1(steps: Int = 1000) -> Int { 0 }
+    public func solvePart1(steps: Int) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

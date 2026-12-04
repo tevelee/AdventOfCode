@@ -30,7 +30,7 @@ private struct Day13 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 82)
-        #expect(problem.solvePart2() == 138)
+        #expect(problem.solvePart1(targetX: 31, targetY: 39) == 82)
+        #expect(problem.solvePart2(steps: 50) == 138)
     }
 }

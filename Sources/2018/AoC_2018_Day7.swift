@@ -8,5 +8,5 @@ public final class AoC_2018_Day7 {
     }
 
     public func solvePart1() -> String { "" }
-    public func solvePart2(workers: Int = 5, baseDuration: Int = 60) -> Int { 0 }
+    public func solvePart2(workers: Int, baseDuration: Int) -> Int { 0 }
 }

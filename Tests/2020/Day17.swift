@@ -15,13 +15,13 @@ private struct Day17 {
     @Test
     func part1_intro() throws {
         let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart1() == 112)
+        #expect(problem.solvePart1(cycles: 6) == 112)
     }
 
     @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart2() == 848)
+        #expect(problem.solvePart2(cycles: 6) == 848)
     }
 
     @Test
@@ -39,7 +39,7 @@ private struct Day17 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 218)
-        #expect(problem.solvePart2() == 1908)
+        #expect(problem.solvePart1(cycles: 6) == 218)
+        #expect(problem.solvePart2(cycles: 6) == 1908)
     }
 }

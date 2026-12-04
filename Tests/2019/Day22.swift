@@ -89,7 +89,7 @@ private struct Day22 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 2604)
-        #expect(problem.solvePart2() == 79_608_410_258_462)
+        #expect(problem.solvePart1(deckSize: 10_007, card: 2019) == 2604)
+        #expect(problem.solvePart2(deckSize: 119_315_717_514_047, repetitions: 101_741_582_076_661, position: 2020) == 79_608_410_258_462)
     }
 }

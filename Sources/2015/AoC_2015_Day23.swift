@@ -8,6 +8,6 @@ public final class AoC_2015_Day23 {
     }
 
     func instructionPointer(after steps: Int) -> Int { 0 }
-    public func solvePart1(register: String = "b") -> Int { 0 }
+    public func solvePart1(register: String) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

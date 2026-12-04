@@ -33,6 +33,6 @@ private struct Day7 {
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == "EPWCFXKISTZVJHDGNABLQYMORU")
-        #expect(problem.solvePart2() == 952)
+        #expect(problem.solvePart2(workers: 5, baseDuration: 60) == 952)
     }
 }

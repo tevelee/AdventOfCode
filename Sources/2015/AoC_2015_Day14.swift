@@ -7,6 +7,6 @@ public final class AoC_2015_Day14 {
         reindeer = try input.wholeInput
     }
 
-    public func solvePart1(seconds: Int = 2503) -> Int { 0 }
-    public func solvePart2(seconds: Int = 2503) -> Int { 0 }
+    public func solvePart1(seconds: Int) -> Int { 0 }
+    public func solvePart2(seconds: Int) -> Int { 0 }
 }

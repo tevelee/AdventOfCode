@@ -7,6 +7,6 @@ public final class AoC_2015_Day22 {
         boss = try input.wholeInput
     }
 
-    public func solvePart1(hitPoints: Int = 50, mana: Int = 500) -> Int { 0 }
+    public func solvePart1(hitPoints: Int, mana: Int) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

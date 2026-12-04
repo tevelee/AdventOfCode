@@ -84,7 +84,7 @@ private struct Day21 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == "cbeghdaf")
-        #expect(problem.solvePart2() == "bacdefgh")
+        #expect(problem.solvePart1(password: "abcdefgh") == "cbeghdaf")
+        #expect(problem.solvePart2(scrambled: "fbgdceah") == "bacdefgh")
     }
 }

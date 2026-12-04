@@ -7,7 +7,7 @@ public final class AoC_2016_Day16 {
         seed = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public func solvePart1(diskLength: Int = 272) -> String { "" }
+    public func solvePart1(diskLength: Int) -> String { "" }
     func expanded() -> String { "" }
-    public func solvePart2(diskLength: Int = 35_651_584) -> String { "" }
+    public func solvePart2(diskLength: Int) -> String { "" }
 }

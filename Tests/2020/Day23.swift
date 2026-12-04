@@ -15,7 +15,7 @@ private struct Day23 {
     @Test
     func part1_intro2() throws {
         let problem = try CurrentPuzzle("389125467")
-        #expect(problem.solvePart1() == "67384529")
+        #expect(problem.solvePart1(moves: 100) == "67384529")
     }
 
     @Test
@@ -27,7 +27,7 @@ private struct Day23 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == "68245739")
+        #expect(problem.solvePart1(moves: 100) == "68245739")
         #expect(problem.solvePart2() == 219_634_632_000)
     }
 }

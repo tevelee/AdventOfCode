@@ -29,6 +29,6 @@ private struct Day20 {
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 22_887_907)
-        #expect(problem.solvePart2() == 109)
+        #expect(problem.solvePart2(maximumAddress: 4_294_967_295) == 109)
     }
 }

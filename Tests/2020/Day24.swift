@@ -38,7 +38,7 @@ private struct Day24 {
     @Test
     func part2_intro() async throws {
         let problem = CurrentPuzzle(example)
-        #expect(try await problem.solvePart2() == 2208)
+        #expect(try await problem.solvePart2(days: 100) == 2208)
     }
 
     @Test
@@ -74,6 +74,6 @@ private struct Day24 {
     func live() async throws {
         let problem = try CurrentPuzzle()
         #expect(try await problem.solvePart1() == 512)
-        #expect(try await problem.solvePart2() == 4120)
+        #expect(try await problem.solvePart2(days: 100) == 4120)
     }
 }

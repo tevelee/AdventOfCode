@@ -32,6 +32,6 @@ private struct Day17 {
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 1547)
-        #expect(problem.solvePart2() == 31_154_878)
+        #expect(problem.solvePart2(insertions: 50_000_000) == 31_154_878)
     }
 }

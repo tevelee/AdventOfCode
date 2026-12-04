@@ -7,6 +7,6 @@ public final class AoC_2015_Day18 {
         grid = try input.wholeInput
     }
 
-    public func solvePart1(steps: Int = 100) -> Int { 0 }
-    public func solvePart2(steps: Int = 100) -> Int { 0 }
+    public func solvePart1(steps: Int) -> Int { 0 }
+    public func solvePart2(steps: Int) -> Int { 0 }
 }

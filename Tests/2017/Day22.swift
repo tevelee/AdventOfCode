@@ -34,19 +34,19 @@ private struct Day22 {
     @Test
     func tenThousandBursts() throws {
         let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart1() == 5587)
+        #expect(problem.solvePart1(bursts: 10_000) == 5587)
     }
 
     @Test
     func tenMillionBursts() throws {
         let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart2() == 2_511_944)
+        #expect(problem.solvePart2(bursts: 10_000_000) == 2_511_944)
     }
 
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 5406)
-        #expect(problem.solvePart2() == 2_511_640)
+        #expect(problem.solvePart1(bursts: 10_000) == 5406)
+        #expect(problem.solvePart2(bursts: 10_000_000) == 2_511_640)
     }
 }
