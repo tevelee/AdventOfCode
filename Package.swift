@@ -77,22 +77,8 @@ let package = Package(
         event(2021, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"]),
         event(2020, through: 25, additionalSources: ["Imports.swift"]),
         event(2019, through: 25),
+        event(2018, through: 25),
     ].flatMap { $0 } + [
-        .target(
-            name: "AoC-2018",
-            dependencies: ["Utils"],
-            path: "Sources/2018",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2018-Tests",
-            dependencies: ["AoC-2018"],
-            path: "Tests/2018",
-            resources: (1...25).map { .copy("Resources/2018_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
         .target(
             name: "AoC-2017",
             dependencies: ["Utils"],
