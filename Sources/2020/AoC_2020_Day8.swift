@@ -1,9 +1,13 @@
 
 public final class AoC_2020_Day8 {
-    let inputFileURL: URL
+    let input: Input
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) {
+        self.input = input
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {

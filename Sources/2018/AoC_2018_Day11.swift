@@ -1,0 +1,12 @@
+import Utils
+
+public final class AoC_2018_Day11 {
+    let serialNumber: String
+
+    public init(_ input: Input) throws {
+        serialNumber = try input.wholeInput
+    }
+
+    public func solvePart1() -> String { "" }
+    public func solvePart2() -> String { "" }
+}

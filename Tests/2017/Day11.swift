@@ -1,0 +1,32 @@
+import AoC_2017
+import Testing
+
+private typealias CurrentPuzzle = AoC_2017_Day11
+extension CurrentPuzzle: Puzzle {}
+
+private struct Day11 {
+    @Test
+    func part1_intro1() throws {
+        let problem = try CurrentPuzzle("ne,ne,sw,sw")
+        #expect(problem.solvePart1() == 0)
+    }
+
+    @Test
+    func part1_intro2() throws {
+        let problem = try CurrentPuzzle("se,sw,se,sw,sw")
+        #expect(problem.solvePart1() == 3)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle("ne,ne,sw,sw")
+        #expect(problem.solvePart2() == 2)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 773)
+        #expect(problem.solvePart2() == 1560)
+    }
+}

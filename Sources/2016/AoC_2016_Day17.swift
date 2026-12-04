@@ -1,0 +1,12 @@
+import Utils
+
+public final class AoC_2016_Day17 {
+    let passcode: String
+
+    public init(_ input: Input) throws {
+        passcode = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public func solvePart1() -> String { "" }
+    public func solvePart2() -> Int { 0 }
+}

@@ -1,9 +1,19 @@
 
 public final class AoC_2020_Day9 {
-    let inputFileURL: URL
+    let input: Input
+    let preambleLength: Int
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input, preambleLength: Int) {
+        self.input = input
+        self.preambleLength = preambleLength
+    }
+
+    public convenience init(_ input: Input) {
+        self.init(input, preambleLength: 25)
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
