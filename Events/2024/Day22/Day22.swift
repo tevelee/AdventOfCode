@@ -1,43 +1,59 @@
 import Utils
 
 public final class AoC_2024_Day22 {
-    private let values: AnyAsyncSequence<Int>
+    private let buyers: AnyAsyncSequence<Int>
 
     public init(_ input: Input) {
-        values = input.lines.compactMap(Int.init).eraseToAnyAsyncSequence()
+        buyers = input.lines.compactMap(Int.init).eraseToAnyAsyncSequence()
     }
 
     public func solvePart1() async throws -> Int {
-        try await values.sum {
-            iterate($0).dropFirst(2000 - 1).first!
+        try await buyers.sum { initialSecret in
+            var secret = initialSecret
+            for _ in 1...2000 { secret = nextSecret(after: secret) }
+            return secret
         }
     }
 
     public func solvePart2() async throws -> Int {
-        var cache: [ArraySlice<Int>: [Int: Int]] = [:]
-        for try await current in values {
-            let values = iterate(current).prefix(2000).map { $0 % 10 }
-            let windows = values.adjacentPairs().map { $1 - $0 }.windows(ofCount: 4)
-            for (value, window) in zip(values.dropFirst(4), windows).reversed() {
-                cache[window, default: [:]][current] = value
+        var bananas = Array(repeating: 0, count: PriceChanges.sequenceCount)
+        var lastBuyer = Array(repeating: 0, count: PriceChanges.sequenceCount)
+        var buyer = 0
+        for try await initialSecret in buyers {
+            buyer += 1
+            var secret = initialSecret
+            var price = secret % 10
+            var changes = PriceChanges()
+            for step in 1...2000 {
+                secret = nextSecret(after: secret)
+                let nextPrice = secret % 10
+                changes.append(nextPrice - price)
+                price = nextPrice
+                if step >= 4, lastBuyer[changes.index] != buyer {
+                    bananas[changes.index] += price
+                    lastBuyer[changes.index] = buyer
+                }
             }
         }
-        return cache.maxValue { $0.value.values.sum() }!
+        return bananas.max() ?? 0
     }
 
-    private func iterate(_ original: Int) -> some Sequence<Int> {
-        AnySequence {
-            var value = original
-            return AnyIterator {
-                calculate(&value) { $0 * 64 }
-                calculate(&value) { Int($0 / 32) }
-                calculate(&value) { $0 * 2048 }
-                return value
-            }
-        }
+    private func nextSecret(after previous: Int) -> Int {
+        let first = ((previous * 64) ^ previous) % 16_777_216
+        let second = ((first / 32) ^ first) % 16_777_216
+        return ((second * 2048) ^ second) % 16_777_216
     }
 }
 
-private func calculate(_ value: inout Int, operation: (Int) -> Int) {
-    value = (operation(value) ^ value) % 16777216
+// A price change lies in -9...9. Four base-19 digits identify the sequence
+// and let every buyer share the same table of banana totals.
+private struct PriceChanges {
+    private static let choices = 19
+    private static let lastThree = choices * choices * choices
+    static let sequenceCount = lastThree * choices
+    private(set) var index = 0
+
+    mutating func append(_ change: Int) {
+        index = (index % Self.lastThree) * Self.choices + (change + 9)
+    }
 }
