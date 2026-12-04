@@ -80,22 +80,8 @@ let package = Package(
         event(2018, through: 25),
         event(2017, through: 25),
         event(2016, through: 25),
+        event(2015, through: 25),
     ].flatMap { $0 } + [
-        .target(
-            name: "AoC-2015",
-            dependencies: ["Utils"],
-            path: "Sources/2015",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2015-Tests",
-            dependencies: ["AoC-2015"],
-            path: "Tests/2015",
-            resources: (1...25).map { .copy("Resources/2015_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
         .target(
             name: "Utils",
             dependencies: [
