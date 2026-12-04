@@ -140,10 +140,15 @@ public final class AoC_2021_Day19 {
 
     private lazy var rotationMatrices: [simd_double3x3] = {
         let angles = Array(stride(from: 0, to: 360, by: 90))
-        return product3(angles, angles, angles)
-            .map(SIMD3<Int>.init(x:y:z:))
-            .map(rotationMatrix)
-            .removingDuplicates()
+        var rotations: [simd_double3x3] = []
+        for x in angles {
+            for y in angles {
+                for z in angles {
+                    rotations.append(rotationMatrix(SIMD3(x, y, z)))
+                }
+            }
+        }
+        return rotations.removingDuplicates()
     }()
 
     private func rotationMatrix(_ v: SIMD3<Int>) -> simd_double3x3 {
