@@ -1,6 +1,54 @@
 // swift-tools-version: 6.0
 
+import Foundation
 import PackageDescription
+
+private let asyncAlgorithms = Target.Dependency.product(name: "AsyncAlgorithms", package: "swift-async-algorithms")
+private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
+
+private func dayDirectory(_ day: Int) -> String {
+    String(format: "Day%02d", day)
+}
+
+private func event(
+    _ year: Int,
+    through lastDay: Int,
+    dependencies: [Target.Dependency] = ["Utils"],
+    additionalSources: [String] = [],
+    exclude: [String] = [],
+    swiftSettings: [SwiftSetting]? = [.swiftLanguageMode(.v6)]
+) -> [Target] {
+    let path = "Events/\(year)"
+    let eventDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent(path)
+    let days = (1...lastDay).map(dayDirectory)
+    let solutions = days.map { "\($0)/\($0).swift" } + additionalSources
+    let tests = days.map { "\($0)/\($0)Tests.swift" }
+    let inputs = (1...(year < 2025 ? 25 : 12)).map { "\(dayDirectory($0))/\(year)_day\($0).txt" }
+    let statements = days.flatMap { ["\($0)/Part1.md", "\($0)/Part2.md"] }.filter {
+        FileManager.default.fileExists(atPath: eventDirectory.appendingPathComponent($0).path)
+    }
+
+    return [
+        .target(
+            name: "AoC-\(year)",
+            dependencies: dependencies,
+            path: path,
+            exclude: exclude + statements + inputs + tests + ["TestSupport"],
+            sources: solutions,
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "AoC-\(year)-Tests",
+            dependencies: [.target(name: "AoC-\(year)")],
+            path: path,
+            exclude: exclude + statements + solutions,
+            sources: tests + ["TestSupport"],
+            resources: inputs.map { .copy($0) },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+    ]
+}
+
 
 let package = Package(
     name: "AdventOfCode",
@@ -21,25 +69,8 @@ let package = Package(
          .package(url: "https://github.com/tevelee/swift-graphs.git", from: "0.4.4")
     ],
     targets: [
-        .target(
-            name: "AoC-2026",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "Graphs", package: "swift-graphs"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2026",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2026-Tests",
-            dependencies: ["AoC-2026"],
-            path: "Tests/2026",
-            resources: (1...12).map { .copy("Resources/2026_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
+        event(2026, through: 6, dependencies: ["Utils", asyncAlgorithms, .product(name: "Graphs", package: "swift-graphs")], additionalSources: ["AoC-2026.swift"]),
+    ].flatMap { $0 } + [
         .target(
             name: "AoC-2025",
             dependencies: [
