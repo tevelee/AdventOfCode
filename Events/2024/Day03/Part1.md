@@ -1,5 +1,5 @@
 ## --- Day 3: Mull It Over ---
-"Our computers are having issues, so I have no idea if we have any Chief Historians in stock<!--- There's a spot reserved for Chief Historians between the green toboggans and the red toboggans. They've never actually had any Chief Historians in stock, but it's best to be prepared. -->! You're welcome to check the warehouse, though," says the mildly flustered shopkeeper at the [North Pole Toboggan Rental Shop](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2020/Tasks/AoC_2020_Day2_part1.md). The Historians head out to take a look.
+"Our computers are having issues, so I have no idea if we have any Chief Historians in stock<!--- There's a spot reserved for Chief Historians between the green toboggans and the red toboggans. They've never actually had any Chief Historians in stock, but it's best to be prepared. -->! You're welcome to check the warehouse, though," says the mildly flustered shopkeeper at the [North Pole Toboggan Rental Shop](../../2020/Day02/Part1.md). The Historians head out to take a look.
  
 The shopkeeper turns to you. "Any chance you can see why our computers are having issues again?"
  

@@ -1,5 +1,5 @@
 ## --- Day 20: Race Condition ---
-The Historians are quite pixelated again. This time, a massive, black building looms over you - you're [right outside](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2017/Tasks/AoC_2017_Day24_part1.md) the CPU!
+The Historians are quite pixelated again. This time, a massive, black building looms over you - you're [right outside](../../2017/Day24/Part1.md) the CPU!
  
 While The Historians get to work, a nearby program sees that you're idle and challenges you to a **race**. Apparently, you've arrived just in time for the frequently-held **race condition** festival!
  

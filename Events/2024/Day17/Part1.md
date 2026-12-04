@@ -1,5 +1,5 @@
 ## --- Day 17: Chronospatial Computer ---
-The Historians push the button on their strange device, but this time, you all just feel like you're [falling](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2018/Tasks/AoC_2018_Day6_part1.md).
+The Historians push the button on their strange device, but this time, you all just feel like you're [falling](../../2018/Day06/Part1.md).
  
 "Situation critical", the device announces in a familiar voice. "Bootstrapping process failed. Initializing debugger...."
  

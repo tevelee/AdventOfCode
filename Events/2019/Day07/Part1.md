@@ -11,7 +11,7 @@ There are five amplifiers connected in series<!--- As you can see, I know exactl
 ```
 
  
-The Elves have sent you some **Amplifier Controller Software** (your puzzle input), a program that should run on your [existing Intcode computer](5). Each amplifier will need to run a copy of the program.
+The Elves have sent you some **Amplifier Controller Software** (your puzzle input), a program that should run on your [existing Intcode computer](../../2019/Day05/Part1.md). Each amplifier will need to run a copy of the program.
  
 When a copy of the program starts running on an amplifier, it will first use an input instruction to ask the amplifier for its current **phase setting** (an integer from `0` to `4`). Each phase setting is used **exactly once**, but the Elves can't remember which amplifier needs which phase setting.
  

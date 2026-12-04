@@ -1,5 +1,5 @@
 ## --- Day 23: LAN Party ---
-As The Historians wander around a secure area at Easter Bunny HQ, you come across posters for a [LAN party](https://en.wikipedia.org/wiki/LAN_party) scheduled for today! Maybe you can find it; you connect to a nearby [datalink port](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2016/Tasks/AoC_2016_Day9_part1.md) and download a map of the local network (your puzzle input).
+As The Historians wander around a secure area at Easter Bunny HQ, you come across posters for a [LAN party](https://en.wikipedia.org/wiki/LAN_party) scheduled for today! Maybe you can find it; you connect to a nearby [datalink port](../../2016/Day09/Part1.md) and download a map of the local network (your puzzle input).
  
 The network map provides a list of every **connection between two computers**. For example:
  

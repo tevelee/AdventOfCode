@@ -1,5 +1,5 @@
 ## --- Day 21: Keypad Conundrum ---
-As you teleport onto Santa's [Reindeer-class starship](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2019/Tasks/AoC_2019_Day25_part1.md), The Historians begin to panic: someone from their search party is **missing**. A quick life-form scan by the ship's computer reveals that when the missing Historian teleported, he arrived in another part of the ship.
+As you teleport onto Santa's [Reindeer-class starship](../../2019/Day25/Part1.md), The Historians begin to panic: someone from their search party is **missing**. A quick life-form scan by the ship's computer reveals that when the missing Historian teleported, he arrived in another part of the ship.
  
 The door to that area is locked, but the computer can't open it; it can only be opened by **physically typing** the door codes (your puzzle input) on the numeric keypad on the door.
  
