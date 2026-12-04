@@ -70,24 +70,8 @@ let package = Package(
     ],
     targets: [
         event(2026, through: 6, dependencies: ["Utils", asyncAlgorithms, .product(name: "Graphs", package: "swift-graphs")], additionalSources: ["AoC-2026.swift"]),
+        event(2025, through: 12, dependencies: ["Utils", asyncAlgorithms], exclude: (13...25).map(dayDirectory), swiftSettings: nil),
     ].flatMap { $0 } + [
-        .target(
-            name: "AoC-2025",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2025",
-            exclude: ["Tasks"]
-        ),
-        .testTarget(
-            name: "AoC-2025-Tests",
-            dependencies: ["AoC-2025"],
-            path: "Tests/2025",
-            resources: (1...12).map { .copy("Resources/2025_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
         .target(
             name: "AoC-2024",
             dependencies: [
