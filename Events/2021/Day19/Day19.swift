@@ -112,10 +112,10 @@ public final class AoC_2021_Day19 {
         return absolutePositions
     }
 
-    private func relativeLocation(_ one: Set<Point>, _ two: Set<Point>, info: String) -> RelativePosition? {
+    private func relativeLocation(_ one: Set<Point>, _ two: Set<Point>, info: @autoclosure () -> String) -> RelativePosition? {
         for rotated in possibleRotations(of: two) {
             if let translation = matches(one, rotated.points) {
-                print(info)
+                withPuzzleTrace { print(info()) }
                 return RelativePosition(coordinate: translation, rotation: rotated.rotation)
             }
         }

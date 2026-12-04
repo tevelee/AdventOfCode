@@ -201,10 +201,12 @@ private struct Cube: MovingStrategy {
                                           into sides: inout [Position: (side: Side, topEdge: Character)]) {
         if sides[position] == nil, let tile = map.tile(at: position) {
             let (newSide, commmonEdge, newTopEdge) = side.side(in: direction, topEdge: topEdge)
-            print("From \(side) side with top edge \(topEdge)")
-            print("Moves \(direction) through edge \(commmonEdge)")
-            print("To \(newSide) side with top edge \(newTopEdge) (where top left is at \(position))")
-            print("-")
+            withPuzzleTrace {
+                print("From \(side) side with top edge \(topEdge)")
+                print("Moves \(direction) through edge \(commmonEdge)")
+                print("To \(newSide) side with top edge \(newTopEdge) (where top left is at \(position))")
+                print("-")
+            }
             discoverNeighbors(of: tile.position,
                               side: newSide,
                               topEdge: newTopEdge,
@@ -226,12 +228,14 @@ private struct Cube: MovingStrategy {
         let side = self.side(of: position)
         let newPosition = position.neighborPosition(in: state.facing)
         if let tile = map.tile(at: newPosition) {
-            let newSide = self.side(of: newPosition)
-            if side == newSide {
-                print("Going \(state.facing) at \(newPosition)")
-            } else {
-                let edge = side.side.commonEdge(with: newSide.side)!
-                print("Going \(state.facing) through edge \(edge) to \(newSide.side) side at \(newPosition)")
+            withPuzzleTrace {
+                let newSide = self.side(of: newPosition)
+                if side == newSide {
+                    print("Going \(state.facing) at \(newPosition)")
+                } else {
+                    let edge = side.side.commonEdge(with: newSide.side)!
+                    print("Going \(state.facing) through edge \(edge) to \(newSide.side) side at \(newPosition)")
+                }
             }
             return State(tile: tile, facing: state.facing)
         } else {
@@ -265,7 +269,9 @@ private struct Cube: MovingStrategy {
                 adjustedPosition.column += size - 1
             }
 
-            print("Going \(state.facing) through edge \(commonEdge) to \(newSide) side at \(adjustedPosition) instead of \(newPosition). Now facing \(direction)")
+            withPuzzleTrace {
+                print("Going \(state.facing) through edge \(commonEdge) to \(newSide) side at \(adjustedPosition) instead of \(newPosition). Now facing \(direction)")
+            }
             return State(tile: map.tile(at: adjustedPosition)!, facing: direction)
         }
     }
