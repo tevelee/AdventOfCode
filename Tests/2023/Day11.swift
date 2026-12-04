@@ -5,22 +5,34 @@ private typealias CurrentPuzzle = AoC_2023_Day11
 extension CurrentPuzzle: Puzzle {}
 
 private struct Day11 {
+    private let example: Input = """
+    ...#......
+    .......#..
+    #.........
+    ..........
+    ......#...
+    .#........
+    .........#
+    ..........
+    .......#..
+    #...#.....
+    """
+
     @Test
-    func intro() throws {
-        let problem = try CurrentPuzzle("""
-        ...#......
-        .......#..
-        #.........
-        ..........
-        ......#...
-        .#........
-        .........#
-        ..........
-        .......#..
-        #...#.....
-        """)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solve(expansionSize: 2) == 374)
+    }
+
+    @Test
+    func part2_intro1() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solve(expansionSize: 10) == 1030)
+    }
+
+    @Test
+    func part2_intro2() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solve(expansionSize: 100) == 8410)
     }
 
