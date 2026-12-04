@@ -30,6 +30,17 @@ private struct Day16 {
         #expect(problem.solvePart2() == 1707)
     }
 
+    @Test
+    func onlyReachableValvesCanBeOpened() throws {
+        let problem = try CurrentPuzzle("""
+        Valve AA has flow rate=3; tunnel leads to valve BB
+        Valve BB has flow rate=0; tunnel leads to valve AA
+        Valve CC has flow rate=10; tunnel leads to valve CC
+        """)
+        #expect(problem.solvePart1() == 29 * 3)
+        #expect(problem.solvePart2() == 25 * 3)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
