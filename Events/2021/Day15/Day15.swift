@@ -1,8 +1,7 @@
-import Algorithms
-import GameplayKit
+import Graphs
 
-public final class AoC_2021_Day15: GraphDelegate {
-    private let data: [[Int]]
+public final class AoC_2021_Day15 {
+    private let riskLevels: [[Int]]
 
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
@@ -13,66 +12,33 @@ public final class AoC_2021_Day15: GraphDelegate {
     }
 
     public init(_ contents: String) {
-        data = contents.lines.map { line in
-            line.compactMap(\.wholeNumberValue)
-        }
+        riskLevels = contents.lines.map { $0.compactMap(\.wholeNumberValue) }
     }
 
     public func solvePart1() -> Int {
-        findShortestPathInGraph()
+        lowestTotalRisk(tilesPerSide: 1)
     }
 
     public func solvePart2() -> Int {
-        findShortestPathInGraph(dimensions: 5)
+        lowestTotalRisk(tilesPerSide: 5)
     }
 
-    private func findShortestPathInGraph(dimensions: Int = 1) -> Int {
-        let graph = GKGridGraph(fromGridStartingAt: vector_int2(x: 0, y: 0),
-                                width: Int32(data.count * dimensions),
-                                height: Int32(data.count * dimensions),
-                                diagonalsAllowed: false,
-                                nodeClass: Node.self)
-        graph.nodes?.compactMap { $0 as? Node }.forEach { [weak self] in $0.delegate = self }
-        let path = graph.findPath(from: graph.nodes!.first!, to: graph.nodes!.last!)
-        return path
-            .lazy
-            .dropFirst()
-            .compactMap { $0 as? GKGridGraphNode }
-            .map(\.gridPosition)
-            .sum(of: cost)
-    }
+    private func lowestTotalRisk(tilesPerSide: Int) -> Int {
+        guard let width = riskLevels.first?.count, width > 0 else { return 0 }
+        let height = riskLevels.count
+        let cave = GridGraph(width: width * tilesPerSide, height: height * tilesPerSide)
+        let entrance = GridGraph.Vertex(x: 0, y: 0)
+        let exit = GridGraph.Vertex(x: cave.width - 1, y: cave.height - 1)
 
-    func cost(to node: vector_int2) -> Int {
-        let x = Int(node.x)
-        let y = Int(node.y)
-        let maxX = data[0].count
-        let maxY = data.count
-        if x < maxX, y < maxY {
-            return data[y][x]
+        func risk(at location: GridGraph.Vertex) -> Int {
+            let base = riskLevels[location.y % height][location.x % width]
+            let tileOffset = location.x / width + location.y / height
+            return (base + tileOffset - 1) % 9 + 1
         }
-        var value = data[y % maxY][x % maxX] + Int(Double(x) / Double(maxX)) + Int(Double(y) / Double(maxY))
-        while value > 9 { value -= 9 }
-        return value
-    }
-}
 
-protocol GraphDelegate: AnyObject {
-    func cost(to node: vector_int2) -> Int
-}
-
-private class Node: GKGridGraphNode {
-    weak var delegate: GraphDelegate?
-
-    override init(gridPosition: vector_int2) {
-        super.init(gridPosition: gridPosition)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func cost(to node: GKGraphNode) -> Float {
-        guard let gridNode = node as? GKGridGraphNode, let cost = delegate?.cost(to: gridNode.gridPosition) else { return 0 }
-        return Float(cost)
+        let path = cave.shortestPath(from: entrance, to: exit, using: .dijkstra(
+            weight: .init { edge, _ in UInt(risk(at: edge.destination)) }
+        ))
+        return path?.edges.sum { risk(at: $0.destination) } ?? 0
     }
 }
