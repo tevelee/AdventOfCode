@@ -1,29 +1,32 @@
 import AoC_2024
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2024_Day20
 extension CurrentPuzzle: Puzzle {}
 
 private struct Day20 {
+    private let example: Input = """
+    ###############
+    #...#...#.....#
+    #.#.#.#.#.###.#
+    #S#...#.#.#...#
+    #######.#.#.###
+    #######.#.#...#
+    #######.#.###.#
+    ###..E#...#...#
+    ###.#######.###
+    #...###...#...#
+    #.#####.#.###.#
+    #.#...#.#.#...#
+    #.#.#.#.#.#.###
+    #...#...#...###
+    ###############
+    """
+
     @Test
     func part1_intro() throws {
-        let problem = try CurrentPuzzle("""
-        ###############
-        #...#...#.....#
-        #.#.#.#.#.###.#
-        #S#...#.#.#...#
-        #######.#.#.###
-        #######.#.#...#
-        #######.#.###.#
-        ###..E#...#...#
-        ###.#######.###
-        #...###...#...#
-        #.#####.#.###.#
-        #.#...#.#.#...#
-        #.#.#.#.#.#.###
-        #...#...#...###
-        ###############
-        """)
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solve(max: 2, saves: 2) == 14)
         #expect(problem.solve(max: 2, saves: 4) == 14)
         #expect(problem.solve(max: 2, saves: 6) == 2)
@@ -39,23 +42,7 @@ private struct Day20 {
 
     @Test
     func part2_intro() throws {
-        let problem = try CurrentPuzzle("""
-        ###############
-        #...#...#.....#
-        #.#.#.#.#.###.#
-        #S#...#.#.#...#
-        #######.#.#.###
-        #######.#.#...#
-        #######.#.###.#
-        ###..E#...#...#
-        ###.#######.###
-        #...###...#...#
-        #.#####.#.###.#
-        #.#...#.#.#...#
-        #.#.#.#.#.#.###
-        #...#...#...###
-        ###############
-        """)
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solve(max: 20, saves: 50) == 32)
         #expect(problem.solve(max: 20, saves: 52) == 31)
         #expect(problem.solve(max: 20, saves: 54) == 29)
@@ -72,21 +59,10 @@ private struct Day20 {
         #expect(problem.solve(max: 20, saves: 76) == 3)
     }
 
-    @Suite(.tags(.live), .serialized, .disabled("runs too long"))
-    struct Day20Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-
-        @Test("Day 20 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 1_429)
-        }
-
-        @Test("Day 20 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 988_931)
-        }
+    @Test(.tags(.live), .disabled("runs too long"))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 1_429)
+        #expect(problem.solvePart2() == 988_931)
     }
 }
