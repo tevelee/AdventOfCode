@@ -6,7 +6,7 @@ extension CurrentPuzzle: Puzzle {}
 
 private struct Day13 {
     @Test
-    func intro() throws {
+    func part1_intro() throws {
         let problem = try CurrentPuzzle("""
         Button A: X+94, Y+34
         Button B: X+22, Y+67
@@ -27,21 +27,10 @@ private struct Day13 {
         #expect(problem.solvePart1() == 480)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day13Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 13 Part 1")
-        func part1() throws {
-            #expect(problem.solvePart1() == 32_026)
-        }
-        
-        @Test("Day 13 Part 2")
-        func part2() throws {
-            #expect(problem.solvePart2() == 89_013_607_072_065)
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 32_026)
+        #expect(problem.solvePart2() == 89_013_607_072_065)
     }
 }

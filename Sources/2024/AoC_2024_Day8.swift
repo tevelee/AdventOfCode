@@ -19,18 +19,19 @@ public final class AoC_2024_Day8 {
         self.antennas = antennas
     }
 
-    public func solvePart1() throws -> Int {
-        try solve(maxAntinodesInEachDirection: 1)
+    public func solvePart1() -> Int {
+        solve(maxAntinodesInEachDirection: 1)
     }
 
-    public func solvePart2() throws -> Int {
-        try solve(includeAntennas: true)
+    public func solvePart2() -> Int {
+        solve(includeAntennas: true)
     }
 
-    private func solve(maxAntinodesInEachDirection max: Int = .max, includeAntennas: Bool = false) throws -> Int {
-        let results = try antennas.values.flatMap { positions in
-            try positions.combinations(ofCount: 2).flatMap { pair in
-                let (first, second) = try pair.elements()
+    private func solve(maxAntinodesInEachDirection max: Int = .max, includeAntennas: Bool = false) -> Int {
+        let results = antennas.values.flatMap { positions in
+            positions.combinations(ofCount: 2).flatMap { pair in
+                let first = pair[0]
+                let second = pair[1]
                 let diff = Position(x: second.x - first.x, y: second.y - first.y)
                 let antinodes1 = antinodes(max: max) { first - diff * $0 }
                 let antinodes2 = antinodes(max: max) { second + diff * $0 }
