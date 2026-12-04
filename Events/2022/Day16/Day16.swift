@@ -1,130 +1,93 @@
-import Utils
-import Algorithms
 import Graphs
+import Utils
 
 public final class AoC_2022_Day16 {
-    private let valves: [String: Valve]
-    private let initialValve = "AA"
-
-    private lazy var graph = {
-        var graph = AdjacencyList()
-        let vertices = valves.map { valve, _ in
-            (valve, graph.addVertex { $0.label = valve })
-        }.keyed(by: \.0).mapValues(\.1)
-        for (key, valve) in valves {
-            for connection in Set(valve.connections) {
-                graph.addEdge(from: vertices[key]!, to: vertices[connection]!)
-            }
-        }
-        return graph
-    }()
-    
-    private lazy var shortestPaths = graph.shortestPathsForAllPairs(using: .floydWarshall(weight: .unit))
+    private let routes: [String: [Route]]
 
     public init(_ input: Input) throws {
-        let valves: [Valve] = try input.wholeInput.lines.map { line in
-            guard let output = line.wholeMatch(of: /Valve (?<name>\w+) has flow rate=(?<rate>\d+); (tunnels lead to valves|tunnel leads to valve) (?<connections>.*)/)?.output,
-                  let rate = Int(output.rate) else {
-                throw ParseError()
+        let valves = try input.wholeInput.lines.map(Valve.init)
+        let tunnels = Dictionary(uniqueKeysWithValues: valves.map { ($0.name, $0.connections) })
+        let graph = LazyIncidenceGraph { (name: String) in tunnels[name, default: []] }
+        let productive = valves.filter { $0.flowRate > 0 }.sorted { $0.flowRate > $1.flowRate }
+
+        var routes: [String: [Route]] = [:]
+        for source in Set(productive.map(\.name)).union(["AA"]) {
+            let distances = Dictionary(uniqueKeysWithValues: graph.search(from: source, using: .bfs()).map {
+                ($0.currentVertex, Int($0.depth()))
+            })
+            routes[source] = productive.compactMap { valve in
+                distances[valve.name].map { Route(valve: valve, minutesToOpen: $0 + 1) }
             }
-            return Valve(name: String(output.name),
-                         flowRate: rate,
-                         connections: Set(output.connections.split(separator: ", ").map { String($0) }))
         }
-        self.valves = Dictionary(grouping: valves, by: \.name).compactMapValues(\.first)
+        self.routes = routes
     }
 
     public func solvePart1() -> Int {
-        solve(totalTime: 30)
+        bestPressureByOpenedValves(in: 30).values.max() ?? 0
     }
 
     public func solvePart2() -> Int {
-        solve(totalTime: 26, additionalActor: true)
-    }
-
-    private func solve(totalTime: Int, additionalActor: Bool = false) -> Int {
-        var maxPressureReleased = 0
-        explore(valve: initialValve,
-                visitedValves: Set(valves.filter { $0.value.flowRate == 0 }.map(\.key)),
-                totalPressureReleased: 0,
-                maxPressureReleased: &maxPressureReleased,
-                totalTime: totalTime,
-                timeRemaining: totalTime,
-                additionalActor: additionalActor)
-        return maxPressureReleased
-    }
-
-    private func explore(valve currentValve: String,
-                         visitedValves: Set<String>,
-                         totalPressureReleased: Int,
-                         maxPressureReleased: inout Int,
-                         totalTime: Int,
-                         timeRemaining: Int,
-                         additionalActor: Bool = false) {
-        maxPressureReleased = max(maxPressureReleased, totalPressureReleased)
-        let vertex = graph.vertices { $0.label == currentValve }.first!
-        for (valve, distance) in shortestPaths.distances[vertex]! {
-            let valve = graph[valve].label
-            let newTimeRemining = timeRemaining - distance.value - 1
-            if !visitedValves.contains(valve), newTimeRemining > 0 {
-                let pressureReleased = newTimeRemining * valves[valve]!.flowRate
-                explore(valve: valve,
-                        visitedValves: visitedValves + valve,
-                        totalPressureReleased: totalPressureReleased + pressureReleased,
-                        maxPressureReleased: &maxPressureReleased,
-                        totalTime: totalTime,
-                        timeRemaining: newTimeRemining,
-                        additionalActor: additionalActor
-                )
+        let plans = bestPressureByOpenedValves(in: 26).sorted { $0.value > $1.value }
+        var best = 0
+        for (index, person) in plans.enumerated() {
+            if person.value * 2 <= best { break }
+            for elephant in plans[index...] {
+                let pressure = person.value + elephant.value
+                if pressure <= best { break }
+                if person.key.isDisjoint(with: elephant.key) {
+                    best = pressure
+                    break
+                }
             }
         }
-        if additionalActor {
-            explore(valve: initialValve,
-                    visitedValves: visitedValves,
-                    totalPressureReleased: totalPressureReleased,
-                    maxPressureReleased: &maxPressureReleased,
-                    totalTime: totalTime,
-                    timeRemaining: totalTime,
-                    additionalActor: false)
+        return best
+    }
+
+    private func bestPressureByOpenedValves(in minutes: Int) -> [Set<String>: Int] {
+        var bestByOpenedValves: [Set<String>: Int] = [:]
+        var bestByState: [State: Int] = [:]
+
+        func explore(_ state: State, pressure: Int) {
+            guard pressure > bestByState[state, default: -1] else { return }
+            bestByState[state] = pressure
+            bestByOpenedValves[state.opened] = max(bestByOpenedValves[state.opened, default: 0], pressure)
+
+            for route in routes[state.position, default: []] where !state.opened.contains(route.valve.name) {
+                let remaining = state.minutesRemaining - route.minutesToOpen
+                guard remaining > 0 else { continue }
+                let next = State(position: route.valve.name, minutesRemaining: remaining, opened: state.opened.union([route.valve.name]))
+                explore(next, pressure: pressure + remaining * route.valve.flowRate)
+            }
         }
+
+        explore(State(position: "AA", minutesRemaining: minutes, opened: []), pressure: 0)
+        return bestByOpenedValves
     }
 }
 
-private struct ParseError: Error {}
+private struct State: Hashable {
+    let position: String
+    let minutesRemaining: Int
+    let opened: Set<String>
+}
+
+private struct Route {
+    let valve: Valve
+    let minutesToOpen: Int
+}
 
 private struct Valve {
     let name: String
     let flowRate: Int
-    let connections: Set<String>
-}
+    let connections: [String]
 
-private enum Weight: EdgeProperty {
-    static let defaultValue = 0
-}
-
-private enum Label: VertexProperty {
-    static let defaultValue = ""
-}
-
-private extension EdgeProperties {
-    var weight: Int {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+    init(_ line: String) throws {
+        guard let output = line.wholeMatch(of: /Valve (?<name>\w+) has flow rate=(?<rate>\d+); (tunnels lead to valves|tunnel leads to valve) (?<connections>.*)/)?.output,
+              let rate = Int(output.rate) else { throw ParseError() }
+        name = String(output.name)
+        flowRate = rate
+        connections = output.connections.split(separator: ", ").map(String.init)
     }
 }
 
-private extension VertexProperties {
-    var label: String {
-        get { self[Label.self] }
-        set { self[Label.self] = newValue }
-    }
-}
-
-private extension Cost<UInt> {
-    var value: Int {
-        switch self {
-            case .finite(let value): Int(value)
-            case .infinite: 0
-        }
-    }
-}
+private struct ParseError: Error {}
