@@ -1,85 +1,72 @@
-import Utils
 import Graphs
+import Utils
 
 public final class AoC_2023_Day17 {
-    private let grid: [[Int]]
-    private let topLeft, bottomRight: Position
+    private let heatLoss: [[Int]]
+    private let destination: Position
 
     public init(_ input: Input) throws {
-        grid = try input.wholeInput.lines.map { Array($0).compactMap(\.wholeNumberValue) }
-        guard let first = grid.positions().first, let last = grid.positions().reversed().first else { throw ParseError() }
-        topLeft = first
-        bottomRight = last
+        heatLoss = try input.wholeInput.lines.map { $0.compactMap(\.wholeNumberValue) }
+        guard let lastRow = heatLoss.last, !lastRow.isEmpty else { throw ParseError() }
+        destination = Position(x: lastRow.count - 1, y: heatLoss.count - 1)
     }
 
     public func solvePart1() -> Int {
-        solve(range: 0...3)
+        leastHeatLoss(straightRun: 1...3)
     }
 
     public func solvePart2() -> Int {
-        solve(range: 4...10)
+        leastHeatLoss(straightRun: 4...10)
     }
 
-    private func solve(range: ClosedRange<Int>) -> Int {
-        let graph = LazyIncidenceGraph(neighbors: { (state: State) in
-            Direction.allCases.compactMap { direction in
-                if let existingDirection = state.direction, existingDirection != direction, state.length < range.lowerBound {
-                    return nil
+    private func leastHeatLoss(straightRun: ClosedRange<Int>) -> Int {
+        // Between two turns the crucible travels in a straight line. Model the
+        // whole run as an edge, charging the heat of each block it enters.
+        let city = LazyIncidenceGraph(edges: { (turn: Turn) -> [Run] in
+            var runs: [Run] = []
+            for direction in Direction.allCases where direction.axis != turn.arrivedAlong {
+                var block = turn.block
+                var heat = 0
+                for length in 1...straightRun.upperBound {
+                    block.move(in: direction)
+                    guard self.heatLoss.indices.contains(block.y),
+                          self.heatLoss[block.y].indices.contains(block.x) else { break }
+                    heat += self.heatLoss[block.y][block.x]
+                    if straightRun.contains(length) {
+                        let nextTurn = Turn(block: block, arrivedAlong: direction.axis)
+                        runs.append(Run(source: turn, destination: nextTurn, heatLoss: heat))
+                    }
                 }
-                if state.direction == direction, state.length == range.upperBound {
-                    return nil
-                }
-                if state.direction == direction.opposite {
-                    return nil
-                }
-
-                var position = state.position
-                position.move(in: direction)
-                guard self.isValid(position) else { return nil }
-
-                let length = direction == state.direction ? state.length : 0
-                return State(
-                    position: position,
-                    direction: direction,
-                    length: length + 1
-                )
             }
+            return runs
         })
-        .withEdgeProperty(for: Weight.self) { edge, _ in
-            Double(self.grid[edge.destination.position])
+        let start = Turn(block: Position(x: 0, y: 0), arrivedAlong: nil)
+        let path = city.shortestPath(from: start, until: { $0.block == self.destination },
+                                     using: .dijkstra(weight: .init { run, _ in UInt(run.heatLoss) }))
+        return path?.edges.sum(of: \.heatLoss) ?? 0
+    }
+}
+
+private struct Run: LazyEdge {
+    let source, destination: Turn
+    let heatLoss: Int
+}
+
+private struct Turn: Hashable {
+    let block: Position
+    let arrivedAlong: Axis?
+}
+
+private enum Axis { case horizontal, vertical }
+
+private enum Direction: CaseIterable {
+    case up, left, down, right
+
+    var axis: Axis {
+        switch self {
+        case .up, .down: .vertical
+        case .left, .right: .horizontal
         }
-        let path = graph
-        .shortestPath(
-            from: State(topLeft),
-            until: { [bottomRight] in
-                $0.position == bottomRight && $0.length >= range.lowerBound
-            },
-            using: .aStar(weight: .property(\.weight), heuristic: .init { destination, _ in
-                Double(abs(destination.position.x - self.bottomRight.x) + abs(destination.position.y - self.bottomRight.y))
-            })
-        )
-        return path?
-        .vertices
-        .dropFirst()
-        .sum { self.grid[$0.position] } ?? 0
-    }
-
-    private func isValid(_ position: Position) -> Bool {
-        grid.indices.contains(position.y) && grid[position.y].indices.contains(position.x)
-    }
-}
-
-private struct State: Hashable {
-    let position: Position
-    let direction: Direction?
-    let length: Int
-}
-
-extension State {
-    init(_ position: Position) {
-        self.position = position
-        self.direction = nil
-        self.length = 0
     }
 }
 
@@ -93,45 +80,5 @@ private struct Position: Hashable {
         case .down: y += 1
         case .right: x += 1
         }
-    }
-
-    var coordinates: SIMD2<Double> {
-        SIMD2(Double(x), Double(y))
-    }
-}
-
-private enum Direction: CaseIterable {
-    case up, left, down, right
-
-    var opposite: Direction {
-        switch self {
-        case .up: .down
-        case .left: .right
-        case .down: .up
-        case .right: .left
-        }
-    }
-}
-
-private extension Array where Element: Collection, Element.Index == Int {
-    subscript(position: Position) -> Element.Element {
-        self[position.y][position.x]
-    }
-
-    func positions() -> some Collection<Position> {
-        self.lazy.enumerated().flatMap { y, line in
-            line.indices.lazy.map { Position(x: $0, y: y) }
-        }
-    }
-}
-
-private enum Weight: EdgeProperty {
-    static let defaultValue = 0.0
-}
-
-private extension EdgeProperties {
-    var weight: Double {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
     }
 }
