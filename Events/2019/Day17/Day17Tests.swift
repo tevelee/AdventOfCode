@@ -18,7 +18,7 @@ private struct Day17 {
     }
 
     @Test
-    func publishedIntersections() throws {
+    func publishedIntersections() {
         let problem = CurrentPuzzle(program: cameraProgram("""
         ..#..........
         ..#..........
@@ -50,13 +50,13 @@ private struct Day17 {
     """
 
     @Test
-    func publishedMovementRoutine() throws {
+    func publishedMovementRoutine() {
         let problem = CurrentPuzzle(program: cameraProgram(movementExample))
         #expect(problem.coversScaffold(main: "A,B,C,B,A,C", a: "R,8,R,8", b: "R,4,R,4,R,8", c: "L,6,L,2"))
     }
 
     @Test
-    func wakesRobotAndReadsDust() throws {
+    func wakesRobotAndReadsDust() {
         // Both modes show the scaffold. Camera mode halts. The awake robot reads five lines before reporting dust.
         var program = [1, 1, 1, 10_000] + cameraProgram(movementExample).dropLast()
         let readLine = program.count + 7
@@ -69,7 +69,7 @@ private struct Day17 {
     }
 
     @Test
-    func asciiMovementInput() throws {
+    func asciiMovementInput() {
         let problem = CurrentPuzzle(program: cameraProgram(movementExample))
         let input = problem.movementInput(main: "A,A,B,C,B,C,B,C", a: "10,L,8,R,6", b: "R,8", c: "L,6", video: false)
         #expect(input == Array("A,A,B,C,B,C,B,C\n10,L,8,R,6\nR,8\nL,6\nn\n".utf8))

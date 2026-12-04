@@ -21,7 +21,7 @@ private struct Day11 {
     }
 
     @Test
-    func readsEightPaintedLetters() throws {
+    func readsEightPaintedLetters() {
         // One down-and-back pass paints a pair of columns and returns to its starting pose.
         let stripe: [(x: Int, y: Int, turn: Int)] = [
             (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 0), (0, 2, 0),
