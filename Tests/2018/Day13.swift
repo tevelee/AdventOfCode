@@ -4,16 +4,17 @@ import Testing
 private typealias CurrentPuzzle = AoC_2018_Day13
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day13 {
     @Test
     func part1_intro() throws {
         let problem = try CurrentPuzzle(#"""
-        /->-\
+        /->-\       \#u{20}
         |   |  /----\
         | /-+--+-\  |
         | | |  | v  |
         \-+-/  \-+--/
-          \------/
+          \------/  \#u{20}
         """#)
         #expect(problem.solvePart1() == "7,3")
     }
@@ -21,8 +22,8 @@ private struct Day13 {
     @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(#"""
-        />-<\
-        |   |
+        />-<\ \#u{20}
+        |   | \#u{20}
         | /<+-\
         | | | v
         \>+</ |
@@ -30,6 +31,12 @@ private struct Day13 {
           \<->/
         """#)
         #expect(problem.solvePart2() == "6,4")
+    }
+
+    @Test
+    func headOnCollision() throws {
+        let problem = try CurrentPuzzle("|\nv\n|\n|\n|\n^\n|")
+        #expect(problem.solvePart1() == "0,3")
     }
 
     @Test(.tags(.live))

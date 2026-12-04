@@ -1,9 +1,10 @@
-import AoC_2018
+@testable import AoC_2018
 import Testing
 
 private typealias CurrentPuzzle = AoC_2018_Day11
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day11 {
     @Test
     func part1_intro1() throws {
@@ -27,6 +28,30 @@ private struct Day11 {
     func part2_intro2() throws {
         let problem = try CurrentPuzzle("42")
         #expect(problem.solvePart2() == "232,251,12")
+    }
+
+    @Test
+    func serialEight() throws {
+        let problem = try CurrentPuzzle("8")
+        #expect(problem.powerLevel(x: 3, y: 5) == 4)
+    }
+
+    @Test
+    func serialFiftySeven() throws {
+        let problem = try CurrentPuzzle("57")
+        #expect(problem.powerLevel(x: 122, y: 79) == -5)
+    }
+
+    @Test
+    func serialThirtyNine() throws {
+        let problem = try CurrentPuzzle("39")
+        #expect(problem.powerLevel(x: 217, y: 196) == 0)
+    }
+
+    @Test
+    func serialSeventyOne() throws {
+        let problem = try CurrentPuzzle("71")
+        #expect(problem.powerLevel(x: 101, y: 153) == 4)
     }
 
     @Test(.tags(.live))

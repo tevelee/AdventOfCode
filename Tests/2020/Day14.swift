@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2020_Day14
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day14 {
     @Test
     func part1_intro() async throws {

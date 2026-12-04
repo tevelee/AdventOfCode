@@ -7,6 +7,7 @@ public final class AoC_2016_Day5 {
         doorID = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    func password(through index: Int, positional: Bool) -> String { "" }
     public func solvePart1() -> String { "" }
     public func solvePart2() -> String { "" }
 }

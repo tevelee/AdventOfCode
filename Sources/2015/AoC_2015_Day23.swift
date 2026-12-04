@@ -7,6 +7,7 @@ public final class AoC_2015_Day23 {
         program = try input.wholeInput
     }
 
-    public func solvePart1() -> Int { 0 }
+    func instructionPointer(after steps: Int) -> Int { 0 }
+    public func solvePart1(register: String = "b") -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

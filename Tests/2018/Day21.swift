@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2018_Day21
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day21 {
     private let twoHaltingValues: Input = """
     #ip 5

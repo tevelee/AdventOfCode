@@ -1,9 +1,13 @@
 
 public final class AoC_2020_Day5 {
-    let inputFileURL: URL
+    let input: Input
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) {
+        self.input = input
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
@@ -26,8 +30,8 @@ public final class AoC_2020_Day5 {
         return 0
     }
 
-    public func seats() -> AsyncMapSequence<AsyncLineSequence<URL.AsyncBytes>, (row: Int, column: Int)> {
-        inputFileURL.lines.map { line -> (row: Int, column: Int) in
+    public func seats() -> some AsyncSequence<(row: Int, column: Int), any Error> {
+        input.lines.filter { !$0.isEmpty }.map { line -> (row: Int, column: Int) in
             let index = (line.index(line.startIndex, offsetBy: 6))
             let rowSelector = line[...index]
             let row = Self.select(rowSelector, lower: "F", upper: "B")

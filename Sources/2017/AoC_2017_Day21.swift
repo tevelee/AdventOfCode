@@ -8,5 +8,5 @@ public final class AoC_2017_Day21 {
     }
 
     public func solvePart1(iterations: Int = 5) -> Int { 0 }
-    public func solvePart2() -> Int { 0 }
+    public func solvePart2(iterations: Int = 18) -> Int { 0 }
 }

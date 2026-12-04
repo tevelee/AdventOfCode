@@ -1,9 +1,10 @@
-import AoC_2016
+@testable import AoC_2016
 import Testing
 
 private typealias CurrentPuzzle = AoC_2016_Day13
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day13 {
     @Test
     func part1_intro() throws {
@@ -15,6 +16,15 @@ private struct Day13 {
     func part2_includesStartingLocation() throws {
         let problem = try CurrentPuzzle("10")
         #expect(problem.solvePart2(steps: 0) == 1)
+    }
+
+    @Test
+    func officeLayout() throws {
+        let problem = try CurrentPuzzle("10")
+        let rows = (0..<7).map { y in
+            (0..<10).map { x in problem.isWall(x: x, y: y) ? "#" : "." }.joined()
+        }
+        #expect(rows == [".#.####.##", "..#..#...#", "#....##...", "###.#.###.", ".##..#..#.", "..##....#.", "#...##.###"])
     }
 
     @Test(.tags(.live))

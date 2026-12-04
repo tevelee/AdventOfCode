@@ -9,4 +9,6 @@ public final class AoC_2019_Day21 {
 
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
+
+    func transcript(for springScript: String) -> String { "" }
 }

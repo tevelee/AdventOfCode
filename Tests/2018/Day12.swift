@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2018_Day12
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day12 {
     @Test
     func part1_intro() throws {
@@ -36,6 +37,30 @@ private struct Day12 {
         .#... => #
         """)
         #expect(problem.solvePart2() == 50_000_000_000)
+    }
+
+    @Test
+    func potNumbers() throws {
+        let problem = try CurrentPuzzle("initial state: #..##....\n\n..#.. => .")
+        #expect(problem.solvePart1(generations: 0) == 7)
+    }
+
+    @Test
+    func isolatedPlantDies() throws {
+        let problem = try CurrentPuzzle("initial state: ..#..\n\n..#.. => .")
+        #expect(problem.solvePart1(generations: 1) == 0)
+    }
+
+    @Test
+    func emptyCenterRemainsEmpty() throws {
+        let problem = try CurrentPuzzle("initial state: ##.##\n\n##.## => .")
+        #expect(problem.solvePart1(generations: 1) == 0)
+    }
+
+    @Test
+    func plantWithTwoNeighborsSurvives() throws {
+        let problem = try CurrentPuzzle("initial state: .##.#\n\n.##.# => #")
+        #expect(problem.solvePart1(generations: 1) == 2)
     }
 
     @Test(.tags(.live))

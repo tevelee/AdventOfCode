@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2017_Day16
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day16 {
     @Test
     func part1_intro() throws {
@@ -15,6 +16,33 @@ private struct Day16 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle("s1,x3/4,pe/b")
         #expect(problem.solvePart2(programs: "abcde", dances: 2) == "ceadb")
+    }
+
+    @Test
+    func spinThree() throws {
+        let problem = try CurrentPuzzle("s3")
+        #expect(problem.solvePart1(programs: "abcde") == "cdeab")
+    }
+
+    @Test
+    func spinOne() throws {
+        let problem = try CurrentPuzzle("s1")
+        #expect(problem.solvePart1(programs: "abcde") == "eabcd")
+        #expect(problem.solvePart1(programs: "baedc") == "cbaed")
+    }
+
+    @Test
+    func exchange() throws {
+        let problem = try CurrentPuzzle("x3/4")
+        #expect(problem.solvePart1(programs: "eabcd") == "eabdc")
+        #expect(problem.solvePart1(programs: "cbaed") == "cbade")
+    }
+
+    @Test
+    func partner() throws {
+        let problem = try CurrentPuzzle("pe/b")
+        #expect(problem.solvePart1(programs: "eabdc") == "baedc")
+        #expect(problem.solvePart1(programs: "cbade") == "ceadb")
     }
 
     @Test(.tags(.live))

@@ -7,6 +7,8 @@ public final class AoC_2017_Day14 {
         key = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    func usedSquares(row: Int) -> String { "" }
+    func region(containing square: SIMD2<Int>) -> Set<SIMD2<Int>> { [] }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

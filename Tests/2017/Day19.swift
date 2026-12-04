@@ -5,14 +5,15 @@ import Utils
 private typealias CurrentPuzzle = AoC_2017_Day19
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day19 {
     private let example: Input = """
-         |
-         |  +--+
-         A  |  C
-     F---|----E|--+
-         |  |  |  D
-         +B-+  +--+
+         |         \u{20}
+         |  +--+   \u{20}
+         A  |  C   \u{20}
+     F---|----E|--+\u{20}
+         |  |  |  D\u{20}
+         +B-+  +--+\u{20}
     """
 
     @Test

@@ -7,6 +7,12 @@ public final class AoC_2015_Day5 {
         self.input = input
     }
 
+    enum Rule {
+        case threeVowels, doubleLetter, repeatedPair, repeatWithGap
+    }
+
+    func count(matching rule: Rule) async throws -> Int { 0 }
+
     public func solvePart1() async throws -> Int {
         0
     }

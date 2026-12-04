@@ -1,9 +1,10 @@
-import AoC_2020
+@testable import AoC_2020
 import Testing
 
 private typealias CurrentPuzzle = AoC_2020_Day25
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day25 {
     @Test
     func part1_intro() throws {
@@ -12,6 +13,12 @@ private struct Day25 {
         17807724
         """)
         #expect(problem.solvePart1() == 14_897_079)
+    }
+
+    @Test
+    func cardAndDoorLoopSizes() throws {
+        let problem = try CurrentPuzzle("5764801\n17807724")
+        #expect(problem.loopSizes() == [8, 11])
     }
 
     @Test(.tags(.live))

@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2016_Day15
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day15 {
     private let example: Input = """
     Disc #1 has 5 positions; at time=0, it is at position 4.

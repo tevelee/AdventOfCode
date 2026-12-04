@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2019_Day1
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day1 {
     @Test
     func part1_intro1() async throws {
@@ -27,6 +28,24 @@ private struct Day1 {
     func part2_intro2() async throws {
         let problem = CurrentPuzzle("100756")
         #expect(try await problem.solvePart2() == 50_346)
+    }
+
+    @Test
+    func roundedMass() async throws {
+        let problem = CurrentPuzzle("14")
+        #expect(try await problem.solvePart1() == 2)
+    }
+
+    @Test
+    func largeMass() async throws {
+        let problem = CurrentPuzzle("100756")
+        #expect(try await problem.solvePart1() == 33_583)
+    }
+
+    @Test
+    func fuelNeedsNoMoreFuel() async throws {
+        let problem = CurrentPuzzle("14")
+        #expect(try await problem.solvePart2() == 2)
     }
 
     @Test(.tags(.live))

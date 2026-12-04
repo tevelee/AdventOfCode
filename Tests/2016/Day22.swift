@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2016_Day22
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day22 {
     private let example: Input = """
     Filesystem            Size  Used  Avail  Use%

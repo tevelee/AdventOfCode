@@ -7,6 +7,7 @@ public final class AoC_2019_Day16 {
         signal = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public func solvePart1() -> String { "" }
+    public func solvePart1(phases: Int = 100) -> String { "" }
+    func message(at offset: Int) -> String { "" }
     public func solvePart2() -> String { "" }
 }

@@ -7,6 +7,7 @@ public final class AoC_2020_Day11 {
         seats = try input.wholeInput
     }
 
+    func occupiedSeatsVisible(x: Int, y: Int) -> Int { 0 }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

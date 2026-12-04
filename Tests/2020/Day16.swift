@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2020_Day16
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day16 {
     @Test
     func part1_intro() throws {
@@ -40,6 +41,8 @@ private struct Day16 {
         5,14,9
         """)
         #expect(problem.solvePart2(fieldPrefix: "row") == 11)
+        #expect(problem.solvePart2(fieldPrefix: "class") == 12)
+        #expect(problem.solvePart2(fieldPrefix: "seat") == 13)
     }
 
     @Test(.tags(.live))

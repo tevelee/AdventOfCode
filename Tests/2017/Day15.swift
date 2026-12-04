@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2017_Day15
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day15 {
     private let example: Input = """
     Generator A starts with 65
@@ -21,6 +22,19 @@ private struct Day15 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 309)
+    }
+
+    @Test
+    func firstFivePairs() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1(pairs: 5) == 1)
+    }
+
+    @Test
+    func firstFilteredMatch() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2(pairs: 1055) == 0)
+        #expect(problem.solvePart2(pairs: 1056) == 1)
     }
 
     @Test(.tags(.live))

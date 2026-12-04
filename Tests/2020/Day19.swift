@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2020_Day19
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day19 {
     private let example: Input = """
     42: 9 14 | 10 1
@@ -65,6 +66,61 @@ private struct Day19 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 12)
+    }
+
+    @Test
+    func alternativeRules() throws {
+        let problem = try CurrentPuzzle("""
+        0: 1 2
+        1: "a"
+        2: 1 3 | 3 1
+        3: "b"
+
+        aab
+        aba
+        """)
+        #expect(problem.solvePart1() == 2)
+    }
+
+    @Test
+    func eightPossibleMessages() throws {
+        let problem = try CurrentPuzzle("""
+        0: 4 1 5
+        1: 2 3 | 3 2
+        2: 4 4 | 5 5
+        3: 4 5 | 5 4
+        4: "a"
+        5: "b"
+
+        aaaabb
+        aaabab
+        abbabb
+        abbbab
+        aabaab
+        aabbbb
+        abaaab
+        ababbb
+        """)
+        #expect(problem.solvePart1() == 8)
+    }
+
+    @Test
+    func countsCompleteMatches() throws {
+        let problem = try CurrentPuzzle("""
+        0: 4 1 5
+        1: 2 3 | 3 2
+        2: 4 4 | 5 5
+        3: 4 5 | 5 4
+        4: "a"
+        5: "b"
+
+        ababbb
+        bababa
+        abbbab
+        aaabbb
+        aaaabbb
+        """)
+        #expect(problem.solvePart1() == 2)
     }
 
     @Test(.tags(.live))

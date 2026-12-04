@@ -7,6 +7,7 @@ public final class AoC_2018_Day11 {
         serialNumber = try input.wholeInput
     }
 
+    func powerLevel(x: Int, y: Int) -> Int { 0 }
     public func solvePart1() -> String { "" }
     public func solvePart2() -> String { "" }
 }

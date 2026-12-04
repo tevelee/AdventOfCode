@@ -16,6 +16,8 @@ public final class AoC_2020_Day9 {
         self.init(.contentsOfFile(inputFileURL))
     }
 
+    func isValidNext(_ number: Int) async throws -> Bool { false }
+
     public func solvePart1() async throws -> Int {
         return 0
     }

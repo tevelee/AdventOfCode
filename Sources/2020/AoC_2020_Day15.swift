@@ -7,6 +7,6 @@ public final class AoC_2020_Day15 {
         startingNumbers = try input.wholeInput
     }
 
-    public func solvePart1() -> Int { 0 }
+    public func solvePart1(turn: Int = 2020) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }
