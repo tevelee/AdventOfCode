@@ -1,177 +1,133 @@
 import Utils
 
 public final class AoC_2022_Day23 {
-    private let elves: Set<Position>
+    private let grove: Grove
 
     public init(_ input: Input) throws {
-        let positions = try input.wholeInput.lines
-            .enumerated()
-            .flatMap { y, line in
-                line.enumerated()
-                    .filter { $1 == "#" }
-                    .map { x, _ in Position(x: x, y: y) }
+        let elves = try input.wholeInput.lines.enumerated().flatMap { row, line in
+            line.enumerated().compactMap { column, tile in
+                tile == "#" ? Position(row: row, column: column) : nil
             }
-        elves = Set(positions)
+        }
+        grove = Grove(elves: elves)
     }
 
     public func solvePart1() -> Int {
-        solve(until: 1...10).size
+        var grove = grove
+        for _ in 0..<10 {
+            _ = grove.spreadOut()
+        }
+        return grove.emptyGround
     }
 
     public func solvePart2() -> Int {
-        solve(until: 1...).count
+        var grove = grove
+        var round = 1
+        while grove.spreadOut() { round += 1 }
+        return round
+    }
+}
+
+private struct Grove {
+    var elves: [Position]
+    private var priorities = Direction.allCases
+
+    init(elves: [Position]) {
+        self.elves = elves
     }
 
-    private func solve(until range: some Sequence<Int>) -> (count: Int, size: Int) {
-        var directions: [Direction] = [.north, .south, .west, .east]
-        var positions = elves
-        var count = 1
-        for _ in range {
-            // visualize(positions: positions)
-            var proposalsInRound: [Position: Set<Position>] = [:]
-            var hasValidProposal = false
-            for position in positions {
-                if position.positionsAround().contains(where: positions.contains) {
-                    let chosenDirection = directions.first { direction in
-                        !position.proposals(in: direction).contains(where: positions.contains)
-                    }
-                    let newPosition = chosenDirection.map { direction in
-                        position.apply { $0.moveForward(in: direction) }
-                    }
-                    if let newPosition {
-                        hasValidProposal = true
-                        proposalsInRound[newPosition, default: []].insert(position)
-                    } else {
-                        proposalsInRound[position, default: []].insert(position)
-                    }
-                } else {
-                    proposalsInRound[position, default: []].insert(position)
-                }
-            }
-            if hasValidProposal {
-                count += 1
-            } else {
-                break
-            }
-            var newPositions: Set<Position> = []
-            for (proposedPosition, proposals) in proposalsInRound {
-                if proposals.count == 1 {
-                    newPositions.insert(proposedPosition)
-                } else { // they stay
-                    for originalPosition in proposals {
-                        newPositions.insert(originalPosition)
-                    }
-                }
-            }
-            positions = newPositions
+    var emptyGround: Int {
+        guard let bounds = Bounds(enclosing: elves) else { return 0 }
+        return bounds.rows.count * bounds.columns.count - elves.count
+    }
 
-            let first = directions.removeFirst()
-            directions.append(first)
+    mutating func spreadOut() -> Bool {
+        guard let bounds = Bounds(enclosing: elves) else { return false }
+        let ground = Ground(elves: elves, bounds: bounds)
+        var proposals: [(elf: Int, destination: Position)] = []
+        var votes = Array(repeating: 0, count: ground.occupied.count)
+
+        for (elf, position) in elves.enumerated() {
+            if let direction = ground.proposedDirection(from: position, priorities: priorities) {
+                let destination = position.moved(direction)
+                votes[ground.index(of: destination)] += 1
+                proposals.append((elf, destination))
+            }
         }
-        let x = positions.map(\.x).minAndMax()!
-        let y = positions.map(\.y).minAndMax()!
-        let size = (x.max - x.min + 1) * (y.max - y.min + 1) - positions.count
-        return (count, size)
-    }
 
-    private func visualize(positions: Set<Position>) {
-        let y = positions.map(\.y).minAndMax()!
-        let x = positions.map(\.x).minAndMax()!
-        for y in (y.min - 2) ... (y.max + 2) {
-            for x in (x.min - 2) ... (x.max + 2) {
-                if positions.contains(Position(x: x, y: y)) {
-                    print("#", terminator: "")
-                } else {
-                    print(".", terminator: "")
-                }
-            }
-            print()
+        var moved = false
+        for (elf, destination) in proposals where votes[ground.index(of: destination)] == 1 {
+            elves[elf] = destination
+            moved = true
+        }
+        let first = priorities.removeFirst()
+        priorities.append(first)
+        return moved
+    }
+}
+
+private struct Position {
+    let row, column: Int
+
+    func moved(_ direction: Direction) -> Self {
+        switch direction {
+        case .north: Self(row: row - 1, column: column)
+        case .south: Self(row: row + 1, column: column)
+        case .west: Self(row: row, column: column - 1)
+        case .east: Self(row: row, column: column + 1)
         }
     }
 }
 
-private struct Position: Hashable {
-    var x, y: Int
+private enum Direction: CaseIterable {
+    case north, south, west, east
+}
 
-    func apply(_ block: (inout Position) -> Void) -> Position {
-        var copy = self
-        block(&copy)
-        return copy
+private struct Bounds {
+    let rows, columns: ClosedRange<Int>
+
+    init?(enclosing elves: [Position]) {
+        guard let rows = elves.lazy.map(\.row).minAndMax(),
+              let columns = elves.lazy.map(\.column).minAndMax() else { return nil }
+        self.rows = rows.min...rows.max
+        self.columns = columns.min...columns.max
+    }
+}
+
+private struct Ground {
+    private let bounds: Bounds
+    private let width: Int
+    private(set) var occupied: [Bool]
+
+    init(elves: [Position], bounds: Bounds) {
+        self.bounds = bounds
+        // The extra border includes every square an elf could propose this round.
+        width = bounds.columns.count + 2
+        occupied = Array(repeating: false, count: width * (bounds.rows.count + 2))
+        for elf in elves { occupied[index(of: elf)] = true }
     }
 
-    mutating func move(on axis: Axis, diff: Int) {
-        switch axis {
-        case .horizontal:
-            x += diff
-        case .vertical:
-            y += diff
-        }
+    func index(of position: Position) -> Int {
+        (position.row - bounds.rows.lowerBound + 1) * width + position.column - bounds.columns.lowerBound + 1
     }
 
-    mutating func moveForward(in direction: Direction) {
-        move(on: direction.mainAxis, diff: direction.direction)
-    }
+    func proposedDirection(from position: Position, priorities: [Direction]) -> Direction? {
+        let center = index(of: position)
+        let north = center - width
+        let south = center + width
+        let northClear = !occupied[north - 1] && !occupied[north] && !occupied[north + 1]
+        let southClear = !occupied[south - 1] && !occupied[south] && !occupied[south + 1]
+        let westClear = !occupied[north - 1] && !occupied[center - 1] && !occupied[south - 1]
+        let eastClear = !occupied[north + 1] && !occupied[center + 1] && !occupied[south + 1]
+        if northClear && southClear && westClear && eastClear { return nil }
 
-    func proposals(in direction: Direction) -> some Sequence<Position> {
-        (-1...1).lazy.map { diff in
-            apply {
-                $0.moveForward(in: direction)
-                $0.move(on: direction.secondaryAxis, diff: diff)
+        return priorities.first { direction in
+            switch direction {
+            case .north: northClear
+            case .south: southClear
+            case .west: westClear
+            case .east: eastClear
             }
         }
-    }
-
-    func positionsAround() -> some Sequence<Position> {
-        (-1...1).flatMap { y in
-            (-1...1)
-                .filter { x in !(x == 0 && y == 0) }
-                .map { x in
-                    apply {
-                        $0.x += x
-                        $0.y += y
-                    }
-                }
-        }
-    }
-}
-
-private enum Axis {
-    case horizontal
-    case vertical
-
-    var perpendicular: Axis {
-        switch self {
-        case .horizontal: return .vertical
-        case .vertical: return .horizontal
-        }
-    }
-}
-
-private enum Direction {
-    case north
-    case south
-    case west
-    case east
-
-    var mainAxis: Axis {
-        switch self {
-        case .north, .south:
-            return .vertical
-        case .east, .west:
-            return .horizontal
-        }
-    }
-
-    var direction: Int {
-        switch self {
-        case .north, .west:
-            return -1
-        case .south, .east:
-            return 1
-        }
-    }
-
-    var secondaryAxis: Axis {
-        mainAxis.perpendicular
     }
 }
