@@ -1,30 +1,28 @@
 @testable import AoC_2016
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2016_Day8
 extension CurrentPuzzle: Puzzle {}
 
 @Suite(.disabled("Puzzle solution pending"))
 private struct Day8 {
+    private let example: Input = """
+    rect 3x2
+    rotate column x=1 by 1
+    rotate row y=0 by 4
+    rotate column x=1 by 1
+    """
+
     @Test
     func part1_intro() async throws {
-        let problem = CurrentPuzzle("""
-        rect 3x2
-        rotate column x=1 by 1
-        rotate row y=0 by 4
-        rotate column x=1 by 1
-        """)
+        let problem = CurrentPuzzle(example)
         #expect(try await problem.solvePart1(width: 7, height: 3) == 6)
     }
 
     @Test
     func displayedPixels() async throws {
-        let problem = CurrentPuzzle("""
-        rect 3x2
-        rotate column x=1 by 1
-        rotate row y=0 by 4
-        rotate column x=1 by 1
-        """)
+        let problem = CurrentPuzzle(example)
         #expect(try await problem.render(width: 7, height: 3) == """
         .#..#.#
         #.#....
