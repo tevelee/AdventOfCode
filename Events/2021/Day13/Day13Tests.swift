@@ -1,4 +1,4 @@
-import AoC_2021
+@testable import AoC_2021
 import Testing
 
 private typealias CurrentPuzzle = AoC_2021_Day13
@@ -33,6 +33,65 @@ private struct Day13 {
     func part1_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 17)
+    }
+
+    @Test
+    func dotsOnTheUnfoldedPaper() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(diagram(of: problem, afterFolds: 0) == """
+        ...#..#..#.
+        ....#......
+        ...........
+        #..........
+        ...#....#.#
+        ...........
+        ...........
+        ...........
+        ...........
+        ...........
+        .#....#.##.
+        ....#......
+        ......#...#
+        #..........
+        #.#........
+        """)
+    }
+
+    @Test
+    func dotsAfterTheHorizontalFold() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(diagram(of: problem, afterFolds: 1) == """
+        #.##..#..#.
+        #...#......
+        ......#...#
+        #...#......
+        .#.#..#.###
+        ...........
+        ...........
+        """)
+    }
+
+    @Test
+    func verticalFoldCompletesTheSquare() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(diagram(of: problem, afterFolds: 2) == """
+        #####
+        #...#
+        #...#
+        #...#
+        #####
+        .....
+        .....
+        """)
+    }
+
+    private func diagram(of problem: CurrentPuzzle, afterFolds count: Int) -> String {
+        let paper = problem.paper(afterFolds: count)
+        return (0..<paper.height).map { y in
+            (0..<paper.width).map { x in
+                paper.dots.contains(.init(x: x, y: y)) ? "#" : "."
+            }.joined()
+        }.joined(separator: "\n")
     }
 
     @Test(.tags(.live))
