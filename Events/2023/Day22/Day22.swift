@@ -1,127 +1,75 @@
-private import Algorithms
+import Graphs
 import Utils
 
 public final class AoC_2023_Day22 {
-    private var bricks: Bricks
+    private typealias BrickID = OrderedVertexStorage.Vertex
+    private var supports = AdjacencyList()
 
     public init(_ input: Input) throws {
-        bricks = try Bricks(bricks: input.wholeInput.lines.map(Brick.init))
+        let bricks = try input.wholeInput.lines.map(Brick.init).sorted(by: \.bottom)
+        var surface: [Column: (height: Int, brick: BrickID)] = [:]
+        for brick in bricks {
+            let footprint = brick.footprint
+            let contacts = footprint.compactMap { surface[$0] }
+            let landingHeight = contacts.map(\.height).max() ?? 0
+            let supporters = Set(contacts.filter { $0.height == landingHeight }.map(\.brick))
+            let settled = supports.addVertex()
+            for supporter in supporters {
+                supports.addEdge(from: supporter, to: settled)
+            }
+            for column in footprint {
+                surface[column] = (landingHeight + brick.height, settled)
+            }
+        }
     }
 
     public func solvePart1() -> Int {
-        bricks.numberOfBricksThatAreSafeToDisintegrate()
+        supports.vertices().count { brick in
+            bricksResting(on: brick).allSatisfy { supports.inDegree(of: $0) > 1 }
+        }
     }
 
     public func solvePart2() -> Int {
-        bricks.sumWhereOthersWouldFall()
-    }
-}
-
-private struct Bricks {
-    private var bricks: [Brick]
-    private var numberOfFallenBricks = 0
-    private lazy var safeToDisintegrate: Set<Brick> = Set(bricks.filter(safeToDisintegrate))
-
-    init(bricks: [Brick]) {
-        self.bricks = bricks.sorted(by: \.minZ)
-        numberOfFallenBricks = freeFall()
+        supports.vertices().sum { numberThatFall(afterRemoving: $0) }
     }
 
-    mutating func numberOfBricksThatAreSafeToDisintegrate() -> Int {
-        safeToDisintegrate.count
+    private func bricksResting(on brick: BrickID) -> [BrickID] {
+        supports.outgoingEdges(of: brick).compactMap(supports.destination)
     }
 
-    mutating func sumWhereOthersWouldFall() -> Int {
-        bricks.filter { !safeToDisintegrate.contains($0) }.sum { brick in
-            Bricks(bricks: bricks.filter { $0 != brick }).numberOfFallenBricks
-        }
-    }
-
-    private func safeToDisintegrate(brick: Brick) -> Bool {
-        bricks(from: brick) { $0.z += 1 }.allSatisfy {
-            numberOfSupporters(of: $0) > 1
-        }
-    }
-
-    private func numberOfSupporters(of brick: Brick) -> Int {
-        bricks(from: brick) { $0.z -= 1 }.count
-    }
-
-    @discardableResult
-    mutating private func freeFall() -> Int {
-        var indices: Set<Int> = []
-        for index in bricks.indices {
-            while true {
-                let brick = bricks[index]
-                guard brick.minZ > 1 else { break }
-                let oneBelow = brick.apply { $0.z -= 1 }
-                if bricks.filter({ $0 != brick }).contains(where: oneBelow.intersects) {
-                    break
-                } else {
-                    //print("fall of \(brick)")
-                    bricks[index] = oneBelow
-                    indices.insert(index)
+    private func numberThatFall(afterRemoving brick: BrickID) -> Int {
+        var fallen = [brick]
+        var lostSupports: [BrickID: Int] = [:]
+        var next = 0
+        while next < fallen.count {
+            for above in bricksResting(on: fallen[next]) {
+                lostSupports[above, default: 0] += 1
+                if lostSupports[above] == supports.inDegree(of: above) {
+                    fallen.append(above)
                 }
             }
+            next += 1
         }
-        return indices.count
-    }
-
-    private func bricks(from brick: Brick, where condition: (inout Position) -> Void) -> [Brick] {
-        let modified = brick.apply(condition)
-        return bricks.filter { $0 != brick }.filter(modified.intersects)
+        return fallen.count - 1
     }
 }
 
-private struct Position: Hashable, CustomStringConvertible {
-    var x, y, z: Int
-
-    func apply(_ block: (inout Position) -> Void) -> Position {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-
-    var description: String {
-        "{\(x),\(y),\(z)}"
-    }
+private struct Column: Hashable {
+    let x, y: Int
 }
 
-private struct Brick: Hashable, CustomStringConvertible {
-    var start, end: Position
+private struct Brick {
+    let bottom, height: Int
+    let footprint: [Column]
 
-    var minZ: Int { start.z }
-
-    func apply(_ block: (inout Position) -> Void) -> Brick {
-        var copy = self
-        block(&copy.start)
-        block(&copy.end)
-        return copy
-    }
-
-    func intersects(with other: Brick) -> Bool {
-        start.x <= other.end.x && end.x >= other.start.x &&
-        start.y <= other.end.y && end.y >= other.start.y &&
-        start.z <= other.end.z && end.z >= other.start.z
-    }
-
-    var description: String {
-        "\(start)-\(end)"
-    }
-}
-
-extension Brick {
-    init(rawString: String) throws {
-        (start, end) = try rawString.split("~").map(Position.init).elements()
-    }
-}
-
-extension Position {
-    init(rawString: String) throws {
-        let coordinates = rawString.integers
-        guard coordinates.count == 3 else { throw ParseError() }
-        x = coordinates[0]
-        y = coordinates[1]
-        z = coordinates[2]
+    init(_ line: String) throws {
+        let (start, end) = try line.split("~").elements()
+        let (x1, y1, z1) = try start.integers.elements()
+        let (x2, y2, z2) = try end.integers.elements()
+        bottom = min(z1, z2)
+        height = abs(z1 - z2) + 1
+        footprint = (min(x1, x2)...max(x1, x2)).flatMap { x in
+            (min(y1, y2)...max(y1, y2)).map { Column(x: x, y: $0) }
+        }
     }
 }
