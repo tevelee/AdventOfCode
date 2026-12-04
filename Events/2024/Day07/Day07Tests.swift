@@ -19,13 +19,13 @@ private struct Day7 {
     """
 
     @Test
-    func part1_intro() async throws {
+    func part1_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 3_749)
     }
 
     @Test
-    func part2_intro() async throws {
+    func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 11_387)
     }

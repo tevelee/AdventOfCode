@@ -66,19 +66,19 @@ private struct Day19 {
     }
 
     @Test
-    func publishedTenByTenScan() throws {
+    func publishedTenByTenScan() {
         let problem = CurrentPuzzle(program: publishedScan)
         #expect(problem.solvePart1(scanSize: 10) == 27)
     }
 
     @Test
-    func closestTenByTenSquare() throws {
+    func closestTenByTenSquare() {
         let problem = CurrentPuzzle(program: publishedScan)
         #expect(problem.solvePart2(squareSize: 10) == 250_020)
     }
 
     @Test
-    func emitterIsInTheBeam() throws {
+    func emitterIsInTheBeam() {
         let problem = CurrentPuzzle(program: publishedScan)
         #expect(problem.solvePart1(scanSize: 1) == 1)
     }
