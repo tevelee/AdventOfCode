@@ -9,8 +9,12 @@ public final class AoC_2021_Day19 {
 
     private let scanners: [Int: Set<Point>]
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
@@ -34,13 +38,13 @@ public final class AoC_2021_Day19 {
         precondition(rotationMatrices.count == 24)
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         let scannerPositions = scannerPositionsRelativeToScanner0()
         let beacons = allBeacons(of: scannerPositions)
         return beacons.count
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         let scannerPositions = scannerPositionsRelativeToScanner0().map(\.value.coordinate)
         return product(scannerPositions, scannerPositions)
             .map(distance)

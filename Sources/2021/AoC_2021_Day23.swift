@@ -5,8 +5,12 @@ private let homes = ["A": 0, "B": 1, "C": 2, "D": 3]
 private let entrances = [2, 4, 6, 8]
 
 public final class AoC_2021_Day23 {
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     let input: String
@@ -15,11 +19,11 @@ public final class AoC_2021_Day23 {
         self.input = input
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         solve(lines: Array(input.lines))
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         var lines = Array(input.lines)
         let appendix = """
           #D#C#B#A#

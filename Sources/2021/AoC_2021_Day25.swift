@@ -10,8 +10,12 @@ public final class AoC_2021_Day25 {
     private typealias Map = [[Field]]
     private let map: Map
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
@@ -20,7 +24,7 @@ public final class AoC_2021_Day25 {
         }
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         var map = self.map
         var numberOfSteps = 0
         while true {
@@ -35,7 +39,7 @@ public final class AoC_2021_Day25 {
         }
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         return 0
     }
 
