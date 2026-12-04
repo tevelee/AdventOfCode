@@ -1,5 +1,5 @@
 ## --- Day 19: Linen Layout ---
-Today, The Historians take you up to the [hot springs](https://github.com/tevelee/AdventOfCode/blob/develop/Sources/2023/Tasks/AoC_2023_Day12_part1.md) on Gear Island! Very [suspiciously](https://www.youtube.com/watch?v=ekL881PJMjI), absolutely nothing goes wrong as they begin their careful search of the vast field of helixes.
+Today, The Historians take you up to the [hot springs](../../2023/Day12/Part1.md) on Gear Island! Very [suspiciously](https://www.youtube.com/watch?v=ekL881PJMjI), absolutely nothing goes wrong as they begin their careful search of the vast field of helixes.
  
 Could this **finally** be your chance to visit the [onsen](https://en.wikipedia.org/wiki/Onsen) next door? Only one way to find out.
  
