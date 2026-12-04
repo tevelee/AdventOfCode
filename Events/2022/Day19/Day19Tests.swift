@@ -22,6 +22,14 @@ private struct Day19 {
         #expect(problem.solvePart2() == 56 * 62)
     }
 
+    @Test
+    func oreRobotsCanStillBeUsefulAfterObsidianProductionStarts() throws {
+        let problem = try CurrentPuzzle("""
+        Blueprint 1: Each ore robot costs 2 ore. Each clay robot costs 1 ore. Each obsidian robot costs 3 ore and 1 clay. Each geode robot costs 8 ore and 4 obsidian.
+        """)
+        #expect(problem.solvePart1() == 65)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
