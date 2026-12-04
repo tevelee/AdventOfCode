@@ -1,32 +1,16 @@
 import Algorithms
-import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day15 {
     private let sensorsAndBeacons: [(Position, closestBeacon: Position)]
 
     public init(_ input: Input) throws {
-        let positionRegex = Regex {
-            "x="
-            Capture {
-                Integer()
-            }
-            ", y="
-            Capture {
-                Integer()
-            }
-        }
-        let regex = Regex {
-            "Sensor at "
-            positionRegex
-            ": closest beacon is at "
-            positionRegex
-        }
+        let pattern = /Sensor at x=(-?\d+), y=(-?\d+): closest beacon is at x=(-?\d+), y=(-?\d+)/
         sensorsAndBeacons = try input.wholeInput.lines.map { line in
-            guard let output = line.wholeMatch(of: regex)?.output else {
-                throw ParseError()
-            }
-            return (Position(x: output.1, y: output.2), Position(x: output.3, y: output.4))
+            guard let match = line.wholeMatch(of: pattern),
+                  let x = Int(match.1), let y = Int(match.2),
+                  let beaconX = Int(match.3), let beaconY = Int(match.4) else { throw ParseError() }
+            return (Position(x: x, y: y), Position(x: beaconX, y: beaconY))
         }
     }
 
