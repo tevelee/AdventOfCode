@@ -43,16 +43,8 @@ public final class AoC_2025_Day10 {
     }
 
     private func minButtonPressesForJoltages(_ machine: Machine) -> Int {
-        var matrix = Array(
-            repeating: Array(repeating: 0, count: machine.buttons.count),
-            count: machine.joltages.count
-        )
-        for (buttonIndex, button) in machine.buttons.enumerated() {
-            for counterIndex in button {
-                matrix[counterIndex][buttonIndex] = 1
-            }
-        }
-        return ILPSolver.solve(matrix: matrix, targets: machine.joltages)?.sum() ?? 0
+        let panel = JoltagePanel(machine)
+        return panel.minimumPresses(for: machine.joltages) ?? 0
     }
 }
 
@@ -64,169 +56,47 @@ private struct Machine {
     let joltages: [Int]
 }
 
-private enum ILPSolver {
-    private struct Rational: Equatable {
-        let num: Int
-        let den: Int
-        
-        init(_ num: Int, _ den: Int = 1) {
-            if den == 0 {
-                self.num = num
-                self.den = 0
-            } else if num == 0 {
-                self.num = 0
-                self.den = 1
-            } else {
-                let g = greatestCommonDivisor(abs(num), abs(den))
-                let sign = den < 0 ? -1 : 1
-                self.num = sign * num / g
-                self.den = sign * den / g
-            }
-        }
-        
-        var isZero: Bool { num == 0 }
-        var isInteger: Bool { den == 1 }
-        var intValue: Int { num / den }
-        
-        static func + (lhs: Rational, rhs: Rational) -> Rational {
-            Rational(lhs.num * rhs.den + rhs.num * lhs.den, lhs.den * rhs.den)
-        }
-        
-        static func - (lhs: Rational, rhs: Rational) -> Rational {
-            Rational(lhs.num * rhs.den - rhs.num * lhs.den, lhs.den * rhs.den)
-        }
-        
-        static func * (lhs: Rational, rhs: Rational) -> Rational {
-            Rational(lhs.num * rhs.num, lhs.den * rhs.den)
-        }
-        
-        static func / (lhs: Rational, rhs: Rational) -> Rational {
-            Rational(lhs.num * rhs.den, lhs.den * rhs.num)
-        }
+private struct JoltagePanel {
+    private struct Presses {
+        let increments: [Int]
+        let count: Int
     }
-    
-    /// Solves Ax = b for minimum sum of x, where x must be non-negative integers
-    static func solve(matrix: [[Int]], targets: [Int]) -> [Int]? {
-        let numCols = matrix[0].count
-        let aug = matrix.enumerated().map { i, row in
-            row.map { Rational($0) } + [Rational(targets[i])]
-        }
-        
-        let (rref, pivotCols) = gaussianElimination(aug)
-        
-        // Check for inconsistency (non-zero in RHS after all pivots)
-        let isConsistent = rref.dropFirst(pivotCols.count).allSatisfy { $0[numCols].isZero }
-        guard isConsistent else { return nil }
-        
-        let freeVars = (0 ..< numCols).filter { !pivotCols.contains($0) }
-        
-        // Unique solution
-        if freeVars.isEmpty {
-            let solution = extractSolution(rref: rref, pivotCols: pivotCols, freeValues: [], freeVars: [], numCols: numCols)
-            return solution.allSatisfy({ $0.isInteger && $0.num >= 0 }) ? solution.map(\.intValue) : nil
-        }
 
-        return searchFreeVariables(aug: rref, pivotCols: pivotCols, freeVars: freeVars, numCols: numCols)
+    private let byParity: [[Int]: [Presses]]
+
+    init(_ machine: Machine) {
+        let unpressed = Array(repeating: 0, count: machine.joltages.count)
+        var combinations = [unpressed: 0]
+        for button in machine.buttons {
+            for (increments, count) in combinations {
+                var pressed = increments
+                for counter in button { pressed[counter] += 1 }
+                combinations[pressed, default: .max] = min(combinations[pressed] ?? .max, count + 1)
+            }
+        }
+        let presses = combinations.map { Presses(increments: $0.key, count: $0.value) }
+        byParity = Dictionary(grouping: presses) { $0.increments.map { $0 % 2 } }
     }
-    
-    /// Gaussian elimination to Reduced Row Echelon Form
-    private static func gaussianElimination(_ matrix: [[Rational]]) -> (rref: [[Rational]], pivotCols: [Int]) {
-        let numCols = matrix[0].count
-        var aug = matrix
-        var pivotCols: [Int] = []
-        var pivotRow = 0
-        
-        for col in 0 ..< numCols where pivotRow < aug.count {
-            // Find first non-zero pivot in this column
-            guard let swapRow = (pivotRow ..< aug.count).first(where: { !aug[$0][col].isZero }) else { continue }
-            aug.swapAt(pivotRow, swapRow)
-            
-            // Scale pivot row to make pivot = 1
-            let pivot = aug[pivotRow][col]
-            aug[pivotRow] = aug[pivotRow].map { $0 / pivot }
-            
-            // Eliminate this column in all other rows
-            for row in 0 ..< aug.count where row != pivotRow && !aug[row][col].isZero {
-                let factor = aug[row][col]
-                aug[row] = zip(aug[row], aug[pivotRow]).map { $0 - factor * $1 }
+
+    func minimumPresses(for target: [Int]) -> Int? {
+        var minimum: [[Int]: Int] = [:]
+        func solve(_ target: [Int]) -> Int {
+            if target.allSatisfy({ $0 == 0 }) { return 0 }
+            if let cached = minimum[target] { return cached }
+
+            // Press the buttons used an odd number of times once each. The rest
+            // of the presses come in pairs, so the remaining target can be halved.
+            var best = Int.max
+            for presses in byParity[target.map { $0 % 2 }] ?? [] {
+                let remainder = zip(target, presses.increments).map(-)
+                guard remainder.allSatisfy({ $0 >= 0 }) else { continue }
+                let pairs = solve(remainder.map { $0 / 2 })
+                if pairs != .max { best = min(best, presses.count + 2 * pairs) }
             }
-            
-            pivotCols.append(col)
-            pivotRow += 1
+            minimum[target] = best
+            return best
         }
-        
-        return (aug, pivotCols)
-    }
-    
-    private static func extractSolution(
-        rref: [[Rational]],
-        pivotCols: [Int],
-        freeValues: [Int],
-        freeVars: [Int],
-        numCols: Int
-    ) -> [Rational] {
-        var solution = [Rational](repeating: Rational(0), count: numCols)
-        
-        // Set free variable values
-        for (i, fv) in freeVars.enumerated() where i < freeValues.count {
-            solution[fv] = Rational(freeValues[i])
-        }
-        
-        // Compute pivot variable values: x_pivot = RHS - sum(coeff * x_free)
-        for (i, pc) in pivotCols.enumerated() {
-            var val = rref[i][numCols]
-            for (j, fv) in freeVars.enumerated() where j < freeValues.count {
-                val = val - rref[i][fv] * Rational(freeValues[j])
-            }
-            solution[pc] = val
-        }
-        
-        return solution
-    }
-    
-    private static func searchFreeVariables(
-        aug: [[Rational]],
-        pivotCols: [Int],
-        freeVars: [Int],
-        numCols: Int
-    ) -> [Int]? {
-        // Max bound based on RHS values in pivot rows
-        let maxBound = min(500, (pivotCols.indices.map { abs(aug[$0][numCols].num) }.max() ?? 100) * 2)
-        var best: (solution: [Int], sum: Int)?
-        
-        func search(_ idx: Int, _ values: [Int]) {
-            if idx == freeVars.count {
-                let solution = extractSolution(rref: aug, pivotCols: pivotCols, freeValues: values, freeVars: freeVars, numCols: numCols)
-                if solution.allSatisfy({ $0.isInteger && $0.num >= 0 }) {
-                    let sum = solution.map(\.intValue).sum()
-                    if best == nil || sum < best!.sum {
-                        best = (solution.map(\.intValue), sum)
-                    }
-                }
-                return
-            }
-            
-            for val in 0 ... maxBound {
-                let partial = values + [val]
-                
-                // Prune if any pivot variable would go negative
-                let canPrune = pivotCols.indices.contains { row in
-                    var maxPossible = aug[row][numCols]
-                    for (j, fv) in freeVars.enumerated() {
-                        let coeff = aug[row][fv]
-                        let v = j < partial.count ? partial[j] : (coeff.num > 0 ? 0 : maxBound)
-                        maxPossible = maxPossible - coeff * Rational(v)
-                    }
-                    return maxPossible.num < 0
-                }
-                
-                if !canPrune {
-                    search(idx + 1, partial)
-                }
-            }
-        }
-        
-        search(0, [])
-        return best?.solution
+        let presses = solve(target)
+        return presses == .max ? nil : presses
     }
 }
