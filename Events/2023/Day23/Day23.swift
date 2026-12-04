@@ -1,150 +1,83 @@
-import Utils
 import Graphs
+import Utils
 
 public final class AoC_2023_Day23 {
-    private let grid: [[Character]]
-    private let start, end: Position
+    private let tiles: [[Character]]
+    private let trails: FilteredGraphView<GridGraph>
+    private let entrance, exit: GridGraph.Vertex
 
     public init(_ input: Input) throws {
-        let grid: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        guard let start = grid.positions.first(where: { grid[$0] == "." }),
-              let end = grid.positions.reversed().first(where: { grid[$0] == "." }) else { throw ParseError() }
-        self.grid = grid
-        self.start = start
-        self.end = end
+        let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        guard let top = tiles.first, let first = top.firstIndex(of: "."),
+              let last = tiles.last?.firstIndex(of: ".") else { throw ParseError() }
+        self.tiles = tiles
+        trails = GridGraph(width: top.count, height: tiles.count).filterVertices { tiles[$0.y][$0.x] != "#" }
+        entrance = .init(x: first, y: 0)
+        exit = .init(x: last, y: tiles.count - 1)
     }
 
     public func solvePart1() -> Int {
-        solve { [grid] position in
-            var next: [Position] = []
-            let right = Position(row: position.row, column: position.column + 1)
-            if grid[safe: right] == "." || grid[safe: right] == ">" {
-                next.append(right)
-            }
-            let left = Position(row: position.row, column: position.column - 1)
-            if grid[safe: left] == "." || grid[safe: left] == "<" {
-                next.append(left)
-            }
-            let up = Position(row: position.row - 1, column: position.column)
-            if grid[safe: up] == "." || grid[safe: up] == "^" {
-                next.append(up)
-            }
-            let down = Position(row: position.row + 1, column: position.column)
-            if grid[safe: down] == "." || grid[safe: down] == "v" {
-                next.append(down)
-            }
-            return next
-        }
+        longestHike(respectingSlopes: true)
     }
 
     public func solvePart2() -> Int {
-        longestPath(from: start, to: end, seen: [start], paths: paths(between: junctions()))
+        longestHike(respectingSlopes: false)
     }
 
-    private func longestPath(
-        from start: Position,
-        to end: Position,
-        seen: Set<Position>,
-        paths: [Position: [(Position, length: Int)]]
-    ) -> Int {
-        if start == end {
-            return 0
+    private func longestHike(respectingSlopes: Bool) -> Int {
+        let junctions = trails.vertices().filter { $0 == entrance || $0 == exit || trails.outDegree(of: $0) != 2 }
+        let index = Dictionary(uniqueKeysWithValues: junctions.enumerated().map { ($1, $0) })
+        let corridors = junctions.map { junction in
+            trails.outgoingEdges(of: junction).compactMap { edge -> Corridor? in
+                var previous = junction
+                var current = edge.destination
+                var length = 1
+                while true {
+                    if respectingSlopes && !canLeave(previous, toward: current) { return nil }
+                    if let destination = index[current] { return Corridor(destination: destination, length: length) }
+                    let next = trails.outgoingEdges(of: current).first { $0.destination != previous }!.destination
+                    previous = current
+                    current = next
+                    length += 1
+                }
+            }
         }
+
+        // Every hike must take the final corridor if it is the only way to the exit.
+        let finish = index[exit]!
+        let approaches = corridors.indices.flatMap { origin in
+            corridors[origin].filter { $0.destination == finish }.map { (origin, $0.length) }
+        }
+        let (goal, finalDistance) = approaches.count == 1 ? approaches[0] : (finish, 0)
+        var visited = Array(repeating: false, count: junctions.count)
         var longest = 0
-        for (point, length) in paths[start]! {
-            if seen.contains(point) { continue }
-            let best = longestPath(from: point, to: end, seen: seen + point, paths: paths)
-            longest = max(longest, best + length)
+        func hike(from junction: Int, distance: Int) {
+            if junction == goal {
+                longest = max(longest, distance + finalDistance)
+                return
+            }
+            visited[junction] = true
+            for corridor in corridors[junction] where !visited[corridor.destination] {
+                hike(from: corridor.destination, distance: distance + corridor.length)
+            }
+            visited[junction] = false
         }
+        hike(from: index[entrance]!, distance: 0)
         return longest
     }
 
-    private func junctions() -> Set<Position> {
-        var junctions = [start, end]
-        for position in grid.positions {
-            guard grid[position] == "." else { continue }
-            let numberOfSlopes = grid.neighbors(of: position).count { grid[$0] != "#" && grid[$0] != "." }
-            if numberOfSlopes > 1 {
-                junctions.append(position)
-            }
-        }
-        return Set(junctions)
-    }
-
-    private func paths(between junctions: Set<Position>) -> [Position: [(Position, length: Int)]] {
-        var paths: [Position: [(Position, Int)]] = [:]
-        for junction in junctions.sorted() {
-            for neighbor in grid.neighbors(of: junction).filter({ grid[$0] != "#" }) {
-                var current = neighbor
-                var path: Set<Position> = [junction]
-                repeat {
-                    path.insert(current)
-                    let next = grid.neighbors(of: current).filter { grid[$0] != "#" && !path.contains($0) }
-                    if next.isEmpty { continue }
-                    current = next[0]
-                } while !junctions.contains(current)
-                paths[junction, default: []].append((current, path.count))
-            }
-        }
-        return paths
-    }
-
-    private func solve(_ neighbors: @escaping (Position) -> [Position]) -> Int {
-        LazyIncidenceGraph(neighbors: neighbors)
-        .search(from: start, using: .dfs())
-        .reduce(into: 0) { result, element in
-            if element.currentVertex == end {
-                result = max(result, Int(element.depth()))
-            }
+    private func canLeave(_ tile: GridGraph.Vertex, toward next: GridGraph.Vertex) -> Bool {
+        switch tiles[tile.y][tile.x] {
+        case "^": next.y < tile.y
+        case "v": next.y > tile.y
+        case "<": next.x < tile.x
+        case ">": next.x > tile.x
+        default: true
         }
     }
 }
 
-private struct Position: Hashable {
-    let row, column: Int
-}
-
-extension Position: CustomStringConvertible {
-    public var description: String {
-        "\(column),\(row)"
-    }
-}
-
-extension Position: Comparable {
-    public static func < (lhs: Position, rhs: Position) -> Bool {
-        if lhs.row == rhs.row {
-            lhs.column < rhs.column
-        } else {
-            lhs.row < rhs.row
-        }
-    }
-}
-
-private extension Array where Element: Collection, Element.Index == Int {
-    var positions: some Collection<Position> {
-        self.lazy.enumerated().flatMap { row, line in
-            line.indices.lazy.map { Position(row: row, column: $0) }
-        }
-    }
-
-    subscript(position: Position) -> Element.Element {
-        self[position.row][position.column]
-    }
-
-    subscript(safe position: Position) -> Element.Element? {
-        self[safe: position.row]?[safe: position.column]
-    }
-
-    func contains(position: Position) -> Bool {
-        indices.contains(position.row) && self[position.row].indices.contains(position.column)
-    }
-
-    func neighbors(of position: Position) -> some Sequence<Position> {
-        [
-            Position(row: position.row, column: position.column + 1),
-            Position(row: position.row - 1, column: position.column),
-            Position(row: position.row, column: position.column - 1),
-            Position(row: position.row + 1, column: position.column)
-        ].filter(contains)
-    }
+private struct Corridor {
+    let destination: Int
+    let length: Int
 }
