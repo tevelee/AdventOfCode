@@ -1,25 +1,20 @@
 import Algorithms
 
 public final class AoC_2022_Day7 {
-    let input: Input
+    private let tree: FileTree
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        let folders = try parse(input.wholeInput.lines)
+        tree = try buildTree(from: folders)
     }
 
-    public func solvePart1() throws -> Int {
-        let commandsAndOutputs = try input.wholeInput.lines
-        let folders = try parse(commandsAndOutputs)
-        let tree = try buildTree(from: folders)
-        return tree.directories
+    public func solvePart1() -> Int {
+        tree.directories
             .filter { $0.size <= 100_000 }
             .sum(of: \.size)
     }
 
-    public func solvePart2() throws -> Int {
-        let commandsAndOutputs = try input.wholeInput.lines
-        let folders = try parse(commandsAndOutputs)
-        let tree = try buildTree(from: folders)
+    public func solvePart2() -> Int {
         let fullSize = tree.size
         let targetSize = 40_000_000
         return tree.directories

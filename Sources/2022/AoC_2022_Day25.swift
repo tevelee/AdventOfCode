@@ -5,7 +5,7 @@ public final class AoC_2022_Day25 {
     private let snafuToDecimal: [Character: Int] = ["2": 2, "1": 1, "0": 0, "-": -1, "=": -2]
     private let decimalToSnafu: [Int: Character] = [2: "2", 1: "1", 0: "0", -1: "-", -2: "="]
 
-    public init(_ input: Input) throws {
+    public init(_ input: Input) {
         self.input = input
     }
 

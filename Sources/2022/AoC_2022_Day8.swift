@@ -1,25 +1,16 @@
 public final class AoC_2022_Day8 {
-    let input: Input
+    private let grid: [[Int]]
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        grid = try input.wholeInput.lines.map { $0.compactMap(\.wholeNumberValue) }
     }
 
-    public func solvePart1() throws -> Int {
-        let grid = try parse()
-        return visibility(of: grid).values.count { $0 }
+    public func solvePart1() -> Int {
+        visibility(of: grid).values.count { $0 }
     }
 
-    public func solvePart2() throws -> Int {
-        let grid = try parse()
-        return grid.positions.map { visibilityScore(from: $0, in: grid) }.max() ?? 0
-    }
-
-    private func parse() throws -> [[Int]] {
-        let lines = Array(try input.wholeInput.lines)
-        return lines.map { line in
-            Array(line).compactMap(\.wholeNumberValue)
-        }
+    public func solvePart2() -> Int {
+        grid.positions.map { visibilityScore(from: $0, in: grid) }.max() ?? 0
     }
 
     private func visibility(of grid: [[Int]]) -> [Position: Bool] {

@@ -8,7 +8,7 @@ public final class AoC_2022_Day14 {
         paths = try input.wholeInput.lines.map(parsePath)
     }
 
-    public func solvePart1() throws -> Int {
+    public func solvePart1() -> Int {
         var sandPoints: Set<Point> = []
         while let point = simulateFallOfNewPoint(sandPoints, shouldDiscard: { $0.y >= self.lowestPosition }) {
             sandPoints.insert(point)
@@ -17,7 +17,7 @@ public final class AoC_2022_Day14 {
         return sandPoints.count
     }
 
-    public func solvePart2() throws -> Int {
+    public func solvePart2() -> Int {
         var sandPoints: Set<Point> = []
         while let point = simulateFallOfNewPoint(sandPoints, shouldStop: { $0.y == self.lowestPosition + 1 }) {
             sandPoints.insert(point)
