@@ -48,6 +48,17 @@ private struct Day24 {
         #expect(problem.solvePart2() == 54)
     }
 
+    @Test
+    func entranceStaysBlockedEveryMinute() throws {
+        let problem = try CurrentPuzzle("""
+        #.#
+        #^#
+        #.#
+        """)
+        #expect(problem.solvePart1() == 0)
+        #expect(problem.solvePart2() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
