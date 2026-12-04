@@ -3,6 +3,11 @@ import Testing
 import Utils
 
 private typealias CurrentPuzzle = AoC_2024_Day18
+extension CurrentPuzzle: Puzzle {
+    convenience init(_ input: Input) throws {
+        try self.init(input, range: 0...70)
+    }
+}
 
 private struct Day18 {
     private let example: Input = """
@@ -47,7 +52,7 @@ private struct Day18 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(file("2024_day18"), range: 0...70)
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1(limit: 1024) == 306)
         #expect(problem.solvePart2() == "38,63")
     }
