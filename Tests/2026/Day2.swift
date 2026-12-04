@@ -53,21 +53,10 @@ private struct Day2 {
         #expect(problem.solvePart2() == 103)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day2Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 2 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 3362)
-        }
-        
-        @Test("Day 2 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 5509)
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 3362)
+        #expect(problem.solvePart2() == 5509)
     }
 }
