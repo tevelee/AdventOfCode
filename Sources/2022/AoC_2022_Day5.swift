@@ -2,31 +2,25 @@ import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day5 {
-    private let input: Input
+    private let stacks: Stacks
+    private let instructions: [Instruction]
 
-    public init(_ input: Input) {
-        self.input = input
-    }
-
-    public func solvePart1() throws -> String {
-        let (stacks, instructions) = try parseInput()
-        return stacks.applying(instructions.flatMap(\.flattened)).topLetters()
-    }
-
-    public func solvePart2() throws -> String {
-        let (stacks, instructions) = try parseInput()
-        return stacks.applying(instructions).topLetters()
-    }
-
-    private func parseInput() throws -> (Stacks, [Instruction]) {
+    public init(_ input: Input) throws {
         let paragraphs = try input.wholeInput.paragraphs
         guard let stacksParagraph = paragraphs.first,
               let instructionsParagraph = paragraphs.last else {
             throw ParsingError()
         }
-        let stacks = try Stacks(parsing: stacksParagraph)
-        let instructions = try instructionsParagraph.compactMap(Instruction.init)
-        return (stacks, instructions)
+        stacks = try Stacks(parsing: stacksParagraph)
+        instructions = try instructionsParagraph.compactMap(Instruction.init)
+    }
+
+    public func solvePart1() -> String {
+        stacks.applying(instructions.flatMap(\.flattened)).topLetters()
+    }
+
+    public func solvePart2() -> String {
+        stacks.applying(instructions).topLetters()
     }
 }
 

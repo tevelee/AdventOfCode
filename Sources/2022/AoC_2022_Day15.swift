@@ -14,7 +14,7 @@ public final class AoC_2022_Day15 {
         }
     }
 
-    public func solvePart1(y: Int) throws -> Int {
+    public func solvePart1(y: Int) -> Int {
         let rangesOnY = sensorsAndBeacons
             .map(Coverage.init)
             .map { $0.xCoordinates(onY: y) }
@@ -31,7 +31,7 @@ public final class AoC_2022_Day15 {
         return sumOfLengths - numberOfBeaconsOnY
     }
 
-    public func solvePart2(range: ClosedRange<Int>) throws -> Int {
+    public func solvePart2(range: ClosedRange<Int>) -> Int {
         let areas = sensorsAndBeacons.map(Coverage.init).sorted(by: \.radius)
         for area in areas {
             for position in area.increasingRadius(by: 1).border() {
