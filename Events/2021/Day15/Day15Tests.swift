@@ -25,6 +25,16 @@ private struct Day15 {
     }
 
     @Test
+    func part1_rectangularCave() throws {
+        let cave: Input = """
+        191
+        111
+        """
+        let problem = try CurrentPuzzle(cave)
+        #expect(problem.solvePart1() == 3)
+    }
+
+    @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 315)
