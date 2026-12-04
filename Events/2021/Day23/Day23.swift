@@ -1,10 +1,8 @@
-import Algorithms
-
-private let energyRequirement = ["A": 1, "B": 10, "C": 100, "D": 1000]
-private let homes = ["A": 0, "B": 1, "C": 2, "D": 3]
-private let entrances = [2, 4, 6, 8]
+import Graphs
 
 public final class AoC_2021_Day23 {
+    private let diagram: [String]
+
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
     }
@@ -13,146 +11,141 @@ public final class AoC_2021_Day23 {
         try self.init(.contentsOfFile(inputFileURL))
     }
 
-    let input: String
-
     public init(_ input: String) {
-        self.input = input
+        diagram = Array(input.lines)
     }
 
     public func solvePart1() -> Int {
-        solve(lines: Array(input.lines))
+        leastEnergy(in: diagram)
     }
 
     public func solvePart2() -> Int {
-        var lines = Array(input.lines)
-        let appendix = """
-          #D#C#B#A#
-          #D#B#A#C#
-        """
-        lines.insert(contentsOf: appendix.lines, at: 3)
-        return solve(lines: lines)
+        var unfolded = diagram
+        unfolded.insert(contentsOf: ["  #D#C#B#A#", "  #D#B#A#C#"], at: 3)
+        return leastEnergy(in: unfolded)
     }
 
-    private func solve(lines: [String]) -> Int {
-        let (burrows, numberOfHallways) = parse(lines: lines)
-        return minEnergyRequired(burrows: burrows, numberOfHallways: numberOfHallways)
-    }
-
-    private func parse(lines: [String]) -> (burrows: [[String]], numberOfHallways: Int) {
-        let rawInput: [[Character]] = lines.map(Array.init)
-        let reduced = rawInput.dropFirst().dropLast().map {
-            Array($0.dropFirst().dropLast())
+    private func leastEnergy(in diagram: [String]) -> Int {
+        let roomRows = diagram.dropFirst(2).dropLast().map(Array.init)
+        let depth = roomRows.count
+        let rooms = Amphipod.allCases.map { home in
+            roomRows.reversed().compactMap { Amphipod($0[home.doorway + 1]) }
         }
-        let burrows = entrances.map { column in
-            (1 ..< reduced.count).map { row in
-                String(reduced[row][column])
-            }
-        }
-        let numberOfHallways = reduced[0].count
-        return (burrows, numberOfHallways)
+        let hallway = diagram[1].dropFirst().dropLast().map(Amphipod.init)
+        let initial = Burrow(rooms: rooms, hallway: hallway)
+        let graph = LazyIncidenceGraph(edges: { (burrow: Burrow) in burrow.moves(depth: depth) })
+        let path = graph.shortestPath(from: initial, until: \.isOrganized, using: .aStar(
+            weight: .init { move, _ in move.energy },
+            heuristic: .init { burrow, _ in burrow.minimumRemainingEnergy(depth: depth) }
+        ))
+        return path?.edges.sum(of: \.energy) ?? 0
     }
 
-    private func minEnergyRequired(burrows: [[String]], numberOfHallways: Int) -> Int {
-        var states = [State(burrows: burrows, hallway: Array(repeating: "", count: numberOfHallways)): 0]
-        var seen: Set<State> = []
-        while !states.keys.allSatisfy({ $0.isComplete || seen.contains($0) }) {
-            for (state, score) in states.filter({ !$0.key.isComplete && !seen.contains($0.key) }) {
-                for (newState, score) in state.nextMoves(score: score) {
-                    if score < states[newState, default: Int.max] {
-                        states[newState] = score
-                        if !newState.isComplete {
-                            seen.remove(newState)
-                        }
-                    }
-                }
-                seen.insert(state)
+    private enum Amphipod: Int, CaseIterable {
+        case amber, bronze, copper, desert
+
+        init?(_ symbol: Character) {
+            switch symbol {
+            case "A": self = .amber
+            case "B": self = .bronze
+            case "C": self = .copper
+            case "D": self = .desert
+            default: return nil
             }
         }
 
-        return states
-            .filter(\.key.isComplete)
-            .map(\.value)
-            .min() ?? 0
-    }
+        var doorway: Int { 2 + rawValue * 2 }
 
-    private struct State: Hashable, Equatable {
-        let burrows: [[String]]
-        let hallway: [String]
-
-        var isComplete: Bool {
-            burrows.enumerated().allSatisfy { burrow in
-                burrow.element.allSatisfy { homes[$0] == burrow.offset }
+        var energyPerStep: Int {
+            switch self {
+            case .amber: 1
+            case .bronze: 10
+            case .copper: 100
+            case .desert: 1_000
             }
         }
+    }
 
-        func nextMoves(score: Int) -> [State: Int] {
-            var moves: [State: Int] = [:]
-            guard !isComplete else {
-                return moves
+    private struct Move: LazyEdge {
+        let source: Burrow
+        let destination: Burrow
+        let energy: Int
+    }
+
+    private struct Burrow: Hashable {
+        // Each room is ordered from the back wall toward its doorway.
+        var rooms: [[Amphipod]]
+        var hallway: [Amphipod?]
+
+        var isOrganized: Bool {
+            hallway.allSatisfy { $0 == nil } && Amphipod.allCases.allSatisfy(roomIsReady)
+        }
+
+        func roomIsReady(for home: Amphipod) -> Bool {
+            rooms[home.rawValue].allSatisfy { $0 == home }
+        }
+
+        func hallwayIsClear(from source: Int, to destination: Int) -> Bool {
+            let path = source < destination ? (source + 1)..<(destination + 1) : destination..<source
+            return hallway[path].allSatisfy { $0 == nil }
+        }
+
+        func moves(depth: Int) -> [Move] {
+            // Moving straight home frees the hallway. It can always be done before other moves.
+            for (position, occupant) in hallway.enumerated() {
+                guard let pod = occupant, roomIsReady(for: pod),
+                      hallwayIsClear(from: position, to: pod.doorway) else { continue }
+                var next = self
+                next.hallway[position] = nil
+                next.rooms[pod.rawValue].append(pod)
+                let steps = abs(position - pod.doorway) + depth - rooms[pod.rawValue].count
+                return [Move(source: self, destination: next, energy: steps * pod.energyPerStep)]
             }
-            burrows
-                .enumerated()
-                .filter { burrow in !burrow.element.allSatisfy { homes[$0] == burrow.offset } }
-                .compactMap { burrow in
-                    burrow.element.enumerated()
-                        .first { $0.element != "" }
-                        .map { (burrow.offset, $0) }
+
+            var moves: [Move] = []
+            for home in Amphipod.allCases where !roomIsReady(for: home) {
+                let room = rooms[home.rawValue]
+                let pod = room.last!
+                let stepsToHall = depth - room.count + 1
+                var outside = self
+                outside.rooms[home.rawValue].removeLast()
+
+                if home != pod, roomIsReady(for: pod), hallwayIsClear(from: home.doorway, to: pod.doorway) {
+                    var next = outside
+                    next.rooms[pod.rawValue].append(pod)
+                    let steps = stepsToHall + abs(home.doorway - pod.doorway) + depth - rooms[pod.rawValue].count
+                    return [Move(source: self, destination: next, energy: steps * pod.energyPerStep)]
                 }
-                .forEach { (entrance, amphipod) in
-                    var burrows = self.burrows
-                    burrows[entrance][amphipod.offset] = ""
-                    let entranceOffset = entrances[entrance]
-                    for i in (0..<entranceOffset).reversed() {
-                        if hallway[i] != "" {
-                            break
-                        }
-                        if entrances.contains(i) {
-                            continue
-                        }
-                        var hallway = self.hallway
-                        hallway[i] = amphipod.element
-                        let newState = State(burrows: burrows, hallway: hallway)
-                        moves[newState] = (amphipod.offset + 1 + entranceOffset - i) * energyRequirement[amphipod.element, default: 0] + score
-                    }
-                    for i in (entranceOffset + 1) ..< hallway.count {
-                        if hallway[i] != "" {
-                            break
-                        }
-                        if entrances.contains(i) {
-                            continue
-                        }
-                        var hallway = self.hallway
-                        hallway[i] = amphipod.element
-                        let newState = State(burrows: burrows, hallway: hallway)
-                        moves[newState] = (amphipod.offset + 1 + i - entranceOffset) * energyRequirement[amphipod.element, default: 0] + score
-                    }
+
+                for stop in [0, 1, 3, 5, 7, 9, 10] where hallwayIsClear(from: home.doorway, to: stop) {
+                    var next = outside
+                    next.hallway[stop] = pod
+                    let steps = stepsToHall + abs(home.doorway - stop)
+                    moves.append(Move(source: self, destination: next, energy: steps * pod.energyPerStep))
                 }
-            hallway
-                .enumerated()
-                .filter { $0.element != "" }
-                .forEach { amphipod in
-                    let home = homes[amphipod.element, default: 0]
-                    let entrance = entrances[home]
-                    var burrows = self.burrows
-                    guard burrows[home].allSatisfy({ $0 == amphipod.element || $0 == "" }) else { return }
-                    var hallway = self.hallway
-                    for i in (amphipod.offset < entrance ? (amphipod.offset + 1)..<entrance : entrance..<amphipod.offset) {
-                        if hallway[i] != "" {
-                            return
-                        }
-                    }
-                    hallway[amphipod.offset] = ""
-                    var steps = abs(amphipod.offset - entrances[home])
-                    for (i, c) in burrows[home].enumerated().reversed() {
-                        guard c == "" else { continue }
-                        burrows[home][i] = amphipod.element
-                        steps += i + 1
-                        break
-                    }
-                    let newState = State(burrows: burrows, hallway: hallway)
-                    moves[newState] = steps * energyRequirement[amphipod.element, default: 0] + score
-                }
+            }
             return moves
+        }
+
+        func minimumRemainingEnergy(depth: Int) -> Int {
+            // Ignore blockers. Every unsettled pod must reach its doorway, then enter an open slot.
+            var energy = 0
+            for (position, occupant) in hallway.enumerated() {
+                guard let pod = occupant else { continue }
+                energy += abs(position - pod.doorway) * pod.energyPerStep
+            }
+            for home in Amphipod.allCases {
+                let room = rooms[home.rawValue]
+                let settled = room.prefix { $0 == home }.count
+                let openSlots = depth - settled
+                energy += openSlots * (openSlots + 1) / 2 * home.energyPerStep
+                for index in settled..<room.count {
+                    let pod = room[index]
+                    let steps = depth - index + abs(home.doorway - pod.doorway)
+                    energy += steps * pod.energyPerStep
+                }
+            }
+            return energy
         }
     }
 }
