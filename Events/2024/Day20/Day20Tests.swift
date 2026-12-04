@@ -59,7 +59,7 @@ private struct Day20 {
         #expect(problem.solve(max: 20, saves: 76) == 3)
     }
 
-    @Test(.tags(.live), .disabled("runs too long"))
+    @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 1_429)
