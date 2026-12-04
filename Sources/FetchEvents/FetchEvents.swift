@@ -27,6 +27,14 @@ struct FetchEvents: AsyncParsableCommand {
         let year: Int
         let day: Int
 
+        static func days(in year: Int) -> ClosedRange<Int> {
+            1...(year < 2025 ? 25 : 12)
+        }
+
+        var scoredParts: [Int] {
+            day == Self.days(in: year).upperBound ? [1] : [1, 2]
+        }
+
         var moduleName: String {
             "AoC_\(year)"
         }
@@ -65,8 +73,7 @@ struct FetchEvents: AsyncParsableCommand {
     mutating func run() async throws {
         authenticateSession()
         for year in start...end {
-            let days = year < 2025 ? 25 : 12
-            for day in 1...days {
+            for day in ID.days(in: year) {
                 let id = ID(year: year, day: day)
                 if downloadInputs {
                     if try await !downloadInput(for: id) {
@@ -261,7 +268,15 @@ struct FetchEvents: AsyncParsableCommand {
     }
 
     private func sourceFileTemplate(for id: ID) -> String {
-        #"""
+        let solutions = id.scoredParts.map { part in
+            #"""
+                public func solvePart\#(part)() async throws -> Int {
+                    0
+                }
+            """#
+        }.joined(separator: "\n\n")
+
+        return #"""
         import Utils
         
         public final class \#(id.className) {
@@ -271,20 +286,27 @@ struct FetchEvents: AsyncParsableCommand {
                 self.input = input
             }
         
-            public func solvePart1() async throws -> Int {
-                0
-            }
-        
-            public func solvePart2() async throws -> Int {
-                0
-            }
+        \#(solutions)
         }
         
         """#
     }
 
     private func testFileTemplate(for id: ID) -> String {
-        #"""
+        let examples = id.scoredParts.map { part in
+            #"""
+                @Test
+                func part\#(part)_intro() async throws {
+                    let problem = CurrentPuzzle(example)
+                    #expect(try await problem.solvePart\#(part)() == 0)
+                }
+            """#
+        }.joined(separator: "\n\n")
+        let liveExpectations = id.scoredParts.map { part in
+            "        #expect(try await problem.solvePart\(part)() == 0)"
+        }.joined(separator: "\n")
+
+        return #"""
         import \#(id.moduleName)
         import Testing
         import Utils
@@ -296,23 +318,12 @@ struct FetchEvents: AsyncParsableCommand {
         private struct Day\#(id.day) {
             private let example: Input = ""
 
-            @Test
-            func part1_intro() async throws {
-                let problem = CurrentPuzzle(example)
-                #expect(try await problem.solvePart1() == 0)
-            }
-        
-            @Test
-            func part2_intro() async throws {
-                let problem = CurrentPuzzle(example)
-                #expect(try await problem.solvePart2() == 0)
-            }
+        \#(examples)
         
             @Test(.tags(.live))
             func live() async throws {
                 let problem = try CurrentPuzzle()
-                #expect(try await problem.solvePart1() == 0)
-                #expect(try await problem.solvePart2() == 0)
+        \#(liveExpectations)
             }
         }
         
