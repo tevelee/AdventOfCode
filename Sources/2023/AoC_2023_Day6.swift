@@ -1,35 +1,25 @@
 import Utils
 
 public final class AoC_2023_Day6 {
-    private let input: Input
+    private let races: [Race]
+    private let combinedRace: Race
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        let lines = Array(try input.wholeInput.lines)
+        guard lines.count == 2 else { throw ParseError() }
+        let times = lines[0].words.dropFirst()
+        let distances = lines[1].words.dropFirst()
+        races = zip(times.compactMap(Int.init), distances.compactMap(Int.init)).map(Race.init)
+        guard let time = Int(times.joined()), let distance = Int(distances.joined()) else { throw ParseError() }
+        combinedRace = Race(time: time, bestDistance: distance)
     }
 
-    public func solvePart1() throws -> Int {
-        let (times, distances) = try parseSegments { $0.compactMap { Int($0) } }
-        let races = zip(times, distances).map(Race.init)
-        return races.product(of: numberOfWaysToBeat_procedual)
+    public func solvePart1() -> Int {
+        races.product(of: numberOfWaysToBeat_procedual)
     }
 
-    public func solvePart2() throws -> Int {
-        let (time, distance) = try parseSegments { $0.joined() }
-        guard let time = Int(time), let distance = Int(distance) else { throw ParseError() }
-        let race = Race(time: time, bestDistance: distance)
-        return numberOfWaysToBeat_quadraticCalculation(race: race)
-    }
-
-    private func parseSegments<T>(_ transform: (Array<Substring>.SubSequence) -> T) throws -> (T, T) {
-        let lines = try Array(input.wholeInput.lines)
-        return (
-            parse(input: lines[0], transform: transform),
-            parse(input: lines[1], transform: transform)
-        )
-    }
-
-    private func parse<T>(input: String, transform: (Array<Substring>.SubSequence) -> T) -> T {
-        transform(input.split(separator: " ", omittingEmptySubsequences: true).dropFirst())
+    public func solvePart2() -> Int {
+        numberOfWaysToBeat_quadraticCalculation(race: combinedRace)
     }
 
     private func numberOfWaysToBeat_procedual(race: Race) -> Int {

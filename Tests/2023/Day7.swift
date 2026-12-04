@@ -5,16 +5,23 @@ private typealias CurrentPuzzle = AoC_2023_Day7
 extension CurrentPuzzle: Puzzle {}
 
 private struct Day7 {
+    private let example: Input = """
+    32T3K 765
+    T55J5 684
+    KK677 28
+    KTJJT 220
+    QQQJA 483
+    """
+
     @Test
-    func intro() throws {
-        let problem = try CurrentPuzzle("""
-        32T3K 765
-        T55J5 684
-        KK677 28
-        KTJJT 220
-        QQQJA 483
-        """)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 6440)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 5905)
     }
 
