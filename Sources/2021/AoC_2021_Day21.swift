@@ -6,8 +6,12 @@ public final class AoC_2021_Day21 {
     private let player2: Int
     private let board: Board = Rolling(range: 1...10).makeIterator()
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
@@ -16,7 +20,7 @@ public final class AoC_2021_Day21 {
         player2 = Int(lines[1].replacingOccurrences(of: "Player 2 starting position: ", with: ""))!
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         let threshold = 1000
         let rolls = Rolling(range: 1...100).chunks(ofCount: 3)
         var players = [Player(position: player1), Player(position: player2)]
@@ -40,7 +44,7 @@ public final class AoC_2021_Day21 {
         sumOfNextRolls(in: 1...3).grouped { $0 }.mapValues(\.count)
     }()
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         let players = [Player(position: player1), Player(position: player2)]
         var results: [Int: Int] = [:]
         spawnUniverses(for: players, results: &results)

@@ -4,8 +4,12 @@ public final class AoC_2021_Day20 {
     private let lightPixelIndices: Set<Int>
     private let map: [[Int]]
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
@@ -26,11 +30,11 @@ public final class AoC_2021_Day20 {
         character == "#" ? 1 : 0
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         iterate(2)
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         iterate(50)
     }
 

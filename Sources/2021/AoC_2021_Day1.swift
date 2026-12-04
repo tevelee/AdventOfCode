@@ -4,12 +4,24 @@ import Utils
 public final class AoC_2021_Day1 {
     let lines: Lines
 
-    public init(_ inputFileURL: URL) {
-        lines = inputFileURL.lines.eraseToAnyAsyncSequence()
+    public init(_ input: Input) {
+        lines = input.lines.filter { !$0.isEmpty }.eraseToAnyAsyncSequence()
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
         lines = input.lines.async.eraseToAnyAsyncSequence()
+    }
+
+    public func solvePart1() async throws -> Int {
+        try await solvePart1_functional()
+    }
+
+    public func solvePart2() async throws -> Int {
+        try await solvePart2_functional()
     }
 
     public func solvePart1_functional() async throws -> Int {
