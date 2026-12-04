@@ -19,8 +19,12 @@ public final class AoC_2021_Day17 {
     let targetArea: TargetArea
     let startingPoint = Point(x: 0, y: 0)
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {

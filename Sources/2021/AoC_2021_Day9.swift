@@ -3,8 +3,12 @@ import Algorithms
 public final class AoC_2021_Day9 {
     let points: [[Int]]
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
@@ -13,7 +17,7 @@ public final class AoC_2021_Day9 {
         }
     }
 
-    public func solvePart1() async throws -> Int {
+    public func solvePart1() -> Int {
         var heights: [Int] = []
         for (row, line) in points.enumerated() {
             for (column, height) in line.enumerated() {
@@ -31,7 +35,7 @@ public final class AoC_2021_Day9 {
         return heights.sum { $0 + 1 }
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2() -> Int {
         var basins: [Basin] = []
         var pointsToSkip: Set<Point> = []
         for (row, line) in points.enumerated() {

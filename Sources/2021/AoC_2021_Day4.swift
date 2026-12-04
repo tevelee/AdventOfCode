@@ -4,8 +4,12 @@ public final class AoC_2021_Day4 {
     let numbers: [Int]
     let boards: [[Cell]]
 
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
+
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ content: String) {
@@ -23,7 +27,7 @@ public final class AoC_2021_Day4 {
 
     typealias Cell = (value: Int, marked: Bool)
 
-    public func solvePart1() throws -> Int {
+    public func solvePart1() -> Int {
         var boards = boards
         for number in numbers {
             for (boardIndex, board) in boards.enumerated() {
@@ -40,7 +44,7 @@ public final class AoC_2021_Day4 {
     }
 
 
-    public func solvePart2() throws -> Int {
+    public func solvePart2() -> Int {
         var boards = boards
         var winner: (number: Int, board: [Cell])?
         for number in numbers {
