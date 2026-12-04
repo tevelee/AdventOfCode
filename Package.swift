@@ -19,7 +19,6 @@ private func event(
     inputsThrough lastInputDay: Int? = nil,
     dependencies: [Target.Dependency] = ["Utils"],
     additionalSources: [String] = [],
-    exclude: [String] = [],
     swiftSettings: [SwiftSetting]? = [.swiftLanguageMode(.v6)]
 ) -> [Target] {
     let path = "Events/\(year)"
@@ -37,7 +36,7 @@ private func event(
             name: "AoC-\(year)",
             dependencies: dependencies,
             path: path,
-            exclude: exclude + statements + inputs + tests + ["TestSupport"],
+            exclude: statements + inputs + tests + ["TestSupport"],
             sources: solutions,
             swiftSettings: swiftSettings
         ),
@@ -45,7 +44,7 @@ private func event(
             name: "AoC-\(year)-Tests",
             dependencies: [.byName(name: "AoC-\(year)")],
             path: path,
-            exclude: exclude + statements + solutions,
+            exclude: statements + solutions,
             sources: tests + ["TestSupport"],
             resources: inputs.map { .copy($0) },
             swiftSettings: [.swiftLanguageMode(.v6)]
@@ -72,8 +71,8 @@ let package = Package(
          .package(url: "https://github.com/tevelee/swift-graphs.git", from: "0.4.4")
     ],
     targets: [
-        event(2026, through: 4, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["AoC-2026.swift"]),
-        event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, exclude: (13...25).map(dayDirectory), swiftSettings: nil),
+        event(2026, through: 4, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms),
+        event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil),
         event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
         event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"], swiftSettings: lapack),
         event(2022, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
