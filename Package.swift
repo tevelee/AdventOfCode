@@ -74,25 +74,8 @@ let package = Package(
         event(2024, through: 25, dependencies: ["Utils", asyncAlgorithms], swiftSettings: lapack),
         event(2023, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"], swiftSettings: lapack),
         event(2022, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"]),
+        event(2021, through: 25, dependencies: ["Utils", asyncAlgorithms], additionalSources: ["Imports.swift"]),
     ].flatMap { $0 } + [
-        .target(
-            name: "AoC-2021",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2021",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2021-Tests",
-            dependencies: ["AoC-2021"],
-            path: "Tests/2021",
-            resources: (1...25).map { .copy("Resources/2021_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
         .target(
             name: "AoC-2020",
             dependencies: [
