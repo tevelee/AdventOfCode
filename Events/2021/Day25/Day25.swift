@@ -39,10 +39,6 @@ public final class AoC_2021_Day25 {
         }
     }
 
-    public func solvePart2() -> Int {
-        return 0
-    }
-
     private func moves(of field: Field, on map: Map) -> [Position] {
         var moves: [Position] = []
         for (row, line) in map.enumerated() {

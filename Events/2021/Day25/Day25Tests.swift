@@ -23,16 +23,9 @@ private struct Day25 {
         #expect(problem.solvePart1() == 58)
     }
 
-    @Test
-    func part2_intro() throws {
-        let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart2() == 0)
-    }
-
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 321)
-        #expect(problem.solvePart2() == 0)
     }
 }
