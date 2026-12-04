@@ -45,67 +45,8 @@ public final class AoC_2024_Day24 {
     }
 
     public func solvePart2() -> String? {
-        var instructions = instructions
-        var swaps: [String] = []
-        for bit in 0 ..< xRegisters.count where !test(bit: bit, using: instructions) {
-            let candidates = dependencies(of: nameOfZRegister(at: bit + 1), amongst: instructions) + zRegisters.suffix(bit + 1)
-            let swapped = findSwaps(at: bit + 1, amongst: candidates, instructions: &instructions)
-            swaps.append(swapped.0)
-            swaps.append(swapped.1)
-        }
-        return swaps.sorted().joined(separator: ",")
-    }
-
-    private func test(bit: Int, using instructions: [Instruction]) -> Bool {
-        for _ in 1 ... 10 {
-            let x = Int.random(in: 0 ... pow(bit, base: 2))
-            let y = Int.random(in: 0 ... pow(bit, base: 2))
-            var registers = registers
-            setValue(x, to: xRegisters, in: &registers)
-            setValue(y, to: yRegisters, in: &registers)
-            let result = simulate(instructions: instructions, registers: registers)
-            if result != x + y {
-                return false
-            }
-        }
-        return true
-    }
-
-    private func dependencies(of output: String, amongst instructions: [Instruction]) -> Set<String> {
-        let producers = instructions.filter { $0.output == output }
-        if producers.isEmpty {
-            return []
-        } else {
-            var set = Set<String>()
-            for instruction in producers {
-                for input in [instruction.lhs, instruction.rhs] {
-                    if !input.hasPrefix("x") && !input.hasPrefix("y") {
-                        set.insert(input)
-                    }
-                    set.formUnion(dependencies(of: input, amongst: instructions))
-                }
-            }
-            return set
-        }
-    }
-
-    private func findSwaps(at bit: Int, amongst candidates: Set<String>, instructions: inout [Instruction]) -> (String, String) {
-        for (name1, name2) in candidates.sorted().combinations(ofCount: 2).compactMap({ try? $0.elements() }) {
-            let index1 = instructions.firstIndex { $0.output == name1 }!
-            let index2 = instructions.firstIndex { $0.output == name2 }!
-            instructions[index1].output = name2
-            instructions[index2].output = name1
-            if test(bit: bit, using: instructions) {
-                return (name1, name2)
-            }
-            instructions[index1].output = name1
-            instructions[index2].output = name2
-        }
-        fatalError()
-    }
-
-    private func nameOfZRegister(at bit: Int) -> String {
-        "z\(String(format: "%02d", bit))"
+        let adder = RippleCarryAdder(x: xRegisters.reversed(), y: yRegisters.reversed(), z: zRegisters.reversed())
+        return adder.swappedWires(in: instructions)?.sorted().joined(separator: ",")
     }
 
     private func registers(prefixed prefix: String) -> [String] {
@@ -115,14 +56,83 @@ public final class AoC_2024_Day24 {
     private func value(of selection: [String], in registers: [String: Value]) -> Int {
         Int(selection.map { registers[$0]?.value == true ? "1" : "0" }.joined(), radix: 2)!
     }
+}
 
-    private func setValue(_ value: Int, to selection: [String], in registers: inout [String: Value]) {
-        for name in selection {
-            registers[name] = .set(false)
+private struct RippleCarryAdder {
+    let x, y, z: [String]
+
+    private struct Swap {
+        let first, second: String
+    }
+
+    private enum Mismatch: Error {
+        case wrongOutput(actual: String, expected: String)
+        case missingGate(Gate, String, String)
+    }
+
+    func swappedWires(in instructions: [Instruction], alreadySwapped: Set<String> = []) -> Set<String>? {
+        guard !x.isEmpty, x.count == y.count, z.count == x.count + 1 else { return nil }
+        let candidates: [[Swap]]
+        do {
+            try verify(instructions)
+            return alreadySwapped
+        } catch {
+            switch error {
+            case let .wrongOutput(actual, expected):
+                candidates = [[Swap(first: actual, second: expected)]]
+            case let .missingGate(gate, lhs, rhs):
+                // Either input wire can have been swapped. Try the gates that could
+                // fill this role, preferring those that already have one correct input.
+                candidates = instructions.filter { $0.gate == gate }.flatMap { candidate in
+                    [[(lhs, candidate.lhs), (rhs, candidate.rhs)],
+                     [(lhs, candidate.rhs), (rhs, candidate.lhs)]].map { pairs in
+                        pairs.compactMap { a, b in a == b ? nil : Swap(first: a, second: b) }
+                    }
+                }.sorted { $0.count < $1.count }
+            }
         }
-        for (name, value) in zip(selection.reversed(), String(value, radix: 2).reversed()) {
-            registers[name] = .set(value == "1")
+
+        let outputs = Dictionary(uniqueKeysWithValues: instructions.enumerated().map { ($1.output, $0) })
+        for swaps in candidates {
+            let wires = Set(swaps.flatMap { [$0.first, $0.second] })
+            guard !swaps.isEmpty, wires.count == 2 * swaps.count,
+                  wires.isDisjoint(with: alreadySwapped), alreadySwapped.count + wires.count <= 8,
+                  wires.allSatisfy({ outputs[$0] != nil }) else { continue }
+            var repaired = instructions
+            for swap in swaps {
+                repaired[outputs[swap.first]!].output = swap.second
+                repaired[outputs[swap.second]!].output = swap.first
+            }
+            if let result = swappedWires(in: repaired, alreadySwapped: alreadySwapped.union(wires)) {
+                return result
+            }
         }
+        return nil
+    }
+
+    private func verify(_ circuit: [Instruction]) throws(Mismatch) {
+        func output(_ gate: Gate, _ lhs: String, _ rhs: String) throws(Mismatch) -> String {
+            guard let instruction = circuit.first(where: { instruction in
+                instruction.gate == gate && ((instruction.lhs == lhs && instruction.rhs == rhs)
+                    || (instruction.lhs == rhs && instruction.rhs == lhs))
+            }) else { throw .missingGate(gate, lhs, rhs) }
+            return instruction.output
+        }
+
+        func expect(_ wire: String, at output: String) throws(Mismatch) {
+            guard wire == output else { throw .wrongOutput(actual: wire, expected: output) }
+        }
+
+        try expect(output(.xor, x[0], y[0]), at: z[0])
+        var carry = try output(.and, x[0], y[0])
+        for bit in x.indices.dropFirst() {
+            let propagate = try output(.xor, x[bit], y[bit])
+            let generate = try output(.and, x[bit], y[bit])
+            try expect(output(.xor, propagate, carry), at: z[bit])
+            let propagatedCarry = try output(.and, propagate, carry)
+            carry = try output(.or, generate, propagatedCarry)
+        }
+        try expect(carry, at: z[x.count])
     }
 }
 
