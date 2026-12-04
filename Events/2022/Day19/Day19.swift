@@ -11,7 +11,7 @@ public final class AoC_2022_Day19 {
         let state = State(minutesRemaining: 24, robots: [.ore: 1])
         return blueprints.sum { blueprint in
             let result = maxGeodes(using: blueprint, at: state)
-            print(blueprint.id, result.score, result.builds.map(\.rawValue))
+            withPuzzleTrace { print(blueprint.id, result.score, result.builds.map(\.rawValue)) }
             return blueprint.id * result.score
         }
     }
@@ -20,7 +20,7 @@ public final class AoC_2022_Day19 {
         let state = State(minutesRemaining: 32, robots: [.ore: 1])
         return blueprints.prefix(3).product { blueprint in
             let result = maxGeodes(using: blueprint, at: state)
-            print(blueprint.id, result.score, result.builds.map(\.rawValue))
+            withPuzzleTrace { print(blueprint.id, result.score, result.builds.map(\.rawValue)) }
             return result.score
         }
     }
