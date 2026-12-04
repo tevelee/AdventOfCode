@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2015_Day22
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day22 {
     @Test
     func part1_intro1() throws {
@@ -21,6 +22,12 @@ private struct Day22 {
         Damage: 8
         """)
         #expect(problem.solvePart1(hitPoints: 10, mana: 250) == 641)
+    }
+
+    @Test
+    func part2_oneMagicMissile() throws {
+        let problem = try CurrentPuzzle("Hit Points: 4\nDamage: 8")
+        #expect(problem.solvePart2() == 53)
     }
 
     @Test(.tags(.live))

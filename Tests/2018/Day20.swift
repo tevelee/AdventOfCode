@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2018_Day20
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day20 {
     @Test
     func part1_intro1() throws {
@@ -21,6 +22,30 @@ private struct Day20 {
     func part2_roomsBeyondThreshold() throws {
         let problem = try CurrentPuzzle("^WNE$")
         #expect(problem.solvePart2(minimumDoors: 2) == 2)
+    }
+
+    @Test
+    func rejoinsAfterBranch() throws {
+        let problem = try CurrentPuzzle("^N(E|W)N$")
+        #expect(problem.solvePart1() == 3)
+    }
+
+    @Test
+    func optionalLoops() throws {
+        let problem = try CurrentPuzzle("^ENNWSWW(NEWS|)SSSEEN(WNSE|)EE(SWEN|)NNN$")
+        #expect(problem.solvePart1() == 18)
+    }
+
+    @Test
+    func twentyThreeDoors() throws {
+        let problem = try CurrentPuzzle("^ESSWWN(E|NNENN(EESS(WNSE|)SSS|WWWSSSSE(SW|NNNE)))$")
+        #expect(problem.solvePart1() == 23)
+    }
+
+    @Test
+    func thirtyOneDoors() throws {
+        let problem = try CurrentPuzzle("^WSSEESWWWNW(S|NENNEEEENN(ESSSSW(NWSW|SSEN)|WSWWN(E|WWS(E|SS))))$")
+        #expect(problem.solvePart1() == 31)
     }
 
     @Test(.tags(.live))

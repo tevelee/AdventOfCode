@@ -1,12 +1,16 @@
 import Utils
 
 public final class AoC_2019_Day19 {
-    let program: String
+    let program: [Int]
 
-    public init(_ input: Input) throws {
-        program = try input.wholeInput
+    public convenience init(_ input: Input) throws {
+        try self.init(program: input.wholeInput.integers)
     }
 
-    public func solvePart1() -> Int { 0 }
-    public func solvePart2() -> Int { 0 }
+    init(program: [Int]) {
+        self.program = program
+    }
+
+    public func solvePart1(scanSize: Int = 50) -> Int { 0 }
+    public func solvePart2(squareSize: Int = 100) -> Int { 0 }
 }

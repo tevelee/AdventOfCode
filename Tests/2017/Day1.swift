@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2017_Day1
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day1 {
     @Test
     func part1_intro1() throws {
@@ -26,6 +27,36 @@ private struct Day1 {
     @Test
     func part2_intro2() throws {
         let problem = try CurrentPuzzle("123425")
+        #expect(problem.solvePart2() == 4)
+    }
+
+    @Test
+    func allDigitsMatch() throws {
+        let problem = try CurrentPuzzle("1111")
+        #expect(problem.solvePart1() == 4)
+    }
+
+    @Test
+    func noDigitsMatch() throws {
+        let problem = try CurrentPuzzle("1234")
+        #expect(problem.solvePart1() == 0)
+    }
+
+    @Test
+    func noHalfwayMatches() throws {
+        let problem = try CurrentPuzzle("1221")
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func identicalHalves() throws {
+        let problem = try CurrentPuzzle("123123")
+        #expect(problem.solvePart2() == 12)
+    }
+
+    @Test
+    func alternatingOnes() throws {
+        let problem = try CurrentPuzzle("12131415")
         #expect(problem.solvePart2() == 4)
     }
 

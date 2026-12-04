@@ -8,5 +8,6 @@ public final class AoC_2019_Day20 {
     }
 
     public func solvePart1() -> Int { 0 }
+    func recursiveDistance() -> Int? { nil }
     public func solvePart2() -> Int { 0 }
 }

@@ -7,5 +7,6 @@ public final class AoC_2020_Day25 {
         publicKeys = try input.wholeInput
     }
 
+    func loopSizes() -> [Int] { [] }
     public func solvePart1() -> Int { 0 }
 }

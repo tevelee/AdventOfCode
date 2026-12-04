@@ -11,7 +11,7 @@ public final class AoC_2020_Day24 {
         0
     }
 
-    public func solvePart2() async throws -> Int {
+    public func solvePart2(days: Int = 100) async throws -> Int {
         0
     }
 }

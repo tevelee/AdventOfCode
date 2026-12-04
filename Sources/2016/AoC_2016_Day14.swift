@@ -7,6 +7,7 @@ public final class AoC_2016_Day14 {
         salt = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public func solvePart1() -> Int { 0 }
-    public func solvePart2() -> Int { 0 }
+    func hash(at index: Int, extraRounds: Int) -> String { "" }
+    public func solvePart1(key: Int = 64) -> Int { 0 }
+    public func solvePart2(key: Int = 64) -> Int { 0 }
 }

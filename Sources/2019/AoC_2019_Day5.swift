@@ -8,5 +8,6 @@ public final class AoC_2019_Day5 {
     }
 
     public func solvePart1() -> Int { 0 }
-    public func solvePart2() -> Int { 0 }
+    func memoryAfterExecution() -> [Int] { [] }
+    public func solvePart2(input: Int = 5) -> Int { 0 }
 }

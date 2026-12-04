@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2018_Day4
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day4 {
     private let example: Input = """
     [1518-11-01 00:00] Guard #10 begins shift

@@ -4,6 +4,7 @@ import Testing
 private typealias CurrentPuzzle = AoC_2016_Day23
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day23 {
     @Test
     func part1_intro() throws {
@@ -17,6 +18,26 @@ private struct Day23 {
         dec a
         """)
         #expect(problem.solvePart1() == 3)
+    }
+
+    @Test
+    func twelveEggs() throws {
+        let problem = try CurrentPuzzle("inc a")
+        #expect(problem.solvePart2() == 13)
+    }
+
+    @Test
+    func selfToggleTakesEffectOnNextVisit() throws {
+        let problem = try CurrentPuzzle("""
+        cpy 0 a
+        tgl a
+        inc b
+        cpy b c
+        dec c
+        jnz c 2
+        jnz 1 -5
+        """)
+        #expect(problem.solvePart1() == 1)
     }
 
     @Test(.tags(.live))

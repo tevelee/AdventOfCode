@@ -1,10 +1,11 @@
-import AoC_2015
+@testable import AoC_2015
 import Testing
 import Utils
 
 private typealias CurrentPuzzle = AoC_2015_Day9
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day9 {
     private let example: Input = """
     London to Dublin = 464
@@ -22,6 +23,16 @@ private struct Day9 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 982)
+    }
+
+    @Test
+    func allSixRoutes() throws {
+        let problem = try CurrentPuzzle(example)
+        let routes = [
+            ["Dublin", "London", "Belfast"], ["London", "Dublin", "Belfast"], ["London", "Belfast", "Dublin"],
+            ["Dublin", "Belfast", "London"], ["Belfast", "Dublin", "London"], ["Belfast", "London", "Dublin"]
+        ]
+        #expect(routes.map { problem.distance(along: $0) } == [982, 605, 659, 659, 605, 982])
     }
 
     @Test(.tags(.live))

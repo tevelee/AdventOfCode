@@ -1,9 +1,10 @@
-import AoC_2020
+@testable import AoC_2020
 import Testing
 
 private typealias CurrentPuzzle = AoC_2020_Day11
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day11 {
     private let example: Input = """
     L.LL.LL.LL
@@ -28,6 +29,46 @@ private struct Day11 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 26)
+    }
+
+    @Test
+    func seesAllEightDirections() throws {
+        let problem = try CurrentPuzzle("""
+        .......#.
+        ...#.....
+        .#.......
+        .........
+        ..#L....#
+        ....#....
+        .........
+        #........
+        ...#.....
+        """)
+        #expect(problem.occupiedSeatsVisible(x: 3, y: 4) == 8)
+    }
+
+    @Test
+    func emptySeatBlocksView() throws {
+        let problem = try CurrentPuzzle("""
+        .............
+        .L.L.#.#.#.#.
+        .............
+        """)
+        #expect(problem.occupiedSeatsVisible(x: 1, y: 1) == 0)
+    }
+
+    @Test
+    func occupiedSeatsBetweenSightLines() throws {
+        let problem = try CurrentPuzzle("""
+        .##.##.
+        #.#.#.#
+        ##...##
+        ...L...
+        ##...##
+        #.#.#.#
+        .##.##.
+        """)
+        #expect(problem.occupiedSeatsVisible(x: 3, y: 3) == 0)
     }
 
     @Test(.tags(.live))

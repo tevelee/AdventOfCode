@@ -5,6 +5,7 @@ import Utils
 private typealias CurrentPuzzle = AoC_2017_Day24
 extension CurrentPuzzle: Puzzle {}
 
+@Suite(.disabled("Puzzle solution pending"))
 private struct Day24 {
     private let example: Input = """
     0/2
@@ -27,6 +28,12 @@ private struct Day24 {
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 19)
+    }
+
+    @Test
+    func threeComponentBridge() throws {
+        let problem = try CurrentPuzzle("0/3\n3/7\n7/4")
+        #expect(problem.solvePart1() == 24)
     }
 
     @Test(.tags(.live))

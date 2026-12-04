@@ -7,6 +7,8 @@ public final class AoC_2018_Day15 {
         cave = try input.wholeInput
     }
 
+    func mapAfterTurn(x: Int, y: Int, hitPointsInReadingOrder: [Int]? = nil) -> String { "" }
+    func mapAfterRounds(_ rounds: Int) -> String { "" }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

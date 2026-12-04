@@ -2,15 +2,19 @@ import Utils
 import RegexBuilder
 
 public final class AoC_2020_Day2 {
-    let inputFileURL: URL
+    let input: Input
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) {
+        self.input = input
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
         var result = 0
-        for try await line in inputFileURL.lines {
+        for try await line in input.lines where !line.isEmpty {
             let (min, max, character, input) = try parse(line: line)
             let count = input.filter { $0 == character }.count
             if (min...max).contains(count) {
@@ -22,7 +26,7 @@ public final class AoC_2020_Day2 {
 
     public func solvePart2() async throws -> Int {
         var result = 0
-        for try await line in inputFileURL.lines {
+        for try await line in input.lines where !line.isEmpty {
             let (minFrom1, maxFrom1, character, input) = try parse(line: line)
             let min = minFrom1 - 1
             let max = maxFrom1 - 1
