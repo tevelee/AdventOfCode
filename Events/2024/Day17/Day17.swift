@@ -30,18 +30,19 @@ public final class AoC_2024_Day17 {
     }
 
     public func solvePart2() -> Int {
-        var value = 0
-        repeat {
-            for offset in 0... {
-                let newValue = value * 8 + offset
-                let output = run(overridingRegisterA: newValue)
-                if rawProgram.hasSuffix(output) {
-                    value = newValue
-                    break
+        // Each pass through the quine's loop consumes one octal digit of A.
+        // Reconstruct A from the last output, retaining every matching prefix.
+        var candidates = [0]
+        for start in rawProgram.indices.reversed() {
+            let suffix = rawProgram[start...]
+            candidates = candidates.flatMap { prefix in
+                (0..<8).compactMap { digit in
+                    let value = prefix * 8 + digit
+                    return run(overridingRegisterA: value).elementsEqual(suffix) ? value : nil
                 }
             }
-        } while rawProgram != run(overridingRegisterA: value)
-        return value
+        }
+        return candidates.min()!
     }
 
     private func run(overridingRegisterA value: Int) -> [Int] {
@@ -122,11 +123,5 @@ private enum Operand {
             case .value(let value): return Int(value)
             case .register(let keyPath): return registers[keyPath: keyPath]
         }
-    }
-}
-
-private extension Sequence where Element: Equatable {
-    func hasSuffix(_ other: some Sequence<Element>) -> Bool {
-        reversed().hasPrefix(other.reversed())
     }
 }
