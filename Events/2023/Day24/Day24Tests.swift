@@ -25,6 +25,16 @@ private struct Day24 {
         #expect(problem.solvePart2() == 24 + 13 + 10)
     }
 
+    @Test
+    func part2_threeHailstonesWithFractionalCollisionTimes() throws {
+        let problem = try CurrentPuzzle("""
+        11, 22, 30 @ -1, -2,  3
+        10, 23, 39 @  1,  0, -3
+        20, 20, 35 @ -3,  2,  1
+        """)
+        #expect(problem.solvePart2() == 10 + 20 + 30)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
