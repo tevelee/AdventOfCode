@@ -94,7 +94,7 @@ struct FetchEvents: AsyncParsableCommand {
             URL(filePath: path).appending(components: "Sources", String(id.year), "\(id.className).swift"): sourceFileTemplate(for: id),
             URL(filePath: path).appending(components: "Tests", String(id.year), "Resources", "\(id.year)_day\(id.day).txt"): "",
             URL(filePath: path).appending(components: "Tests", String(id.year), "Day\(id.day).swift"): testFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Tests.swift"): xctestFileTemplate(for: id),
+            URL(filePath: path).appending(components: "Tests", String(id.year), "Tests.swift"): tagsFileTemplate(),
             URL(filePath: path).appending(components: "Tests", String(id.year), "Puzzle.swift"): puzzleFileTemplate(),
         ]
         for (file, template) in files {
@@ -229,7 +229,7 @@ struct FetchEvents: AsyncParsableCommand {
         import Utils
         
         public final class \#(id.className) {
-            let input: Input
+            private let input: Input
         
             public init(_ input: Input) {
                 self.input = input
@@ -251,51 +251,40 @@ struct FetchEvents: AsyncParsableCommand {
         #"""
         import \#(id.moduleName)
         import Testing
+        import Utils
         
         private typealias CurrentPuzzle = \#(id.className)
         extension CurrentPuzzle: Puzzle {}
         
+        @Suite(.disabled("Puzzle solution pending"))
         private struct Day\#(id.day) {
+            private let example: Input = ""
+
             @Test
             func part1_intro() async throws {
-                let problem = CurrentPuzzle("""
-                """)
-                try await #expect(problem.solvePart1() == 0)
+                let problem = CurrentPuzzle(example)
+                #expect(try await problem.solvePart1() == 0)
             }
         
             @Test
             func part2_intro() async throws {
-                let problem = CurrentPuzzle("""
-                """)
-                try await #expect(problem.solvePart2() == 0)
+                let problem = CurrentPuzzle(example)
+                #expect(try await problem.solvePart2() == 0)
             }
         
-            @Suite(.tags(.live), .serialized)
-            struct Day\#(id.day)Live {
-                private let problem: CurrentPuzzle
-                init() async throws {
-                    problem = try await CurrentPuzzle()
-                }
-                
-                @Test("Day \#(id.day) Part 1")
-                func part1() async throws {
-                    try await #expect(problem.solvePart1() == 0)
-                }
-                
-                @Test("Day \#(id.day) Part 2")
-                func part2() async throws {
-                    try await #expect(problem.solvePart2() == 0)
-                }
+            @Test(.tags(.live))
+            func live() async throws {
+                let problem = try CurrentPuzzle()
+                #expect(try await problem.solvePart1() == 0)
+                #expect(try await problem.solvePart2() == 0)
             }
         }
         
         """#
     }
 
-    private func xctestFileTemplate(for id: ID) -> String {
+    private func tagsFileTemplate() -> String {
         #"""
-        import \#(id.moduleName)
-        import Foundation
         import Testing
         
         extension Tag {
@@ -312,7 +301,7 @@ struct FetchEvents: AsyncParsableCommand {
         import Utils
         
         protocol Puzzle {
-            init(_ input: Input) async throws
+            init(_ input: Input) throws
             static var year: Int { get }
             static var day: Int { get }
         }
@@ -332,8 +321,8 @@ struct FetchEvents: AsyncParsableCommand {
         }
         
         extension Puzzle {
-            init() async throws {
-                try await self.init(file("\(Self.year)_day\(Self.day)"))
+            init() throws {
+                try self.init(file("\(Self.year)_day\(Self.day)"))
             }
         }
         
