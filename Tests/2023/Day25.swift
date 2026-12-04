@@ -6,7 +6,7 @@ extension CurrentPuzzle: Puzzle {}
 
 private struct Day25 {
     @Test
-    func intro1() throws {
+    func part1_intro() throws {
         let problem = try CurrentPuzzle(#"""
         jqt: rhn xhk nvd
         rsh: frs pzl lsr

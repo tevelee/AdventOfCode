@@ -5,10 +5,17 @@ private typealias CurrentPuzzle = AoC_2023_Day15
 extension CurrentPuzzle: Puzzle {}
 
 private struct Day15 {
+    private let example: Input = "rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7"
+
     @Test
-    func intro() async throws {
-        let problem = CurrentPuzzle("rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7")
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
         #expect(try await problem.solvePart1() == 1320)
+    }
+
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
         #expect(try await problem.solvePart2() == 145)
     }
 
