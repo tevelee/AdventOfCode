@@ -1,0 +1,23 @@
+import AoC_2017
+import Testing
+
+private typealias CurrentPuzzle = AoC_2017_Day21
+extension CurrentPuzzle: Puzzle {}
+
+private struct Day21 {
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle("""
+        ../.# => ##./#../...
+        .#./..#/### => #..#/..../..../#..#
+        """)
+        #expect(problem.solvePart1(iterations: 2) == 12)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 120)
+        #expect(problem.solvePart2() == 2_204_099)
+    }
+}

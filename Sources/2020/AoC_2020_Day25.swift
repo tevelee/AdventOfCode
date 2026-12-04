@@ -1,0 +1,11 @@
+import Utils
+
+public final class AoC_2020_Day25 {
+    let publicKeys: String
+
+    public init(_ input: Input) throws {
+        publicKeys = try input.wholeInput
+    }
+
+    public func solvePart1() -> Int { 0 }
+}

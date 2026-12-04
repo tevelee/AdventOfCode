@@ -148,6 +148,81 @@ let package = Package(
         ),
 
         .target(
+            name: "AoC-2019",
+            dependencies: ["Utils"],
+            path: "Sources/2019",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2019-Tests",
+            dependencies: ["AoC-2019"],
+            path: "Tests/2019",
+            resources: (1...25).map { .copy("Resources/2019_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
+            name: "AoC-2018",
+            dependencies: ["Utils"],
+            path: "Sources/2018",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2018-Tests",
+            dependencies: ["AoC-2018"],
+            path: "Tests/2018",
+            resources: (1...25).map { .copy("Resources/2018_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
+            name: "AoC-2017",
+            dependencies: ["Utils"],
+            path: "Sources/2017",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2017-Tests",
+            dependencies: ["AoC-2017"],
+            path: "Tests/2017",
+            resources: (1...25).map { .copy("Resources/2017_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
+            name: "AoC-2016",
+            dependencies: ["Utils"],
+            path: "Sources/2016",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2016-Tests",
+            dependencies: ["AoC-2016"],
+            path: "Tests/2016",
+            resources: (1...25).map { .copy("Resources/2016_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
+            name: "AoC-2015",
+            dependencies: ["Utils"],
+            path: "Sources/2015",
+            exclude: ["Tasks"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "AoC-2015-Tests",
+            dependencies: ["AoC-2015"],
+            path: "Tests/2015",
+            resources: (1...25).map { .copy("Resources/2015_day\($0).txt") },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+
+        .target(
             name: "Utils",
             dependencies: [
                 .product(name: "Algorithms", package: "swift-algorithms"),
