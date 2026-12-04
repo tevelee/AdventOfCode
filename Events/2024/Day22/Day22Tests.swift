@@ -27,6 +27,18 @@ private struct Day22 {
         #expect(try await problem.solvePart2() == 23)
     }
 
+    @Test
+    func part2_buyersWithTheSameSecret() async throws {
+        let problem = CurrentPuzzle("1\n1")
+        #expect(try await problem.solvePart2() == 18)
+    }
+
+    @Test
+    func part2_firstFourChangesIncludeTheInitialPrice() async throws {
+        let problem = CurrentPuzzle("67\n35")
+        #expect(try await problem.solvePart2() == 18)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
