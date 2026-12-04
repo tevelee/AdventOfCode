@@ -1,19 +1,22 @@
 import AoC_2024
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2024_Day9
 extension CurrentPuzzle: Puzzle {}
 
 private struct Day9 {
+    private let example: Input = "2333133121414131402"
+
     @Test
     func part1_intro() throws {
-        let problem = try CurrentPuzzle("2333133121414131402")
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 1_928)
     }
 
     @Test
     func part2_intro() throws {
-        let problem = try CurrentPuzzle("2333133121414131402")
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 2_858)
     }
 
@@ -23,21 +26,10 @@ private struct Day9 {
         #expect(problem.solvePart2() == 3_317)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day9Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-
-        @Test("Day 9 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 6_154_342_787_400)
-        }
-
-        @Test("Day 9 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 6_183_632_723_350)
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 6_154_342_787_400)
+        #expect(problem.solvePart2() == 6_183_632_723_350)
     }
 }

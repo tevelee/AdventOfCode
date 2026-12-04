@@ -11,7 +11,7 @@ public final class AoC_2024_Day14 {
         }
     }
 
-    public func solvePart1(width: Int = 101, height: Int = 103) -> Int {
+    public func solvePart1(width: Int, height: Int) -> Int {
         let halfWidth = (width - 1) / 2
         let halfHeight = (height - 1) / 2
         return robots
@@ -31,7 +31,7 @@ public final class AoC_2024_Day14 {
             .product(of: \.value.count)
     }
 
-    public func solvePart2(width: Int = 101, height: Int = 103) -> Int {
+    public func solvePart2(width: Int, height: Int) -> Int {
         var robots = robots
         var i = 0
         while true {

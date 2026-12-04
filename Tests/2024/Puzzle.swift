@@ -3,7 +3,7 @@ import Testing
 import Utils
 
 protocol Puzzle {
-    init(_ input: Input) async throws
+    init(_ input: Input) throws
     static var year: Int { get }
     static var day: Int { get }
 }
@@ -23,14 +23,8 @@ extension Puzzle {
 }
 
 extension Puzzle {
-    init() async throws {
-        try await self.init(Self.inputFile)
-    }
-
-    static var inputFile: Input {
-        get throws {
-            try file("\(Self.year)_day\(Self.day)")
-        }
+    init() throws {
+        try self.init(file("\(Self.year)_day\(Self.day)"))
     }
 }
 

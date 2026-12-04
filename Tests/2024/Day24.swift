@@ -76,21 +76,10 @@ private struct Day24 {
         #expect(problem.solvePart1() == 2_024)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day24Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 24 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 49_574_189_473_968)
-        }
-        
-        @Test("Day 24 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == "ckb,kbs,ksv,nbd,tqq,z06,z20,z39")
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 49_574_189_473_968)
+        #expect(problem.solvePart2() == "ckb,kbs,ksv,nbd,tqq,z06,z20,z39")
     }
 }
