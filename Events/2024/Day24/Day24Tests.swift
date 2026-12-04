@@ -76,6 +76,25 @@ private struct Day24 {
         #expect(problem.solvePart1() == 2_024)
     }
 
+    @Test
+    func part2_crossedCarryAndSumInputs() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 0
+        x01: 0
+        y00: 0
+        y01: 0
+
+        x00 XOR y00 -> z00
+        x00 AND y00 -> generate
+        x01 XOR y01 -> propagatedCarry
+        x01 AND y01 -> carry
+        propagate XOR carry -> z01
+        propagate AND carry -> propagate
+        generate OR propagatedCarry -> z02
+        """)
+        #expect(problem.solvePart2() == "carry,generate,propagate,propagatedCarry")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
