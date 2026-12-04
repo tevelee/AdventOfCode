@@ -8,5 +8,5 @@ public final class AoC_2016_Day20 {
     }
 
     public func solvePart1() -> Int { 0 }
-    public func solvePart2(maximumAddress: Int = 4_294_967_295) -> Int { 0 }
+    public func solvePart2(maximumAddress: Int) -> Int { 0 }
 }

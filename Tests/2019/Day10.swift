@@ -39,7 +39,7 @@ private struct Day10 {
     @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
-        #expect(problem.solvePart2() == 802)
+        #expect(problem.solvePart2(vaporized: 200) == 802)
     }
 
     @Test
@@ -154,6 +154,6 @@ private struct Day10 {
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 214)
-        #expect(problem.solvePart2() == 502)
+        #expect(problem.solvePart2(vaporized: 200) == 502)
     }
 }

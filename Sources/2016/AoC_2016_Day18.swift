@@ -7,6 +7,6 @@ public final class AoC_2016_Day18 {
         firstRow = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public func solvePart1(rows: Int = 40) -> Int { 0 }
-    public func solvePart2(rows: Int = 400_000) -> Int { 0 }
+    public func solvePart1(rows: Int) -> Int { 0 }
+    public func solvePart2(rows: Int) -> Int { 0 }
 }

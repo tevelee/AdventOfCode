@@ -28,7 +28,7 @@ private struct Day21 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 120)
-        #expect(problem.solvePart2() == 2_204_099)
+        #expect(problem.solvePart1(iterations: 5) == 120)
+        #expect(problem.solvePart2(iterations: 18) == 2_204_099)
     }
 }

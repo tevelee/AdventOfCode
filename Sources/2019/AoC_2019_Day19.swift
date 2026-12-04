@@ -11,6 +11,6 @@ public final class AoC_2019_Day19 {
         self.program = program
     }
 
-    public func solvePart1(scanSize: Int = 50) -> Int { 0 }
-    public func solvePart2(squareSize: Int = 100) -> Int { 0 }
+    public func solvePart1(scanSize: Int) -> Int { 0 }
+    public func solvePart2(squareSize: Int) -> Int { 0 }
 }

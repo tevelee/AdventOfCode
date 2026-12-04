@@ -8,5 +8,5 @@ public final class AoC_2016_Day4 {
     }
 
     public func solvePart1() async throws -> Int { 0 }
-    public func solvePart2(roomName: String = "northpole object storage") async throws -> Int { 0 }
+    public func solvePart2(roomName: String) async throws -> Int { 0 }
 }

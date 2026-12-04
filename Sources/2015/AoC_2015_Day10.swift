@@ -9,6 +9,6 @@ public final class AoC_2015_Day10 {
 
     func lookAndSay() -> String { "" }
 
-    public func solvePart1(iterations: Int = 40) -> Int { 0 }
+    public func solvePart1(iterations: Int) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

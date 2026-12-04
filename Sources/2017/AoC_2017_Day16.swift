@@ -7,6 +7,6 @@ public final class AoC_2017_Day16 {
         moves = try input.wholeInput
     }
 
-    public func solvePart1(programs: String = "abcdefghijklmnop") -> String { "" }
-    public func solvePart2(programs: String = "abcdefghijklmnop", dances: Int = 1_000_000_000) -> String { "" }
+    public func solvePart1(programs: String) -> String { "" }
+    public func solvePart2(programs: String, dances: Int) -> String { "" }
 }

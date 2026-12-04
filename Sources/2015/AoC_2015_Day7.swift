@@ -7,6 +7,6 @@ public final class AoC_2015_Day7 {
         instructions = try input.wholeInput
     }
 
-    public func solvePart1(wire: String = "a") -> Int { 0 }
+    public func solvePart1(wire: String) -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

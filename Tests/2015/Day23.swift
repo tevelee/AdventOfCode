@@ -14,7 +14,7 @@ private struct Day23 {
         tpl b
         inc b
         """)
-        #expect(problem.solvePart1() == 2)
+        #expect(problem.solvePart1(register: "b") == 2)
     }
 
     @Test
@@ -44,7 +44,7 @@ private struct Day23 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 184)
+        #expect(problem.solvePart1(register: "b") == 184)
         #expect(problem.solvePart2() == 231)
     }
 }

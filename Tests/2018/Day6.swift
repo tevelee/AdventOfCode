@@ -38,6 +38,6 @@ private struct Day6 {
     func live() throws {
         let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 3293)
-        #expect(problem.solvePart2() == 45_176)
+        #expect(problem.solvePart2(distanceLimit: 10_000) == 45_176)
     }
 }

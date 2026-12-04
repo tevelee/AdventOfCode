@@ -13,13 +13,13 @@ private struct Day19 {
     @Test
     func countsHalfOfSurveyIncludingDiagonal() throws {
         let problem = try CurrentPuzzle(triangularBeam)
-        #expect(problem.solvePart1() == 1275)
+        #expect(problem.solvePart1(scanSize: 50) == 1275)
     }
 
     @Test
     func firstSquareStartsAtRow99() throws {
         let problem = try CurrentPuzzle(triangularBeam)
-        #expect(problem.solvePart2() == 99)
+        #expect(problem.solvePart2(squareSize: 100) == 99)
     }
 
     // Look up (x, y) in the published 40-column scan. The table begins at address 17.
@@ -86,7 +86,7 @@ private struct Day19 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 231)
-        #expect(problem.solvePart2() == 9_210_745)
+        #expect(problem.solvePart1(scanSize: 50) == 231)
+        #expect(problem.solvePart2(squareSize: 100) == 9_210_745)
     }
 }

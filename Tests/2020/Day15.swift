@@ -9,7 +9,7 @@ private struct Day15 {
     @Test
     func part1_intro() throws {
         let problem = try CurrentPuzzle("0,3,6")
-        #expect(problem.solvePart1() == 436)
+        #expect(problem.solvePart1(turn: 2020) == 436)
     }
 
     @Test
@@ -27,7 +27,7 @@ private struct Day15 {
     @Test
     func part1_oneThreeTwo() throws {
         let problem = try CurrentPuzzle("1,3,2")
-        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart1(turn: 2020) == 1)
     }
 
     @Test
@@ -39,7 +39,7 @@ private struct Day15 {
     @Test
     func part1_twoOneThree() throws {
         let problem = try CurrentPuzzle("2,1,3")
-        #expect(problem.solvePart1() == 10)
+        #expect(problem.solvePart1(turn: 2020) == 10)
     }
 
     @Test
@@ -51,7 +51,7 @@ private struct Day15 {
     @Test
     func part1_oneTwoThree() throws {
         let problem = try CurrentPuzzle("1,2,3")
-        #expect(problem.solvePart1() == 27)
+        #expect(problem.solvePart1(turn: 2020) == 27)
     }
 
     @Test
@@ -63,7 +63,7 @@ private struct Day15 {
     @Test
     func part1_twoThreeOne() throws {
         let problem = try CurrentPuzzle("2,3,1")
-        #expect(problem.solvePart1() == 78)
+        #expect(problem.solvePart1(turn: 2020) == 78)
     }
 
     @Test
@@ -75,7 +75,7 @@ private struct Day15 {
     @Test
     func part1_threeTwoOne() throws {
         let problem = try CurrentPuzzle("3,2,1")
-        #expect(problem.solvePart1() == 438)
+        #expect(problem.solvePart1(turn: 2020) == 438)
     }
 
     @Test
@@ -87,7 +87,7 @@ private struct Day15 {
     @Test
     func part1_threeOneTwo() throws {
         let problem = try CurrentPuzzle("3,1,2")
-        #expect(problem.solvePart1() == 1836)
+        #expect(problem.solvePart1(turn: 2020) == 1836)
     }
 
     @Test
@@ -99,7 +99,7 @@ private struct Day15 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == 1280)
+        #expect(problem.solvePart1(turn: 2020) == 1280)
         #expect(problem.solvePart2() == 651_639)
     }
 }

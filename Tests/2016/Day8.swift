@@ -66,7 +66,7 @@ private struct Day8 {
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
-        #expect(try await problem.solvePart1() == 123)
-        #expect(try await problem.solvePart2() == "AFBUPZBJPS")
+        #expect(try await problem.solvePart1(width: 50, height: 6) == 123)
+        #expect(try await problem.solvePart2(width: 50, height: 6) == "AFBUPZBJPS")
     }
 }

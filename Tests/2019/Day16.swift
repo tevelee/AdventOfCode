@@ -9,7 +9,7 @@ private struct Day16 {
     @Test
     func part1_intro() throws {
         let problem = try CurrentPuzzle("80871224585914546619083218645595")
-        #expect(problem.solvePart1() == "24176176")
+        #expect(problem.solvePart1(phases: 100) == "24176176")
     }
 
     @Test
@@ -27,13 +27,13 @@ private struct Day16 {
     @Test
     func secondSignal() throws {
         let problem = try CurrentPuzzle("19617804207202209144916044189917")
-        #expect(problem.solvePart1() == "73745418")
+        #expect(problem.solvePart1(phases: 100) == "73745418")
     }
 
     @Test
     func thirdSignal() throws {
         let problem = try CurrentPuzzle("69317163492948606335995924319873")
-        #expect(problem.solvePart1() == "52432133")
+        #expect(problem.solvePart1(phases: 100) == "52432133")
     }
 
     @Test
@@ -57,7 +57,7 @@ private struct Day16 {
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
-        #expect(problem.solvePart1() == "70856418")
+        #expect(problem.solvePart1(phases: 100) == "70856418")
         #expect(problem.solvePart2() == "87766336")
     }
 }
