@@ -34,6 +34,26 @@ struct FetchEvents: AsyncParsableCommand {
         var className: String {
             "\(moduleName)_Day\(day)"
         }
+
+        var dayName: String {
+            String(format: "Day%02d", day)
+        }
+
+        var inputFileName: String {
+            "\(year)_day\(day).txt"
+        }
+
+        var puzzleAddress: String {
+            "https://adventofcode.com/\(year)/day/\(day)"
+        }
+
+        func eventDirectory(in root: URL) -> URL {
+            root.appending(components: "Events", String(year))
+        }
+
+        func dayDirectory(in root: URL) -> URL {
+            eventDirectory(in: root).appending(component: dayName)
+        }
     }
 
     private enum FetchError: Error {
@@ -54,9 +74,9 @@ struct FetchEvents: AsyncParsableCommand {
                     }
                 }
                 print("\(year) day \(day)")
-                try await bootstrap(for: id)
                 let html = try await fetchTask(for: id)
-                guard let converted = try convertTaskToMarkdown(html) else { break }
+                guard let converted = try convertTaskToMarkdown(html, from: id) else { break }
+                try bootstrap(for: id)
                 try writeTask(for: id, part1: converted.part1, part2: converted.part2)
             }
         }
@@ -78,7 +98,7 @@ struct FetchEvents: AsyncParsableCommand {
     }
 
     private func fetchTask(for id: ID) async throws -> String {
-        guard let url = URL(string: "https://adventofcode.com/\(id.year)/day/\(id.day)") else {
+        guard let url = URL(string: id.puzzleAddress) else {
             throw FetchError.invalidURL
         }
         let request = URLRequest(url: url)
@@ -89,17 +109,31 @@ struct FetchEvents: AsyncParsableCommand {
         return string
     }
 
-    private func bootstrap(for id: ID) async throws {
+    private func bootstrap(for id: ID) throws {
+        let root = URL(filePath: path)
+        let day = id.dayDirectory(in: root)
+        let support = id.eventDirectory(in: root).appending(component: "TestSupport")
         let files = [
-            URL(filePath: path).appending(components: "Sources", String(id.year), "\(id.className).swift"): sourceFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Resources", "\(id.year)_day\(id.day).txt"): "",
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Day\(id.day).swift"): testFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Tests.swift"): tagsFileTemplate(),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Puzzle.swift"): puzzleFileTemplate(),
+            day.appending(component: "\(id.dayName).swift"): sourceFileTemplate(for: id),
+            day.appending(component: "\(id.dayName)Tests.swift"): testFileTemplate(for: id),
+            day.appending(component: id.inputFileName): "",
+            support.appending(component: "Tests.swift"): tagsFileTemplate(),
+            support.appending(component: "Puzzle.swift"): puzzleFileTemplate(),
         ]
         for (file, template) in files {
             try write(file: file, content: Data(template.utf8))
         }
+        try includeInPackage(id, at: root.appending(component: "Package.swift"))
+    }
+
+    private func includeInPackage(_ id: ID, at manifestURL: URL) throws {
+        guard fileManager.fileExists(atPath: manifestURL.path) else { return }
+        var manifest = try String(contentsOf: manifestURL, encoding: .utf8)
+        let events = manifest.matches(of: /(?m)^\h*event\(\s*(?<year>\d{4})\s*,\s*through:\s*(?<lastDay>\d+)/)
+        guard let event = events.first(where: { Int($0.year) == id.year }),
+              let lastDay = Int(event.lastDay), id.day > lastDay else { return }
+        manifest.replaceSubrange(event.lastDay.startIndex..<event.lastDay.endIndex, with: String(id.day))
+        try manifest.write(to: manifestURL, atomically: true, encoding: .utf8)
     }
     
     private func write(file: URL, content: Data, overwrite: Bool = false) throws {
@@ -111,12 +145,12 @@ struct FetchEvents: AsyncParsableCommand {
     }
 
     private func downloadInput(for id: ID) async throws -> Bool {
-        let fileURL = URL(filePath: path).appending(components: "Tests", String(id.year), "Resources", "\(id.year)_day\(id.day).txt")
+        let fileURL = id.dayDirectory(in: URL(filePath: path)).appending(component: id.inputFileName)
         let fileSize = (try? fileManager.attributesOfItem(atPath: fileURL.path)[.size] as? Double) ?? 0
         guard fileSize == 0 else {
             return true
         }
-        guard let url = URL(string: "https://adventofcode.com/\(id.year)/day/\(id.day)/input") else {
+        guard let url = URL(string: "\(id.puzzleAddress)/input") else {
             throw FetchError.invalidURL
         }
         let request = URLRequest(url: url)
@@ -134,25 +168,25 @@ struct FetchEvents: AsyncParsableCommand {
     }
 
     private func writeTask(for id: ID, part1: String, part2: String?) throws {
-        let directoryURL = URL(filePath: path).appending(components: "Sources", String(id.year), "Tasks")
+        let directoryURL = id.dayDirectory(in: URL(filePath: path))
         try fileManager.createDirectory(
             at: directoryURL,
             withIntermediateDirectories: true
         )
         try part1.write(
-            to: directoryURL.appending(component: "\(id.className)_part1.md"),
+            to: directoryURL.appending(component: "Part1.md"),
             atomically: true,
             encoding: .utf8
         )
         try part2?.write(
-            to: directoryURL.appending(component: "\(id.className)_part2.md"),
+            to: directoryURL.appending(component: "Part2.md"),
             atomically: true,
             encoding: .utf8
         )
     }
 
-    private func convertTaskToMarkdown(_ html: String) throws -> (part1: String, part2: String?)? {
-        guard let articles = try? SwiftSoup.parse(html).select("main article").array(),
+    private func convertTaskToMarkdown(_ html: String, from id: ID) throws -> (part1: String, part2: String?)? {
+        guard let articles = try? SwiftSoup.parse(html, id.puzzleAddress).select("main article").array(),
               let part1 = articles.first else {
             return nil
         }
@@ -202,9 +236,11 @@ struct FetchEvents: AsyncParsableCommand {
         case "s":
             return "~\(text)~"
         case "a":
-            var url = try element.attr("href")
-            if let match = url.wholeMatch(of: #//(?<year>\d{4})/day/(?<day>\d+)/#) {
-                url = "https://github.com/tevelee/AdventOfCode/blob/develop/Sources/\(match.year)/Tasks/AoC_\(match.year)_Day\(match.day)_part1.md"
+            var url = try element.absUrl("href")
+            if let match = url.wholeMatch(of: #/https://adventofcode\.com/(?<year>\d{4})/day/(?<day>\d+)/#),
+               let year = Int(match.year), let day = Int(match.day) {
+                let destination = ID(year: year, day: day)
+                url = "../../\(year)/\(destination.dayName)/Part1.md"
             }
             return "[\(text)](\(url))"
         case "code":
