@@ -4,7 +4,7 @@ import Utils
 public final class AoC_2025_Day2 {
     private let ranges: [ClosedRange<Int>]
 
-    public init(_ input: Input) throws {
+    public nonisolated init(_ input: Input) throws {
         ranges = try input.wholeInput
             .split(separator: /\,|\n/)
             .map { try $0.split("-").compactMap(Int.init).elements() }
