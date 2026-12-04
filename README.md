@@ -14,6 +14,14 @@ Each year has a SwiftPM library and a test target. Its `TestSupport` folder cont
 swift test -c release --filter 'AoC_2024_Tests.Day16/'
 ```
 
+Puzzle solvers are quiet by default. To see a solver's diagnostic output, set `AOC_TRACE=1` for the test process. For example, this shows the cube walk for 2022 Day 22.
+
+```sh
+AOC_TRACE=1 swift test -c release --filter 'AoC_2022_Tests.Day22/part2_intro'
+```
+
+For a concise Swift Testing summary with assertion failures, run `swift test -q -c release --disable-xctest`. All current suites use Swift Testing.
+
 ## Fetch puzzles
 
 Run this from the package root to fetch the available statements and missing live inputs for a year.

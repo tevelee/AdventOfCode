@@ -43,7 +43,7 @@ public final class AoC_2023_Day24 {
         ]
 
         let result = solveSystemOfEquations(matrix: A.flatMap { $0 }, vector: b)!.map { Int(round($0)) }
-        print(result)
+        withPuzzleTrace { print(result) }
         return result.prefix(3).sum()
     }
 

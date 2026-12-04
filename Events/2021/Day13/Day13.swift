@@ -43,7 +43,7 @@ public final class AoC_2021_Day13 {
 
     public func solvePart2() -> String {
         let paper = paper(afterFolds: folds.count)
-        debugPrint(paper.dots, width: paper.width, height: paper.height)
+        withPuzzleTrace { debugPrint(paper.dots, width: paper.width, height: paper.height) }
         return String(pointsByCharacters(in: paper.dots).map(draw).map { characters4x6[$0] ?? "?" })
     }
 
