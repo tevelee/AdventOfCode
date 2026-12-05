@@ -8,15 +8,13 @@ public final class AoC_2024_Day11 {
     }
 
     public func solve(times blinks: Int) -> Int {
-        var population = stones.reduce(into: [Int: Int]()) { $0[$1, default: 0] += 1 }
-        var blinkResults: [Int: [Int]] = [:]
+        var population = stones.frequencies()
+        let blink = memoize(Self.blink)
 
         for _ in 0..<blinks {
             var next: [Int: Int] = [:]
             for (stone, count) in population {
-                let engravings = blinkResults[stone] ?? Self.blink(stone)
-                blinkResults[stone] = engravings
-                for engraving in engravings {
+                for engraving in blink(stone) {
                     next[engraving, default: 0] += count
                 }
             }
