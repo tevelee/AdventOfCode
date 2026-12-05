@@ -1,16 +1,11 @@
 import Utils
 
 public final class AoC_2026_Day4 {
-    fileprivate typealias Barcode = [Color?]
+    private typealias Barcode = [Color?]
     private let barcodes: [Barcode]
-    
-    fileprivate enum Color: Character {
-        case red = "r"
-        case orange = "o"
-        case yellow = "y"
-        case green = "g"
-        case blue = "b"
-        case violet = "v"
+
+    private enum Color: Character {
+        case red = "r", orange = "o", yellow = "y", green = "g", blue = "b", violet = "v"
     }
 
     public init(_ input: Input) throws {
@@ -18,36 +13,27 @@ public final class AoC_2026_Day4 {
     }
 
     public func solvePart1() -> Int {
-        barcodes.sum(of: longestMatch)
+        barcodes.sum(of: shortestInstructionLength)
     }
 
     public func solvePart2() -> Int {
-        longestMatch(in: Array(barcodes.joined()))
+        shortestInstructionLength(for: Array(barcodes.joined()))
     }
 
-    private func longestMatch(in barcode: Barcode) -> Int {
-        (1 ... barcode.count).first { instructionLength in
-            matches(instructionLength: instructionLength, barcode: barcode)
-        } ?? 1
-    }
-
-    private func matches(instructionLength: Int, barcode: Barcode) -> Bool {
-        (0 ..< instructionLength).allSatisfy { offset in
-            stride(from: offset, to: barcode.count, by: instructionLength)
-                .compactMap { barcode[$0] }
-                .areSame()
-        }
-    }
-}
-
-private extension Sequence where Element: Hashable {
-    func areSame() -> Bool {
-        var seen: Set<Element> = []
-        for element in self {
-            if seen.insert(element).inserted && seen.count > 1 {
-                return false
+    private func shortestInstructionLength(for barcode: Barcode) -> Int {
+        guard !barcode.isEmpty else { return 0 }
+        for length in 1..<barcode.count {
+            let matches = (0..<length).allSatisfy { offset in
+                var instruction: Color?
+                for position in stride(from: offset, to: barcode.count, by: length) {
+                    guard let color = barcode[position] else { continue }
+                    if let instruction, color != instruction { return false }
+                    instruction = color
+                }
+                return true
             }
+            if matches { return length }
         }
-        return true
+        return barcode.count
     }
 }
