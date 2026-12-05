@@ -1,5 +1,8 @@
+import Collections
 import Graphs
 import Utils
+
+private typealias Position = GridGraph.Vertex
 
 public final class AoC_2024_Day16 {
     private let tiles: Set<Position>
@@ -27,7 +30,7 @@ public final class AoC_2024_Day16 {
         let graph = LazyIncidenceGraph { [tiles] (reindeer: Reindeer) in
             reindeer.moves.filter { tiles.contains($0.position) }
         }
-        let start = Reindeer(position: start, heading: .east)
+        let start = Reindeer(position: start, heading: .right)
         var scores: [Reindeer: UInt] = [:]
         var finish: UInt?
         for visit in graph.search(from: start, using: .dijkstra(edgeWeight: .init { edge, _ in
@@ -43,7 +46,7 @@ public final class AoC_2024_Day16 {
     }()
 
     private var finishes: [Reindeer] {
-        Heading.allCases.map { Reindeer(position: end, heading: $0) }
+        OrderedSet<GridDirection>.orthogonal.map { Reindeer(position: end, heading: $0) }
     }
 
     public func solvePart1() -> UInt {
@@ -70,54 +73,22 @@ public final class AoC_2024_Day16 {
 
 private struct Reindeer: Hashable {
     let position: Position
-    let heading: Heading
+    let heading: GridDirection
 
     var moves: [Self] {
         turns + [Self(position: position.moved(heading), heading: heading)]
     }
 
     var previousMoves: [Self] {
-        turns + [Self(position: position.moved(heading.opposite), heading: heading)]
+        turns + [Self(position: position.moved(heading, by: -1), heading: heading)]
     }
 
     private var turns: [Self] {
-        heading.perpendicular.map { Self(position: position, heading: $0) }
+        let (left, right) = heading.quarterTurns
+        return [left, right].map { Self(position: position, heading: $0) }
     }
 
     func cost(to next: Self) -> UInt {
         position == next.position ? 1000 : 1
-    }
-}
-
-private enum Heading: CaseIterable {
-    case north, east, south, west
-
-    var perpendicular: [Self] {
-        switch self {
-        case .north, .south: [.east, .west]
-        case .east, .west: [.north, .south]
-        }
-    }
-
-    var opposite: Self {
-        switch self {
-        case .north: .south
-        case .east: .west
-        case .south: .north
-        case .west: .east
-        }
-    }
-}
-
-private struct Position: Hashable {
-    let x, y: Int
-
-    func moved(_ heading: Heading) -> Self {
-        switch heading {
-        case .north: Self(x: x, y: y - 1)
-        case .east: Self(x: x + 1, y: y)
-        case .south: Self(x: x, y: y + 1)
-        case .west: Self(x: x - 1, y: y)
-        }
     }
 }
