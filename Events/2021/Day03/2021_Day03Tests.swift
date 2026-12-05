@@ -32,6 +32,12 @@ private struct Day3 {
         #expect(try await problem.solvePart2() == 230)
     }
 
+    @Test
+    func ratingsKeepTheOnlyPresentBitThenBreakATie() async throws {
+        let problem = CurrentPuzzle("10\n11")
+        #expect(try await problem.solvePart2() == 6)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle(.live(in: .module))
