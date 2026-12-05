@@ -26,6 +26,17 @@ private struct Day11 {
         #expect(problem.solve(times: 25) == 55312)
     }
 
+    @Test
+    func releasesPuzzleAfterSolving() throws {
+        weak var solved: CurrentPuzzle?
+        do {
+            let problem = try CurrentPuzzle("11 11")
+            #expect(problem.solve(times: 1) == 4)
+            solved = problem
+        }
+        #expect(solved == nil)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
