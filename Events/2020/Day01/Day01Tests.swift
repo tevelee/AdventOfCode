@@ -26,6 +26,18 @@ private struct Day1 {
         #expect(try await problem.solvePart2() == 241_861_950)
     }
 
+    @Test
+    func part1_requiresTwoEntries() async throws {
+        let problem = CurrentPuzzle("1010")
+        #expect(try await problem.solvePart1() == 0)
+    }
+
+    @Test
+    func part2_allowsRepeatedExpensesFromSeparateEntries() async throws {
+        let problem = CurrentPuzzle("500\n500\n1020")
+        #expect(try await problem.solvePart2() == 255_000_000)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
