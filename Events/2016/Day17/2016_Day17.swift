@@ -1,3 +1,4 @@
+import Collections
 import Utils
 
 public final class AoC_2016_Day17 {
@@ -5,7 +6,8 @@ public final class AoC_2016_Day17 {
     public init(_ input: Input) throws { passcode = Array(try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines).utf8) }
 
     private static let doors: [(letter: UInt8, dx: Int, dy: Int)] = [
-        (85, 0, -1), (68, 0, 1), (76, -1, 0), (82, 1, 0)
+        (UInt8(ascii: "U"), 0, -1), (UInt8(ascii: "D"), 0, 1),
+        (UInt8(ascii: "L"), -1, 0), (UInt8(ascii: "R"), 1, 0)
     ]
 
     private func openDoors(x: Int, y: Int, path: [UInt8]) -> [(letter: UInt8, dx: Int, dy: Int)] {
@@ -28,18 +30,18 @@ public final class AoC_2016_Day17 {
     }
 
     private lazy var routes: (shortest: String, longest: Int) = {
+        var pending: Deque<(x: Int, y: Int, path: [UInt8])> = [(0, 0, [])]
         var shortest: [UInt8]?, longest = 0
-        func explore(x: Int, y: Int, path: [UInt8]) {
+        while let (x, y, path) = pending.popFirst() {
             if x == 3 && y == 3 {
-                if shortest.map({ path.count < $0.count }) ?? true { shortest = path }
-                longest = max(longest, path.count)
-                return
+                if shortest == nil { shortest = path }
+                longest = path.count
+                continue
             }
             for door in openDoors(x: x, y: y, path: path) {
-                explore(x: x + door.dx, y: y + door.dy, path: path + [door.letter])
+                pending.append((x + door.dx, y + door.dy, path + [door.letter]))
             }
         }
-        explore(x: 0, y: 0, path: [])
         return (String(decoding: shortest ?? [], as: UTF8.self), longest)
     }()
 
