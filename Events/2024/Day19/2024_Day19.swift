@@ -1,49 +1,57 @@
 import Utils
 
 public final class AoC_2024_Day19 {
-    private let towels: [ArraySlice<Color>: Int]
-    private let lengths: [Int]
+    private let towels: TowelPatterns
     private let designs: [[Color]]
 
     public init(_ input: Input) throws {
         let (patterns, designs) = try input.wholeInput.paragraphs.elements()
-        let towels = patterns[0].split(separator: ", ").map { $0.compactMap(Color.init)[...] }
-        self.towels = Dictionary(towels.map { ($0, 1) }, uniquingKeysWith: +)
-        lengths = Set(towels.map(\.count)).filter { $0 > 0 }.sorted()
         self.designs = designs.map { $0.compactMap(Color.init) }
+        towels = patterns[0].split(separator: ", ").reduce(into: TowelPatterns()) { towels, pattern in
+            towels.insert(pattern.compactMap(Color.init))
+        }
     }
 
     public func solvePart1() -> Int {
-        designs.count { arrangements(of: $0, stopAfterFirst: true) > 0 }
+        designs.count { design in
+            memoizedValue(for: 0) { [towels] start, canFinish in
+                if start == design.count { return true }
+                return towels.matches(in: design, from: start).reversed().contains { canFinish($0.end) }
+            }
+        }
     }
 
     public func solvePart2() -> Int {
-        designs.sum { arrangements(of: $0, stopAfterFirst: false) }
+        designs.sum { design in
+            memoizedValue(for: 0) { [towels] start, waysToFinish in
+                if start == design.count { return 1 }
+                return towels.matches(in: design, from: start).sum { $0.count * waysToFinish($0.end) }
+            }
+        }
+    }
+}
+
+private struct TowelPatterns {
+    private var byNextColor: [Color: TowelPatterns] = [:]
+    private var towelCount = 0
+
+    mutating func insert(_ pattern: some Collection<Color>) {
+        if let color = pattern.first {
+            byNextColor[color, default: TowelPatterns()].insert(pattern.dropFirst())
+        } else {
+            towelCount += 1
+        }
     }
 
-    private func arrangements(of design: [Color], stopAfterFirst: Bool) -> Int {
-        var memo = Array<Int?>(repeating: nil, count: design.count + 1)
-        memo[design.count] = 1
-
-        func waysToFinish(from start: Int) -> Int {
-            if let count = memo[start] { return count }
-
-            var count = 0
-            for length in lengths {
-                let end = start + length
-                if end > design.count { break }
-                guard let matches = towels[design[start..<end]] else { continue }
-                let ways = waysToFinish(from: end)
-                if stopAfterFirst, ways > 0 {
-                    count = 1
-                    break
-                }
-                count += matches * ways
-            }
-            memo[start] = count
-            return count
+    func matches(in design: [Color], from start: Int) -> [(end: Int, count: Int)] {
+        var matches: [(end: Int, count: Int)] = []
+        var prefix = self
+        for stripe in start..<design.count {
+            guard let next = prefix.byNextColor[design[stripe]] else { break }
+            prefix = next
+            if prefix.towelCount > 0 { matches.append((stripe + 1, prefix.towelCount)) }
         }
-        return waysToFinish(from: 0)
+        return matches
     }
 }
 

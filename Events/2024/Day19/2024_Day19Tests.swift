@@ -26,6 +26,16 @@ private struct Day19 {
     }
 
     @Test
+    func part2_overlappingAndRepeatedTowels() throws {
+        let problem = try CurrentPuzzle("""
+        r, r, rr
+
+        rr
+        """)
+        #expect(problem.solvePart2() == 5)
+    }
+
+    @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 16)
