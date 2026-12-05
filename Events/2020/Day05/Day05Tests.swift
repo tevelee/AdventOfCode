@@ -46,6 +46,12 @@ private struct Day5 {
         #expect(try await problem.solvePart2() == 357)
     }
 
+    @Test
+    func emptyRowsDoNotIdentifyTheMissingSeat() async throws {
+        let problem = CurrentPuzzle("FFFFFFFLLL\nFFFFFFFRLL\nFFFFFFFRRL")
+        #expect(try await problem.solvePart2() == 5)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
