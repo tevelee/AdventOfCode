@@ -1,8 +1,13 @@
 import Foundation
 
-struct PuzzleDay {
+package struct PuzzleDay {
     let year: Int
     let day: Int
+
+    package init(year: Int, day: Int) {
+        self.year = year
+        self.day = day
+    }
 
     static func days(in year: Int) -> ClosedRange<Int> {
         1...(year < 2025 ? 25 : 12)
@@ -28,11 +33,11 @@ struct PuzzleDay {
         "\(year)_\(dayName)"
     }
 
-    var inputFileName: String {
+    package var inputFileName: String {
         "\(fileStem).txt"
     }
 
-    func statementFileName(part: Int) -> String {
+    package func statementFileName(part: Int) -> String {
         "\(fileStem)_Part\(part).md"
     }
 
@@ -40,11 +45,11 @@ struct PuzzleDay {
         "https://adventofcode.com/\(year)/day/\(day)"
     }
 
-    func eventDirectory(in root: URL) -> URL {
+    package func eventDirectory(in root: URL) -> URL {
         root.appending(components: "Events", String(year))
     }
 
-    func dayDirectory(in root: URL) -> URL {
+    package func dayDirectory(in root: URL) -> URL {
         eventDirectory(in: root).appending(component: dayName)
     }
 }

@@ -1,5 +1,5 @@
 import Foundation
-@testable import FetchEvents
+import FetchEvents
 import Testing
 
 @MainActor

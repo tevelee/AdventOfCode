@@ -1,8 +1,12 @@
 import CryptoKit
 import Foundation
 
-struct PuzzleCheckout {
-    let root: URL
+package struct PuzzleCheckout {
+    private let root: URL
+
+    package init(root: URL) {
+        self.root = root
+    }
 
     func needsInput(for day: PuzzleDay) throws -> Bool {
         let url = day.dayDirectory(in: root).appending(component: day.inputFileName)
@@ -10,8 +14,8 @@ struct PuzzleCheckout {
         return try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == 0
     }
 
-    func register(_ day: PuzzleDay, solution: String, tests: String, input: Data?,
-                  statements: (part1: String, part2: String?)) throws {
+    package func register(_ day: PuzzleDay, solution: String, tests: String, input: Data?,
+                          statements: (part1: String, part2: String?)) throws {
         let files = FileManager.default
         try files.createDirectory(at: root, withIntermediateDirectories: true)
         // Serialize the read/modify/write of Package.swift across concurrent fetches.

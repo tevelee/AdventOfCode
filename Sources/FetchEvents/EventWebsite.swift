@@ -1,22 +1,22 @@
 import Foundation
 
 @MainActor
-struct EventWebsite {
-    enum Resource {
+package struct EventWebsite {
+    package enum Resource {
         case statement, input
     }
 
-    enum Download {
+    package enum Download {
         case available(Data)
         case locked
     }
 
-    enum FetchError: Error, Equatable, CustomStringConvertible {
+    package enum FetchError: Error, Equatable, CustomStringConvertible {
         case invalidSession
         case httpStatus(Int, URL)
         case invalidResponse(URL)
 
-        var description: String {
+        package var description: String {
             switch self {
             case .invalidSession: "Advent of Code requires a valid session for this input."
             case let .httpStatus(status, url): "HTTP \(status) while fetching \(url)."
@@ -25,10 +25,18 @@ struct EventWebsite {
         }
     }
 
-    var session: String?
-    var load: (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
+    private let session: String?
+    private let load: (URLRequest) async throws -> (Data, URLResponse)
 
-    func fetch(_ resource: Resource, for id: PuzzleDay) async throws -> Download {
+    package init(
+        session: String? = nil,
+        load: @escaping (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
+    ) {
+        self.session = session
+        self.load = load
+    }
+
+    package func fetch(_ resource: Resource, for id: PuzzleDay) async throws -> Download {
         let day = URL(string: id.puzzleAddress)!
         let url = resource == .input ? day.appending(component: "input") : day
         var request = URLRequest(url: url)
