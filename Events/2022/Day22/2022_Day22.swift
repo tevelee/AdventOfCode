@@ -35,13 +35,13 @@ private struct Position: Hashable, CustomStringConvertible {
     func neighborPosition(in direction: Direction, distance: Int = 1) -> Position {
         switch direction {
         case .left:
-            return Position(row: row, column: column - distance)
+            Position(row: row, column: column - distance)
         case .right:
-            return Position(row: row, column: column + distance)
+            Position(row: row, column: column + distance)
         case .up:
-            return Position(row: row - distance, column: column)
+            Position(row: row - distance, column: column)
         case .down:
-            return Position(row: row + distance, column: column)
+            Position(row: row + distance, column: column)
         }
     }
 
@@ -286,9 +286,9 @@ private extension Array where Element == Instruction {
     init(from input: String) throws {
         self = try input.chunked(on: \.isWholeNumber).map { isNumeric, value in
             if isNumeric, let value = Int(value) {
-                return .moveForward(amount: value)
+                .moveForward(amount: value)
             } else if let rotation = value.first.flatMap(Rotation.init) {
-                return .turn(rotation: rotation)
+                .turn(rotation: rotation)
             } else {
                 throw ParseError("Invalid map instruction: \(value)")
             }
@@ -329,10 +329,10 @@ private enum Direction: Int, CaseIterable {
 
     var opposite: Direction {
         switch self {
-        case .right: return .left
-        case .left: return .right
-        case .up: return .down
-        case .down: return .up
+        case .right: .left
+        case .left: .right
+        case .up: .down
+        case .down: .up
         }
     }
 }
