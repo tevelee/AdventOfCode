@@ -90,8 +90,22 @@ private let eventTargets = registeredDays.sorted { $0.key > $1.key }.flatMap { y
         return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
     case 2023:
         return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
-    case 2020...2022:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["\(year)_Imports.swift"])
+    case 2022:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2022_Imports.swift"])
+    case 2021:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2021_Imports.swift"])
+    case 2020:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
+    case 2019:
+        return event(year, through: day)
+    case 2018:
+        return event(year, through: day)
+    case 2017:
+        return event(year, through: day)
+    case 2016:
+        return event(year, through: day)
+    case 2015:
+        return event(year, through: day)
     default:
         return event(year, through: day)
     }
