@@ -30,6 +30,18 @@ private struct Day7 {
         #expect(problem.solvePart2() == 11_387)
     }
 
+    @Test
+    func zeroCanResetAnOversizedIntermediateResult() throws {
+        let problem = try CurrentPuzzle("5: 100 0 5")
+        #expect(problem.solvePart1() == 5)
+    }
+
+    @Test
+    func concatenationKeepsTrailingZeroes() throws {
+        let problem = try CurrentPuzzle("120: 12 0")
+        #expect(problem.solvePart2() == 120)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
