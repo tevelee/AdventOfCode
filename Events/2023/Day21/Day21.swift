@@ -48,15 +48,16 @@ public final class AoC_2023_Day21 {
         // Pad the search area with rock. Each frontier then has four addressable
         // neighbors, including tiles across the edge of the original garden.
         let rowLength = width + 2
-        var unvisited = Array(repeating: false, count: rowLength * (height + 2))
         let columns = (0..<width).map { nonNegativeModulo(of: $0 - startColumn + start.column, by: garden[0].count) }
+        let tiledRows = garden.map { row in [false] + columns.map { row[$0] } + [false] }
+        let border = Array(repeating: false, count: rowLength)
+        var unvisited = border
+        unvisited.reserveCapacity(rowLength * (height + 2))
         for row in 0..<height {
-            let tileRow = garden[nonNegativeModulo(of: row - startRow + start.row, by: garden.count)]
-            let firstPlot = (row + 1) * rowLength + 1
-            for column in 0..<width {
-                unvisited[firstPlot + column] = tileRow[columns[column]]
-            }
+            let tileRow = nonNegativeModulo(of: row - startRow + start.row, by: garden.count)
+            unvisited.append(contentsOf: tiledRows[tileRow])
         }
+        unvisited.append(contentsOf: border)
 
         let origin = (startRow + 1) * rowLength + startColumn + 1
         var frontier = [origin]
@@ -70,14 +71,17 @@ public final class AoC_2023_Day21 {
         // again by taking one step back and forth along its path.
         for distance in 1...steps {
             var next: [Int] = []
-            for plot in frontier {
-                for move in moves {
-                    let neighbor = plot + move
-                    if unvisited[neighbor] {
-                        unvisited[neighbor] = false
-                        next.append(neighbor)
-                    }
+            func visit(_ neighbor: Int) {
+                if unvisited[neighbor] {
+                    unvisited[neighbor] = false
+                    next.append(neighbor)
                 }
+            }
+            for plot in frontier {
+                visit(plot - rowLength)
+                visit(plot + rowLength)
+                visit(plot - 1)
+                visit(plot + 1)
             }
             counts[distance] = next.count + (distance >= 2 ? counts[distance - 2] : 0)
             frontier = next
