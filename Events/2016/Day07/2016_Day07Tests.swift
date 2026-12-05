@@ -1,8 +1,8 @@
 import AoC_2016
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2016_Day7
-extension CurrentPuzzle: Puzzle {}
 
 @Suite(.disabled("Puzzle solution pending"))
 private struct Day7 {
@@ -56,7 +56,7 @@ private struct Day7 {
 
     @Test(.tags(.live))
     func live() async throws {
-        let problem = try CurrentPuzzle()
+        let problem = try CurrentPuzzle(.live(in: .module))
         #expect(try await problem.solvePart1() == 118)
         #expect(try await problem.solvePart2() == 260)
     }

@@ -8,7 +8,7 @@ Browse the puzzles by [event year](Events). Each day keeps its statements, solut
     2024_Day16_Part1.md
     2024_Day16_Part2.md
 
-The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and the year's `TestSupport` helpers, and bundles the live inputs. The Markdown stays alongside the code for browsing.
+The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and bundles the live inputs. All years share the `.live` test tag and input loader in [PuzzleTestSupport](Tests/PuzzleTestSupport). A live test calls `try CurrentPuzzle(.live(in: .module))` to load the matching input from its own year's bundle.
 
 Use the suite name to run one day's examples and live test.
 
