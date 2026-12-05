@@ -24,6 +24,18 @@ private struct Day14 {
         #expect(problem.solvePart1(width: 11, height: 7) == 12)
     }
 
+    @Test
+    func part1_emptyQuadrantsHaveZeroSafetyFactor() throws {
+        let problem = try CurrentPuzzle("p=0,0 v=0,0")
+        #expect(problem.solvePart1(width: 11, height: 7) == 0)
+    }
+
+    @Test
+    func part2_fieldWithoutTreeFrame() throws {
+        let problem = try CurrentPuzzle("p=0,0 v=1,1")
+        #expect(problem.solvePart2(width: 41, height: 43) == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
