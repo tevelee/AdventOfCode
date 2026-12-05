@@ -13,14 +13,9 @@ public final class AoC_2016_Day15 {
     }
 
     private func releaseTime(for discs: [Disc]) -> Int {
-        var release = 0, period = 1
-        for disc in discs {
-            let arrival = release + disc.number + disc.initial
-            guard arrival.isMultiple(of: greatestCommonDivisor(period, disc.positions)) else { return 0 }
-            while !(release + disc.number + disc.initial).isMultiple(of: disc.positions) { release += period }
-            period = lowestCommonMultiple(period, disc.positions)
-        }
-        return release
+        chineseRemainder(discs.map { disc in
+            (remainder: -disc.initial - disc.number, modulus: disc.positions)
+        }) ?? 0
     }
 
     public func solvePart1() -> Int { releaseTime(for: discs) }
