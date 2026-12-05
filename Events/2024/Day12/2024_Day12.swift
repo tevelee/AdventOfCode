@@ -43,9 +43,11 @@ private struct Region {
             perimeter += [north, south, west, east].count { !$0 }
 
             func corner(_ first: Bool, _ second: Bool, diagonal: Plot) -> Int {
-                if !first && !second { return 1 } // Convex corner
-                if first && second && !plots.contains(diagonal) { return 1 } // Concave corner
-                return 0
+                switch (first, second) {
+                case (false, false): 1 // Convex corner
+                case (true, true) where !plots.contains(diagonal): 1 // Concave corner
+                default: 0
+                }
             }
             corners += corner(north, west, diagonal: plot.offset(-1, -1))
             corners += corner(north, east, diagonal: plot.offset(-1, 1))
