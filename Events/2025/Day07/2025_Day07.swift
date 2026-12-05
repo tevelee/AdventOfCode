@@ -25,18 +25,10 @@ public final class AoC_2025_Day7 {
     }
 
     public func solvePart2() -> Int {
-        var timelines: [Int: Int] = [start: 1]
-        for splitters in splittersPerLines {
-            var next: [Int: Int] = [:]
-            for (column, count) in timelines {
-                if splitters.contains(column) {
-                    next[column - 1, default: 0] += count
-                    next[column + 1, default: 0] += count
-                } else {
-                    next[column, default: 0] += count
-                }
+        let timelines = splittersPerLines.reduce([start: 1]) { timelines, splitters in
+            timelines.distributingCounts { column in
+                splitters.contains(column) ? [column - 1, column + 1] : [column]
             }
-            timelines = next
         }
         return timelines.values.sum()
     }
