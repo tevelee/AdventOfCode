@@ -42,6 +42,56 @@ private struct Day20 {
         #expect(problem.solvePart1() == 0)
     }
 
+    @Test
+    func broadcasterDeliversLowOnTheFirstPress() throws {
+        let problem = try CurrentPuzzle("broadcaster -> rx")
+        #expect(problem.solvePart2() == 1)
+    }
+
+    @Test
+    func eachPartStartsWithTheFlipFlopOff() throws {
+        let problem = try CurrentPuzzle("broadcaster -> a\n%a -> rx")
+        #expect(problem.solvePart2() == 2)
+        #expect(problem.solvePart1() == 1_250_000)
+        #expect(problem.solvePart2() == 2)
+    }
+
+    @Test
+    func conjunctionRemembersHighFromAnEarlierPress() throws {
+        let problem = try CurrentPuzzle("""
+        broadcaster -> a, b
+        %a -> gate
+        %b -> c
+        %c -> gate
+        &gate -> rx
+        """)
+        #expect(problem.solvePart2() == 3)
+    }
+
+    @Test
+    func receiverNeverGetsALowPulse() throws {
+        let problem = try CurrentPuzzle("broadcaster -> gate\n&gate -> rx")
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func independentCountersAlignAfterThreeAndSevenPressCycles() throws {
+        let problem = try CurrentPuzzle("""
+        broadcaster -> a, x
+        %a -> b, ca
+        %b -> ca
+        &ca -> a, ia
+        &ia -> gate
+        %x -> y, cx
+        %y -> z, cx
+        %z -> cx
+        &cx -> x, ix
+        &ix -> gate
+        &gate -> rx
+        """)
+        #expect(problem.solvePart2() == 21)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
