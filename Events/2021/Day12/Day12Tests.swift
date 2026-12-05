@@ -85,6 +85,13 @@ private struct Day12 {
         #expect(problem.solvePart2() == 3509)
     }
 
+    @Test
+    func revisitedSmallCaveCanStillLeadThroughALargeCave() {
+        let problem = CurrentPuzzle("start-a\na-B\nB-end\na-end")
+        #expect(problem.solvePart1() == 2)
+        #expect(problem.solvePart2() == 4)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
