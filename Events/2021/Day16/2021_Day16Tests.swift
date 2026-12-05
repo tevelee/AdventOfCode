@@ -12,6 +12,17 @@ private struct Day16 {
     }
 
     @Test
+    func literalValue() throws {
+        let problem = try CurrentPuzzle(.staticString("D2FE28"))
+        #expect(problem.solvePart2() == 2021)
+    }
+
+    @Test
+    func incompleteLiteral() {
+        #expect(throws: ParseError.self) { try CurrentPuzzle(.staticString("D2FE")) }
+    }
+
+    @Test
     func part1_intro2() throws {
         let problem = try CurrentPuzzle(.staticString("38006F45291200"))
         #expect(problem.solvePart1() == 9)

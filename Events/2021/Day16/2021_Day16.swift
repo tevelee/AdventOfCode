@@ -1,10 +1,10 @@
-import Algorithms
+import Utils
 
 public final class AoC_2021_Day16 {
-    private let input: String
+    private let packet: Packet
 
-    public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+    public init(_ input: Input) throws {
+        packet = try Packet(transmission: input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -12,128 +12,110 @@ public final class AoC_2021_Day16 {
     }
 
     public init(_ input: String) {
-        self.input = input
-    }
-
-    enum Operator: Int {
-        case sum = 0
-        case product = 1
-        case min = 2
-        case max = 3
-        case greaterThan = 5
-        case lessThan = 6
-        case equalTo = 7
-    }
-
-    enum Value {
-        case literal(version: Int, value: Int)
-        indirect case `operator`(type: Operator, version: Int, content: [Value])
-
-        var version: Int {
-            switch self {
-                case let .literal(version, _):
-                    return version
-                case let .`operator`(_, version, content):
-                    return content.map(\.version).reduce(version, +)
-            }
-        }
-
-        var evaluate: Int {
-            switch self {
-                case let .literal(_, value):
-                    return value
-                case let .`operator`(.sum, _, content):
-                    return content.map(\.evaluate).sum()
-                case let .`operator`(.product, _, content):
-                    return content.map(\.evaluate).product()
-                case let .`operator`(.min, _, content):
-                    return content.map(\.evaluate).min() ?? 0
-                case let .`operator`(.max, _, content):
-                    return content.map(\.evaluate).max() ?? 0
-                case let .`operator`(.greaterThan, _, content):
-                    return content[0].evaluate > content[1].evaluate ? 1 : 0
-                case let .`operator`(.lessThan, _, content):
-                    return content[0].evaluate < content[1].evaluate ? 1 : 0
-                case let .`operator`(.equalTo, _, content):
-                    return content[0].evaluate == content[1].evaluate ? 1 : 0
-            }
+        do {
+            packet = try Packet(transmission: input)
+        } catch {
+            preconditionFailure("Invalid packet transmission: \(error)")
         }
     }
 
     public func solvePart1() -> Int {
-        parse().version
+        packet.versionSum
     }
 
     public func solvePart2() -> Int {
-        parse().evaluate
+        packet.value
+    }
+}
+
+private enum Packet {
+    case literal(version: Int, value: Int)
+    case operation(version: Int, Operator, subpackets: [Packet])
+
+    enum Operator: Int {
+        case sum = 0, product, minimum, maximum
+        case greaterThan = 5, lessThan, equalTo
     }
 
-    private func parse() -> Value {
-        let binary = input
-            .compactMap(\.hexDigitValue)
-            .map { String($0, radix: 2, uppercase: false) }
-            .map { $0.leftPadding(toLength: 4, withPad:"0") }
-            .flatMap { $0 }
-        let result = parse(Substring(binary))
-        return result.value
-    }
-
-    private func parse(_ input: Substring) -> (value: Value, remainder: Substring) {
-        var input = input
-        let version = input.scan(3).binary
-        let id = input.scan(3).binary
-
-        if id == 4 {
-            var result = ""
-            var isLast = false
-            repeat {
-                isLast = input.first == "0"
-                result += input.scan(5).suffix(4)
-            } while !isLast
-            return (.literal(version: version, value: result.binary), input)
-        } else {
-            let typeID = input.scan(1)
-            let condition: () -> Bool
-            var subpackets: [Value] = []
-
-            if typeID == "0" {
-                let bodyLength = input.scan(15).binary
-                let finalLength = input.count - bodyLength
-                condition = { input.count > finalLength }
-            } else {
-                let packetCount = input.scan(11).binary
-                condition = { subpackets.count < packetCount }
-            }
-
-            while condition() {
-                let result = parse(input)
-                subpackets.append(result.value)
-                input = result.remainder
-            }
-
-            return (.operator(type: Operator(rawValue: id)!, version: version, content: subpackets), input)
+    var versionSum: Int {
+        switch self {
+        case let .literal(version, _): version
+        case let .operation(version, _, subpackets): version + subpackets.sum(of: \.versionSum)
         }
+    }
+
+    var value: Int {
+        switch self {
+        case let .literal(_, value): value
+        case let .operation(_, .sum, packets): packets.sum(of: \.value)
+        case let .operation(_, .product, packets): packets.product(of: \.value)
+        case let .operation(_, .minimum, packets): packets.minValue(of: \.value) ?? 0
+        case let .operation(_, .maximum, packets): packets.maxValue(of: \.value) ?? 0
+        case let .operation(_, .greaterThan, packets): packets[0].value > packets[1].value ? 1 : 0
+        case let .operation(_, .lessThan, packets): packets[0].value < packets[1].value ? 1 : 0
+        case let .operation(_, .equalTo, packets): packets[0].value == packets[1].value ? 1 : 0
+        }
+    }
+
+    init(transmission: String) throws(ParseError) {
+        let binary = transmission.compactMap(\.hexDigitValue).map { digit in
+            let bits = String(digit, radix: 2)
+            return String(repeating: "0", count: 4 - bits.count) + bits
+        }.joined()
+        var bits = binary[...]
+        try self.init(reading: &bits)
+    }
+
+    private init(reading bits: inout Substring) throws(ParseError) {
+        let version = try bits.readInteger(3)
+        let typeID = try bits.readInteger(3)
+        guard let operation = Operator(rawValue: typeID) else {
+            // Type 4 is a literal: the first bit of each group says whether another group follows.
+            var digits = ""
+            var hasNextGroup: Bool
+            repeat {
+                hasNextGroup = try bits.read(1) == "1"
+                digits += try bits.read(4)
+            } while hasNextGroup
+            guard let value = Int(digits, radix: 2) else { throw ParseError("Literal exceeds Int") }
+            self = .literal(version: version, value: value)
+            return
+        }
+
+        var subpackets: [Packet] = []
+        if try bits.read(1) == "0" {
+            let bitCount = try bits.readInteger(15)
+            var body = try bits.read(bitCount)
+            while !body.isEmpty {
+                subpackets.append(try Packet(reading: &body))
+            }
+        } else {
+            let packetCount = try bits.readInteger(11)
+            for _ in 0..<packetCount {
+                subpackets.append(try Packet(reading: &bits))
+            }
+        }
+        switch operation {
+        case .greaterThan, .lessThan, .equalTo:
+            guard subpackets.count == 2 else { throw ParseError("Comparison requires two operands") }
+        default: break
+        }
+        self = .operation(version: version, operation, subpackets: subpackets)
     }
 }
 
 private extension Substring {
-    mutating func scan(_ length: Int) -> Substring {
-        let value = prefix(length)
-        removeFirst(length)
-        return value
+    mutating func read(_ count: Int) throws(ParseError) -> Substring {
+        guard let end = index(startIndex, offsetBy: count, limitedBy: endIndex) else {
+            throw ParseError("Incomplete packet")
+        }
+        let prefix = self[..<end]
+        self = self[end...]
+        return prefix
     }
-}
 
-private extension StringProtocol {
-    var binary: Int {
-        Int(self, radix: 2) ?? 0
-    }
-}
-
-private extension String {
-    func leftPadding(toLength: Int, withPad: String = " ") -> String {
-        guard toLength > count else { return self }
-        let padding = String(repeating: withPad, count: toLength - count)
-        return padding + self
+    mutating func readInteger(_ count: Int) throws(ParseError) -> Int {
+        // Header fields are at most 15 binary digits.
+        Int(try read(count), radix: 2)!
     }
 }
