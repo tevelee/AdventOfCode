@@ -39,6 +39,12 @@ private struct Day4 {
         #expect(problem.solvePart2() == 16)
     }
 
+    @Test
+    func emptyBarcodeNeedsNoInstructions() throws {
+        let problem = try CurrentPuzzle("")
+        #expect(problem.solvePart2() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
