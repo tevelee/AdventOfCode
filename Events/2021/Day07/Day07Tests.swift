@@ -19,6 +19,13 @@ private struct Day7 {
         #expect(problem.solvePart2() == 168)
     }
 
+    @Test
+    func crabsAlreadyAlignedAwayFromOrigin() {
+        let problem = CurrentPuzzle("100,100")
+        #expect(problem.solvePart1() == 0)
+        #expect(problem.solvePart2() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
