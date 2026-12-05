@@ -1,42 +1,46 @@
+import Collections
 import Graphs
 import Utils
 
 public final class AoC_2024_Day20 {
-    private let track: Set<Position>
+    private typealias Position = GridGraph.Vertex
+    private let track: FilteredGraphView<GridGraph>
     private let start, end: Position
     private let width, height: Int
 
     public init(_ input: Input) throws {
-        let lines = try input.wholeInput.lines
-        var track: Set<Position> = []
-        var start, end: Position?
-        for (y, line) in lines.enumerated() {
-            for (x, tile) in line.enumerated() where tile != "#" {
-                let position = Position(x: x, y: y)
-                track.insert(position)
-                if tile == "S" { start = position }
-                if tile == "E" { end = position }
+        let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        func position(of marker: Character) -> Position? {
+            for (y, row) in tiles.enumerated() {
+                if let x = row.firstIndex(of: marker) { return Position(x: x, y: y) }
             }
+            return nil
         }
-        guard let start, let end else { throw ParseError() }
-        self.track = track
+        guard let start = position(of: "S"), let end = position(of: "E") else { throw ParseError() }
         self.start = start
         self.end = end
-        width = lines.map(\.count).max() ?? 0
-        height = lines.count
+        width = tiles.map(\.count).max() ?? 0
+        height = tiles.count
+        track = GridGraph(width: width, height: height).filterVertices {
+            tiles[$0.y].indices.contains($0.x) && tiles[$0.y][$0.x] != "#"
+        }
     }
 
     private lazy var fromStart = distances(from: start)
     private lazy var toFinish = distances(from: end)
 
     private func distances(from origin: Position) -> [[Int?]] {
-        let graph = LazyIncidenceGraph { [track] (position: Position) in
-            position.neighbors.filter(track.contains)
-        }
         var times = Array(repeating: Array<Int?>(repeating: nil, count: width), count: height)
-        for visit in graph.search(from: origin, using: .bfs()) {
-            let position = visit.currentVertex
-            times[position.y][position.x] = Int(visit.depth())
+        times[origin.y][origin.x] = 0
+        var queue: Deque = [origin]
+        while let position = queue.popFirst() {
+            let arrival = times[position.y][position.x]! + 1
+            for edge in track.outgoingEdges(of: position) {
+                let next = edge.destination
+                guard times[next.y][next.x] == nil else { continue }
+                times[next.y][next.x] = arrival
+                queue.append(next)
+            }
         }
         return times
     }
@@ -57,7 +61,7 @@ public final class AoC_2024_Day20 {
         guard duration >= 2, let raceTime = fromStart[end.y][end.x] else { return 0 }
         let remainingTimes = toFinish
         var count = 0
-        for position in track {
+        for position in track.vertices() {
             guard let elapsed = fromStart[position.y][position.x] else { continue }
             for y in max(0, position.y - duration)...min(height - 1, position.y + duration) {
                 let vertical = abs(y - position.y)
@@ -70,14 +74,5 @@ public final class AoC_2024_Day20 {
             }
         }
         return count
-    }
-}
-
-private struct Position: Hashable {
-    let x, y: Int
-
-    var neighbors: [Position] {
-        [Position(x: x, y: y - 1), Position(x: x + 1, y: y),
-         Position(x: x, y: y + 1), Position(x: x - 1, y: y)]
     }
 }
