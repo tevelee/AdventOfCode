@@ -4,7 +4,6 @@ import Testing
 
 private typealias CurrentPuzzle = AoC_2018_Day19
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day19 {
     @Test
     func part1_intro() throws {

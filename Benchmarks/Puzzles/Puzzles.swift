@@ -7,6 +7,8 @@ let benchmarks: @Sendable () -> Void = {
         maxDuration: .seconds(10),
         maxIterations: 20
     )
+    register2017()
+    register2018()
     register2019()
     register2020()
     register2021()
