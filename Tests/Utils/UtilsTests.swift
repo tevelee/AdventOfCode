@@ -9,4 +9,28 @@ private struct IntegerArithmetic {
         #expect(pow(7, base: -3) == -2_187)
         #expect(pow(63, base: -2) == Int.min)
     }
+
+    @Test
+    func floorDivisionAndRemainders() {
+        #expect(floorDiv(Int.min, 3) == Int.min / 3 - 1)
+        #expect(floorDiv(7, -3) == -3)
+        #expect(nonNegativeModulo(of: -7, by: -3) == 2)
+        #expect(nonNegativeModulo(of: Int.min, by: -1) == 0)
+    }
+
+    @Test
+    func commonFactors() {
+        #expect(lowestCommonMultiple(Int.max, Int.max) == Int.max)
+        #expect(lowestCommonMultiple(0, 0) == 0)
+        #expect(lowestCommonMultiple(-4, 6) == 12)
+        #expect(greatestCommonDivisor(Int.min, 12) == 4)
+        #expect(greatestCommonDivisor(of: [-8]) == 8)
+    }
+
+    @Test
+    func rangeIntersectionsAreSymmetric() {
+        #expect((3...4).intersects(with: 1...8))
+        #expect((1...8).intersects(with: 3...4))
+        #expect(!(1...3).intersects(with: 4...8))
+    }
 }
