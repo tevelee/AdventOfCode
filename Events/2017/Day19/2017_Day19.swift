@@ -5,7 +5,7 @@ public final class AoC_2017_Day19 {
     private let steps: Int
 
     public init(_ input: Input) throws {
-        let rows = try input.wholeInput.lines.map(Array.init)
+        let rows: [[Character]] = try input.wholeInput.lines.map(Array.init)
         guard let entry = rows.first?.firstIndex(of: "|") else { throw ParseError() }
 
         func tile(at point: SIMD2<Int>) -> Character {
