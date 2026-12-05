@@ -29,6 +29,25 @@ private struct Day9 {
         #expect(problem.solvePart2() == 24)
     }
 
+    @Test
+    func part2_oneRowConnectsThreeSections() throws {
+        let problem = try CurrentPuzzle("""
+        0,0
+        5,0
+        5,1
+        8,1
+        8,0
+        13,0
+        13,1
+        9,1
+        9,2
+        4,2
+        4,1
+        0,1
+        """)
+        #expect(problem.solvePart2() == 14)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
