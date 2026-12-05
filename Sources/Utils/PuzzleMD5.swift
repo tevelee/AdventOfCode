@@ -4,7 +4,9 @@ import Synchronization
 
 /// The older Advent puzzles use MD5 and lowercase hexadecimal digits as puzzle rules.
 package enum PuzzleMD5 {
-    package static let hexDigits = Array("0123456789abcdef".utf8)
+    package static func hexadecimalDigit(_ nibble: UInt8) -> UInt8 {
+        nibble < 10 ? UInt8(ascii: "0") + nibble : UInt8(ascii: "a") + (nibble - 10)
+    }
 
     @inlinable package static func hash(_ message: [UInt8], into digest: inout [UInt8]) {
         precondition(digest.count == 16)
@@ -15,9 +17,10 @@ package enum PuzzleMD5 {
 
     package static func hexadecimal(_ digest: [UInt8], into digits: inout [UInt8]) {
         precondition(digits.count == 2 * digest.count)
-        for (index, byte) in digest.enumerated() {
-            digits[2 * index] = hexDigits[Int(byte >> 4)]
-            digits[2 * index + 1] = hexDigits[Int(byte & 15)]
+        for index in digest.indices {
+            let byte = digest[index]
+            digits[2 * index] = hexadecimalDigit(byte >> 4)
+            digits[2 * index + 1] = hexadecimalDigit(byte & 15)
         }
     }
 }
