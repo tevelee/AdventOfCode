@@ -25,6 +25,12 @@ private struct Day2 {
         #expect(problem.solvePart2() == 4_174_379_265)
     }
 
+    @Test
+    func part2_singleDigitIDs() throws {
+        let problem = try CurrentPuzzle("1-9")
+        #expect(problem.solvePart2() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
