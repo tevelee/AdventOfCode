@@ -30,6 +30,18 @@ private struct Day1 {
         #expect(try await problem.solvePart2() == 281)
     }
 
+    @Test
+    func part1_leadingAndTrailingZero() async throws {
+        let problem = CurrentPuzzle("0a1\n9a0")
+        #expect(try await problem.solvePart1() == 1 + 90)
+    }
+
+    @Test
+    func part2_overlappingWords() async throws {
+        let problem = CurrentPuzzle("twone\noneight")
+        #expect(try await problem.solvePart2() == 21 + 18)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
