@@ -1,4 +1,5 @@
 private import Collections
+import Graphs
 import Utils
 
 public final class AoC_2023_Day20 {
@@ -146,26 +147,7 @@ private struct PulseNetwork {
     // The live receiver has a single conjunction fed by independent counters. A low
     // delivery is possible only where all their high-pulse presses coincide.
     private func firstLowFromIndependentCounters(gate: String, receiver: String) -> Int? {
-        guard let conjunction = modules[gate], conjunction.kind == .conjunction,
-              !conjunction.inputs.isEmpty, !conjunction.inputs.contains("broadcaster"),
-              modules["broadcaster"]?.inputs.isEmpty == true else { return nil }
-
-        var used: Set<String> = []
-        var cycles: [CounterCycle] = []
-        for sender in conjunction.inputs {
-            var ancestors: Set<String> = []
-            var pending = [sender]
-            while let name = pending.popLast() {
-                guard name != "broadcaster", ancestors.insert(name).inserted else { continue }
-                guard name != gate, let module = modules[name] else { return nil }
-                pending.append(contentsOf: module.inputs)
-            }
-            guard used.isDisjoint(with: ancestors) else { return nil }
-            used.formUnion(ancestors)
-            let branch = PulseNetwork(modules: modules.filter { $0.key == "broadcaster" || ancestors.contains($0.key) })
-            guard let cycle = branch.counterCycle(from: sender, to: gate) else { return nil }
-            cycles.append(cycle)
-        }
+        guard let cycles = independentCounterCycles(feeding: gate) else { return nil }
 
         // Check the transient before using the repeating states.
         let transient = cycles.maxValue(of: \.start) ?? 0
@@ -181,6 +163,26 @@ private struct PulseNetwork {
         var aligned = PulseMemory()
         for cycle in cycles { aligned.include(cycle.memoryBeforeHigh) }
         return deliversLow(to: receiver, memory: &aligned) ? firstAlignment : 0
+    }
+
+    private func independentCounterCycles(feeding gate: String) -> [CounterCycle]? {
+        guard let conjunction = modules[gate], conjunction.kind == .conjunction,
+              !conjunction.inputs.isEmpty, !conjunction.inputs.contains("broadcaster"),
+              modules["broadcaster"]?.inputs.isEmpty == true else { return nil }
+
+        let upstream = LazyIncidenceGraph { (name: String) in modules[name]?.inputs ?? [] }
+            .filterVertices { $0 != "broadcaster" }
+        var claimedModules: Set<String> = []
+        var cycles: [CounterCycle] = []
+        for sender in conjunction.inputs {
+            let counterModules = Set(upstream.traverse(from: sender, using: .bfs()).vertices)
+            guard !counterModules.contains(gate), claimedModules.isDisjoint(with: counterModules) else { return nil }
+            claimedModules.formUnion(counterModules)
+            let branch = PulseNetwork(modules: modules.filter { $0.key == "broadcaster" || counterModules.contains($0.key) })
+            guard let cycle = branch.counterCycle(from: sender, to: gate) else { return nil }
+            cycles.append(cycle)
+        }
+        return cycles
     }
 
     private func counterCycle(from sender: String, to gate: String) -> CounterCycle? {
