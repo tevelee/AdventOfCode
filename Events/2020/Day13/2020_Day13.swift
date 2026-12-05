@@ -16,8 +16,10 @@ public final class AoC_2020_Day13 {
     }
 
     public func solvePart1() -> Int {
-        buses.map { ($0.interval, nonNegativeModulo(of: -earliest, by: $0.interval)) }
-            .min { $0.1 < $1.1 }.map(*) ?? 0
+        let departures = buses.map { bus in
+            (interval: bus.interval, wait: nonNegativeModulo(of: -earliest, by: bus.interval))
+        }
+        return departures.min(by: \.wait).map { $0.interval * $0.wait } ?? 0
     }
 
     public func solvePart2() -> Int {
