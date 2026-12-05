@@ -33,7 +33,7 @@ extension PuzzleMD5 {
         let results = Mutex(Array(repeating: [Hit](), count: blocks))
         DispatchQueue.concurrentPerform(iterations: blocks) { block in
             let begin = range.lowerBound + block * blockSize
-            var message = prefix + String(begin).utf8
+            var message: [UInt8] = prefix + String(begin).utf8
             var digest = [UInt8](repeating: 0, count: 16), hits: [Hit] = []
             for index in begin..<min(begin + blockSize, range.upperBound) {
                 hash(message, into: &digest)
