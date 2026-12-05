@@ -46,8 +46,8 @@ public final class AoC_2021_Day14 {
     }
 
     private func iterate(until n: Int) -> Int {
-        var characterCounts = Dictionary(grouping: start) { $0 }.mapValues(\.count)
-        var pairs: [Pair<Character>: Int] = start.adjacentPairs().map(Pair.init).reduce(into: [:]) { $0[$1, default: 0] += 1 }
+        var characterCounts = start.frequencies()
+        var pairs = start.adjacentPairs().map(Pair.init).frequencies()
 
         for _ in 0 ..< n {
             var newPairs: [Pair<Character>: Int] = [:]
