@@ -76,31 +76,31 @@ private let years = try FileManager.default.contentsOfDirectory(at: eventsDirect
 private let eventTargets = try years.flatMap { year -> [Target] in
     switch year {
     case 2026:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms)
+        try event(year, dependencies: utilsAndAsyncAlgorithms)
     case 2025:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil)
+        try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil)
     case 2024:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
+        try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
     case 2023:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
+        try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
     case 2022:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2022_Imports.swift"])
+        try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2022_Imports.swift"])
     case 2021:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2021_Imports.swift"])
+        try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2021_Imports.swift"])
     case 2020:
-        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
+        try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
     case 2019:
-        return try event(year)
+        try event(year)
     case 2018:
-        return try event(year)
+        try event(year)
     case 2017:
-        return try event(year)
+        try event(year)
     case 2016:
-        return try event(year)
+        try event(year)
     case 2015:
-        return try event(year)
+        try event(year)
     default:
-        return try event(year)
+        try event(year)
     }
 }
 
