@@ -1,12 +1,13 @@
 import Foundation
 import Algorithms
 
-@inlinable public func pow(_ value: Int, base: Int = 2) -> Int {
-    if base == 0 {
-        precondition(value != 0)
-        return 1
-    }
-    return Array(repeating: base, count: value).product()
+@inlinable public func pow(_ exponent: Int, base: Int = 2) -> Int {
+    precondition(exponent >= 0 && (exponent != 0 || base != 0))
+    if exponent == 0 { return 1 }
+    if exponent == 1 { return base }
+    let halfPower = pow(exponent / 2, base: base)
+    let square = halfPower * halfPower
+    return exponent.isMultiple(of: 2) ? square : square * base
 }
 
 @inlinable public func product3<C: Collection>(_ c1: C, _ c2: C, _ c3: C) -> [(C.Element, C.Element, C.Element)] {
