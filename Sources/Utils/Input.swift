@@ -10,11 +10,11 @@ public enum Input: Sendable {
         get throws {
             switch self {
             case .staticString(let value):
-                return String(staticString: value)
+                String(staticString: value)
             case .text(let value):
-                return value
+                value
             case .contentsOfFile(let url):
-                return try String(contentsOf: url, encoding: .utf8)
+                try String(contentsOf: url, encoding: .utf8)
             }
         }
     }
@@ -24,22 +24,22 @@ public enum Input: Sendable {
     @inlinable public var lines: Lines {
         switch self {
         case .staticString(let value):
-            return Input.text(String(staticString: value)).lines
+            Input.text(String(staticString: value)).lines
         case .text(let value):
-            return value.utf8.async.lines.eraseToAnyAsyncSequence()
+            value.utf8.async.lines.eraseToAnyAsyncSequence()
         case .contentsOfFile(let url):
-            return url.lines.eraseToAnyAsyncSequence()
+            url.lines.eraseToAnyAsyncSequence()
         }
     }
 
     @inlinable public var characters: some AsyncSequence<Character, any Error> {
         switch self {
         case .staticString(let value):
-            return String(staticString: value).async.eraseToAnyAsyncSequence()
+            String(staticString: value).async.eraseToAnyAsyncSequence()
         case .text(let value):
-            return value.async.eraseToAnyAsyncSequence()
+            value.async.eraseToAnyAsyncSequence()
         case .contentsOfFile(let url):
-            return url.resourceBytes.characters.eraseToAnyAsyncSequence()
+            url.resourceBytes.characters.eraseToAnyAsyncSequence()
         }
     }
 }
