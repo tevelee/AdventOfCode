@@ -50,8 +50,8 @@ private struct Shape {
         var orientations: [[Cell]] = []
         for _ in 0..<4 {
             for sign in [1, -1] {
-                let left = rotated.map { sign * $0.x }.min()!
-                let top = rotated.map(\.y).min()!
+                let left = rotated.minValue { sign * $0.x }!
+                let top = rotated.minValue(of: \.y)!
                 let normalized = rotated.map { Cell(x: sign * $0.x - left, y: $0.y - top) }
                 if unique.insert(Set(normalized)).inserted { orientations.append(normalized) }
             }
@@ -62,7 +62,8 @@ private struct Shape {
 
     func placements(width: Int, height: Int) -> [[Int]] {
         orientations.flatMap { cells -> [[Int]] in
-            let shapeWidth = cells.map(\.x).max()! + 1, shapeHeight = cells.map(\.y).max()! + 1
+            let shapeWidth = cells.maxValue(of: \.x)! + 1
+            let shapeHeight = cells.maxValue(of: \.y)! + 1
             guard shapeWidth <= width, shapeHeight <= height else { return [] }
             return (0...height - shapeHeight).flatMap { y in
                 (0...width - shapeWidth).map { x in
