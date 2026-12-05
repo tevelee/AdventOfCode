@@ -11,12 +11,10 @@ public final class AoC_2015_Day4 {
     public func solvePart2() -> Int { mine(requiringSixZeroes: true) }
 
     private func mine(requiringSixZeroes: Bool) -> Int {
-        var message = secretKey, digest = [UInt8](repeating: 0, count: 16)
-        for nonce in 1... {
-            message.append(contentsOf: String(nonce).utf8)
-            PuzzleMD5.hash(message, into: &digest)
-            if digest[0] == 0, digest[1] == 0, digest[2] < (requiringSixZeroes ? 1 : 16) { return nonce }
-            message.removeLast(message.count - secretKey.count)
+        let batchSize = 262_144
+        for start in stride(from: 1, to: Int.max - batchSize, by: batchSize) {
+            let hits = PuzzleMD5.leadingZeroHits(prefix: secretKey, in: start..<start + batchSize)
+            if let coin = hits.first(where: { !requiringSixZeroes || $0.sixth == 0 }) { return coin.index }
         }
         preconditionFailure("Exhausted nonces")
     }
