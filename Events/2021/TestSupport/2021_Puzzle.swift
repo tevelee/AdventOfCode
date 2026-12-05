@@ -8,8 +8,8 @@ protocol Puzzle {
 
 extension Puzzle {
     init() throws {
-        let day = try #require(String(describing: Self.self).integers.last)
-        let name = String(format: "Day%02d", day)
+        let (year, day) = try String(describing: Self.self).integers.elements()
+        let name = String(format: "%d_Day%02d", year, day)
         let url = try #require(Bundle.module.url(forResource: name, withExtension: "txt"))
         try self.init(.contentsOfFile(url))
     }
