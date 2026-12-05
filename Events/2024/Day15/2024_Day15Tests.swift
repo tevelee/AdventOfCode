@@ -75,6 +75,21 @@ private struct Day15 {
         #expect(problem.solvePart2() == 9_021)
     }
 
+    @Test
+    func oneBlockedBoxStopsTheWholePush() throws {
+        let problem = try CurrentPuzzle("""
+        ########
+        #..#...#
+        #..OO..#
+        #.@O...#
+        #......#
+        ########
+
+        >>v>^
+        """)
+        #expect(problem.solvePart2() == 206 + 208 + 307)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
