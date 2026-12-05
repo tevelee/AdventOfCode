@@ -50,35 +50,33 @@ public final class AoC_2020_Day4 {
 
     private func validate(field: String, value: String) -> Bool {
         switch field {
-            case "byr":
-                return value.isYear(between: 1920...2002)
-            case "iyr":
-                return value.isYear(between: 2010...2020)
-            case "eyr":
-                return value.isYear(between: 2020...2030)
-            case "hcl":
-                return value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy("abcdef0123456789".contains)
-            case "ecl":
-                return value.count == 3 && ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
-            case "pid":
-                return value.count == 9 && value.allSatisfy { $0.isASCII && $0.isNumber }
-            case "hgt":
-                let digits = value.dropLast(2)
-                guard digits.allSatisfy({ $0.isASCII && $0.isNumber }), let height = Int(digits) else { return false }
-                switch value.suffix(2) {
-                case "cm": return (150...193).contains(height)
-                case "in": return (59...76).contains(height)
-                default: return false
-                }
-            case "cid":
-                return true
-            default:
-                return false
+        case "byr": value.isYear(between: 1920...2002)
+        case "iyr": value.isYear(between: 2010...2020)
+        case "eyr": value.isYear(between: 2020...2030)
+        case "hcl":
+            value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy("abcdef0123456789".contains)
+        case "ecl":
+            value.count == 3 && ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
+        case "pid":
+            value.count == 9 && value.allSatisfy { $0.isASCII && $0.isNumber }
+        case "hgt": value.isValidPassportHeight
+        case "cid": true
+        default: false
         }
     }
 }
 
 private extension String {
+    var isValidPassportHeight: Bool {
+        let digits = dropLast(2)
+        guard digits.allSatisfy({ $0.isASCII && $0.isNumber }), let height = Int(digits) else { return false }
+        return switch suffix(2) {
+        case "cm": (150...193).contains(height)
+        case "in": (59...76).contains(height)
+        default: false
+        }
+    }
+
     func isYear(between range: ClosedRange<Int>) -> Bool {
         guard count == 4, let int = Int(self) else { return false }
         return range.contains(int)
