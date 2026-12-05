@@ -50,7 +50,8 @@ public final class AoC_2021_Day21 {
     }
 
     private static let quantumRolls = product3(1...3, 1...3, 1...3)
-        .map { $0 + $1 + $2 }.grouped { $0 }.mapValues(\.count)
+        .map { $0 + $1 + $2 }
+        .frequencies()
 
     private struct DeterministicDie {
         var rollCount = 0
