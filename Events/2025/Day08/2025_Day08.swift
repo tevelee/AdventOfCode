@@ -12,15 +12,9 @@ public final class AoC_2025_Day8 {
         }
     }
 
-    private lazy var cables: Heap<Cable> = {
-        var pairs: [Cable] = []
-        for first in boxes.indices {
-            for second in boxes.indices.dropFirst(first + 1) {
-                pairs.append(Cable(first: first, second: second, lengthSquared: boxes[first].squaredDistance(to: boxes[second])))
-            }
-        }
-        return Heap(pairs)
-    }()
+    private lazy var cables = Heap(boxes.indices.allPairs().lazy.map { [boxes] first, second in
+        Cable(first: first, second: second, lengthSquared: boxes[first].squaredDistance(to: boxes[second]))
+    })
 
     public func solvePart1(until limit: Int) -> Int {
         var remaining = cables
