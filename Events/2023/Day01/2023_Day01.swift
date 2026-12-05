@@ -11,25 +11,20 @@ public final class AoC_2023_Day1 {
     }
 
     public func solvePart1() async throws -> Int {
-        try await calibrationSum(includingWords: false)
+        try await calibrationSum { $0.first?.wholeNumberValue }
     }
 
     public func solvePart2() async throws -> Int {
-        try await calibrationSum(includingWords: true)
+        try await calibrationSum { suffix in
+            suffix.first?.wholeNumberValue ?? Self.spelledDigit(in: suffix)
+        }
     }
 
-    private func calibrationSum(includingWords: Bool) async throws -> Int {
+    private func calibrationSum(recognizing digit: @escaping (Substring) -> Int?) async throws -> Int {
         try await input.lines.sum { line in
-            var first: Int?, last = 0
-            // A word can end on the same letter where another begins.
-            for index in line.indices {
-                let digit = line[index].wholeNumberValue ?? (includingWords ? Self.spelledDigit(in: line[index...]) : nil)
-                if let digit {
-                    if first == nil { first = digit }
-                    last = digit
-                }
-            }
-            return 10 * (first ?? 0) + last
+            let digits = line.indices.lazy.compactMap { digit(line[$0...]) }
+            guard let first = digits.first, let last = digits.last else { return 0 }
+            return 10 * first + last
         }
     }
 
