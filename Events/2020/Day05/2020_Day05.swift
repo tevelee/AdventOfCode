@@ -24,7 +24,7 @@ public final class AoC_2020_Day5 {
     }
 
     public func seats() -> some AsyncSequence<(row: Int, column: Int), any Error> {
-        input.lines.filter { !$0.isEmpty }.map { line -> (row: Int, column: Int) in
+        input.lines.map { line -> (row: Int, column: Int) in
             let row = Self.partition(line.prefix(7), upperHalf: "B")
             let column = Self.partition(line.dropFirst(7), upperHalf: "R")
             return (row, column)

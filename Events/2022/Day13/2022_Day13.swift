@@ -10,7 +10,7 @@ public final class AoC_2022_Day13 {
 
     private var packets: some AsyncSequence<Packet, any Error> {
         let decoder = JSONDecoder()
-        return input.lines.filter(!\.isEmpty).map { line in
+        return input.lines.map { line in
             try decoder.decode(Packet.self, from: Data(line.utf8))
         }
     }

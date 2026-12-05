@@ -5,15 +5,15 @@ public final class AoC_2021_Day18 {
     let lines: Lines
 
     public init(_ input: Input) {
-        lines = input.lines.filter { !$0.isEmpty }.eraseToAnyAsyncSequence()
+        lines = input.lines
     }
 
     public convenience init(_ inputFileURL: URL) {
         self.init(.contentsOfFile(inputFileURL))
     }
 
-    public init(_ input: String) {
-        lines = input.lines.async.eraseToAnyAsyncSequence()
+    public convenience init(_ input: String) {
+        self.init(.text(input))
     }
 
     enum Node: Equatable {

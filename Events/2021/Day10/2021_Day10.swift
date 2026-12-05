@@ -4,15 +4,15 @@ public final class AoC_2021_Day10 {
     private let lines: Lines
 
     public init(_ input: Input) {
-        lines = input.lines.filter { !$0.isEmpty }.eraseToAnyAsyncSequence()
+        lines = input.lines
     }
 
     public convenience init(_ inputFileURL: URL) {
         self.init(.contentsOfFile(inputFileURL))
     }
 
-    public init(_ contents: String) {
-        lines = contents.lines.async.eraseToAnyAsyncSequence()
+    public convenience init(_ contents: String) {
+        self.init(.text(contents))
     }
 
     public func solvePart1() async throws -> Int {

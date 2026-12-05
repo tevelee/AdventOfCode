@@ -24,7 +24,7 @@ public final class AoC_2020_Day3 {
 
     private func treeCounts(on slopes: [Slope]) async throws -> [Int] {
         var counts = Array(repeating: 0, count: slopes.count)
-        for try await (rowNumber, row) in input.lines.filter(!\.isEmpty).enumerated() {
+        for try await (rowNumber, row) in input.lines.enumerated() {
             for (index, slope) in slopes.enumerated() where slope.hitsTree(in: row, at: rowNumber) {
                 counts[index] += 1
             }

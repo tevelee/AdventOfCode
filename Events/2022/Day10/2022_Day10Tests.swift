@@ -1,4 +1,5 @@
 @testable import AoC_2022
+import Foundation
 import PuzzleTestSupport
 import Testing
 
@@ -177,6 +178,19 @@ private struct Day10 {
         ######......######......######......####
         #######.......#######.......#######.....
         """)
+    }
+
+    @Test
+    func trailingNewlineEndsTheSameInstructionInAnExampleAndAFile() async throws {
+        let input: Input = "noop\n"
+        let url = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+        try input.wholeInput.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let example = CurrentPuzzle(input)
+        let file = CurrentPuzzle(.contentsOfFile(url))
+        #expect(try await file.solvePart1() == 0)
+        #expect(try await example.solvePart1() == 0)
     }
 
     @Test
