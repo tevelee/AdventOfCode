@@ -15,9 +15,7 @@ public final class AoC_2024_Day8 {
                 antennas[frequency, default: []].append(Position(x: column, y: row))
             }
         }
-        pairs = antennas.values.flatMap { positions in
-            positions.combinations(ofCount: 2).map { ($0[0], $0[1]) }
-        }
+        pairs = antennas.values.flatMap { $0.allPairs() }
     }
 
     public func solvePart1() -> Int {
