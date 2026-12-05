@@ -77,6 +77,27 @@ private struct Day24 {
     }
 
     @Test
+    func part1_feedbackLoop() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 1
+
+        x00 XOR loop -> z00
+        z00 AND x00 -> loop
+        """)
+        #expect(problem.solvePart1() == -1)
+    }
+
+    @Test
+    func part1_missingInput() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 0
+
+        x00 AND missing -> z00
+        """)
+        #expect(problem.solvePart1() == -1)
+    }
+
+    @Test
     func part2_crossedCarryAndSumInputs() throws {
         let problem = try CurrentPuzzle("""
         x00: 0
