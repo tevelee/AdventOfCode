@@ -30,6 +30,16 @@ private struct Day5 {
         #expect(try await problem.solvePart2() == 12)
     }
 
+    @Test
+    func reversedDiagonalCrossesASinglePointVent() async throws {
+        let problem = CurrentPuzzle("""
+        1,1 -> -1,-1
+        -1,-1 -> -1,-1
+        """)
+        #expect(try await problem.solvePart1() == 0)
+        #expect(try await problem.solvePart2() == 1)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle(.live(in: .module))
