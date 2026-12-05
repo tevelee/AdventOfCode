@@ -32,6 +32,7 @@ public final class AoC_2025_Day11 {
 
     private func paths(from start: String, through required: Set<String> = [], to destination: String) -> Int {
         guard let source = devices.firstIndex(of: start), let outlet = devices.firstIndex(of: destination) else { return 0 }
+        if required.isEmpty { return paths(from: source, to: outlet) }
         // On this acyclic network, every route visits its required devices in wiring order.
         let checkpoints = downstreamFirst(source).reversed().filter { required.contains(devices[$0]) }
         guard checkpoints.count == required.count else { return 0 }
@@ -45,13 +46,10 @@ public final class AoC_2025_Day11 {
     }
 
     private func paths(from source: Int, to outlet: Int) -> Int {
-        // Postorder visits the outputs before the device, so their counts are ready to sum.
         let order = downstreamFirst(source)
         guard let end = order.firstIndex(of: outlet) else { return 0 }
-        var counts = [Int](repeating: 0, count: devices.count)
-        counts[outlet] = 1
-        for device in order[(end + 1)...] {
-            counts[device] = outputs[device].sum { counts[$0] }
+        let counts = tabulatedValues(in: order[end...], defaultValue: 0) { device, pathsFrom in
+            device == outlet ? 1 : outputs[device].sum(of: pathsFrom)
         }
         return counts[source]
     }

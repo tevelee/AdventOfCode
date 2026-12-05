@@ -65,6 +65,14 @@ private struct Day11 {
     }
 
     @Test
+    func longChainHasOneRoute() throws {
+        let links = (1..<4_000).map { "node\($0): node\($0 + 1)" }
+        let wiring = (["you: node1"] + links + ["node4000: out"]).joined(separator: "\n")
+        let problem = try CurrentPuzzle(.text(wiring))
+        #expect(problem.solvePart1() == 1)
+    }
+
+    @Test
     func releasesPuzzleAfterSolving() throws {
         weak var solved: CurrentPuzzle?
         do {
