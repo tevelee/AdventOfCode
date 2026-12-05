@@ -98,6 +98,12 @@ private struct Day11 {
         """)
     }
 
+    @Test
+    func zeroEnergyReachesItsFirstFlashOnStepTen() {
+        let problem = CurrentPuzzle("0")
+        #expect(problem.solvePart2() == 10)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

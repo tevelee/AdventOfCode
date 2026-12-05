@@ -1,7 +1,8 @@
-import Algorithms
+import Graphs
 
 public final class AoC_2021_Day11 {
-    let levels: [[Int]]
+    private let levels: [[Int]]
+    private let cavern: GridGraph
 
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
@@ -15,6 +16,7 @@ public final class AoC_2021_Day11 {
         levels = contents.lines.map { line in
             line.compactMap(\.wholeNumberValue)
         }
+        cavern = GridGraph(width: levels.first?.count ?? 0, height: levels.count, allowedDirections: .all)
     }
 
     public func solvePart1() -> Int {
@@ -22,11 +24,9 @@ public final class AoC_2021_Day11 {
     }
 
     public func solvePart2() -> Int {
-        iterations(until: allZero).numberOfIterations
-    }
-
-    private func allZero(_ iteration: Iteration) -> Bool {
-        iteration.levels.flatMap { $0 }.allSatisfy { $0 == 0 }
+        iterations { step in
+            step.count > 0 && step.levels.allSatisfy { row in row.allSatisfy { $0 == 0 } }
+        }.numberOfIterations
     }
 
     public typealias Iteration = (count: Int, levels: [[Int]])
@@ -36,7 +36,7 @@ public final class AoC_2021_Day11 {
         var numberOfFlashes = 0
         var numberOfIterations = 0
         while !condition((numberOfIterations, levels)) {
-            numberOfFlashes += iterate(on: &levels, positions: levels.positions)
+            numberOfFlashes += advance(&levels)
             numberOfIterations += 1
         }
         return (numberOfIterations,
@@ -44,61 +44,26 @@ public final class AoC_2021_Day11 {
                 levels.map { $0.map(String.init).joined(separator: "") }.joined(separator: "\n"))
     }
 
-    private func iterate(on levels: inout [[Int]],
-                         positions: [Position],
-                         skip: [Position] = []) -> Int {
-        for position in positions {
-            if levels[position] == 0, !skip.isEmpty { continue }
-            levels[position] += 1
+    private func advance(_ levels: inout [[Int]]) -> Int {
+        var flashes: [GridGraph.Vertex] = []
+        func gainEnergy(at point: GridGraph.Vertex) {
+            levels[point.y][point.x] += 1
+            if levels[point.y][point.x] == 10 { flashes.append(point) }
         }
-        var numberOfFlashes = 0
-        for p in positions where !skip.contains(p) && levels[p] > 9 {
-            numberOfFlashes += iterate(on: &levels,
-                                       positions: adjacentPositions(for: p, in: levels),
-                                       skip: skip + [p]) + 1
-            levels[p] = 0
 
+        for point in cavern.vertices() {
+            gainEnergy(at: point)
         }
-        return numberOfFlashes
-    }
-
-    private func adjacentPositions(for position: Position, in levels: [[Int]]) -> [Position] {
-        product(position.row.range(padding: 1).clamped(to: levels.fullRange),
-                position.column.range(padding: 1).clamped(to: levels[0].fullRange))
-            .map(Position.init)
-    }
-}
-
-extension BidirectionalCollection {
-    var fullRange: ClosedRange<Index> {
-        startIndex ... index(before: endIndex)
-    }
-}
-
-extension Int {
-    func range(padding: Int) -> ClosedRange<Int> {
-        self - padding ... self + padding
-    }
-}
-
-private struct Position: Equatable {
-    let row: Int
-    let column: Int
-}
-
-private extension Array where Element == [Int] {
-    var positions: [Position] {
-        enumerated().flatMap { row, line in
-            line.indices.map { Position(row: row, column: $0) }
+        var next = 0
+        while next < flashes.count {
+            for edge in cavern.outgoingEdges(of: flashes[next]) {
+                gainEnergy(at: edge.destination)
+            }
+            next += 1
         }
-    }
-
-    subscript(position: Position) -> Int {
-        get {
-            self[position.row][position.column]
+        for point in flashes {
+            levels[point.y][point.x] = 0
         }
-        set {
-            self[position.row][position.column] = newValue
-        }
+        return flashes.count
     }
 }
