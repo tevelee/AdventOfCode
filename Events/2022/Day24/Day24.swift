@@ -2,23 +2,60 @@ import Graphs
 import Utils
 
 public final class AoC_2022_Day24 {
-    private let entrance: Position
-    private let exit: Position
-    private let valley: [[Character]]
-    private let width, height, period: Int
+    private let entrance, exit: Int
+    private let moves: [[Int]]
+    private let horizontalWinds, verticalWinds: [[Bool]]
+    private let period: Int
 
     public init(_ input: Input) throws {
-        let rows: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        guard rows.count >= 3, let first = rows.first, first.count >= 3,
-              rows.allSatisfy({ $0.count == first.count }),
-              let entranceColumn = first.firstIndex(of: "."),
-              let exitColumn = rows.last?.firstIndex(of: ".") else { throw ParseError() }
-        width = first.count - 2
-        height = rows.count - 2
+        let map: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        guard map.count >= 3, let first = map.first, first.count >= 3,
+              map.allSatisfy({ $0.count == first.count }),
+              let start = first.firstIndex(of: "."), let finish = map.last?.firstIndex(of: ".") else {
+            throw ParseError()
+        }
+
+        let stride = first.count
+        let cells = map.count * stride
+        let width = stride - 2, height = map.count - 2
+        entrance = start
+        exit = (map.count - 1) * stride + finish
+        let grid = GridGraph(width: stride, height: map.count).filterVertices { map[$0.y][$0.x] != "#" }
+        var moves = Array(repeating: [Int](), count: cells)
+        for position in grid.vertices() {
+            let square = position.y * stride + position.x
+            moves[square] = [square] // Waiting in place is also a move.
+            for edge in grid.outgoingEdges(of: position) {
+                moves[square].append(edge.destination.y * stride + edge.destination.x)
+            }
+        }
+        self.moves = moves
+
+        // Horizontal winds repeat after one valley width, vertical winds after one height.
+        var horizontal = Array(repeating: Array(repeating: false, count: cells), count: width)
+        var vertical = Array(repeating: Array(repeating: false, count: cells), count: height)
+        for y in 1...height {
+            for x in 1...width {
+                switch map[y][x] {
+                case "<", ">":
+                    let direction = map[y][x] == ">" ? 1 : -1
+                    for time in 0..<width {
+                        let column = 1 + nonNegativeModulo(of: x - 1 + direction * time, by: width)
+                        horizontal[time][y * stride + column] = true
+                    }
+                case "^", "v":
+                    let direction = map[y][x] == "v" ? 1 : -1
+                    for time in 0..<height {
+                        let row = 1 + nonNegativeModulo(of: y - 1 + direction * time, by: height)
+                        vertical[time][row * stride + x] = true
+                    }
+                default: break
+                }
+            }
+        }
+        horizontalWinds = horizontal
+        verticalWinds = vertical
         period = lowestCommonMultiple(width, height)
-        entrance = Position(row: -1, column: entranceColumn - 1)
-        exit = Position(row: height, column: exitColumn - 1)
-        valley = rows.dropFirst().dropLast().map { Array($0.dropFirst().dropLast()) }
     }
 
     private lazy var firstArrival = arrivalTime(from: entrance, to: exit, departingAt: 0)
@@ -33,50 +70,26 @@ public final class AoC_2022_Day24 {
         return arrivalTime(from: entrance, to: exit, departingAt: returnArrival) ?? 0
     }
 
-    private func arrivalTime(from source: Position, to destination: Position, departingAt minute: Int) -> Int? {
-        let graph = LazyIncidenceGraph { (state: Expedition) in
-            let phase = (state.phase + 1) % self.period
-            return state.position.possibleMoves.compactMap { position in
-                self.isOpen(position, at: phase) ? Expedition(position: position, phase: phase) : nil
+    private func arrivalTime(from source: Int, to destination: Int, departingAt departure: Int) -> Int? {
+        var visited = Array(repeating: Array(repeating: false, count: moves.count), count: period)
+        visited[departure % period][source] = true
+        var frontier = [source]
+        var minute = departure
+        while !frontier.isEmpty {
+            minute += 1
+            let phase = minute % period
+            let horizontal = horizontalWinds[minute % horizontalWinds.count]
+            let vertical = verticalWinds[minute % verticalWinds.count]
+            var next: [Int] = []
+            for square in frontier {
+                for move in moves[square] where !horizontal[move] && !vertical[move] && !visited[phase][move] {
+                    if move == destination { return minute }
+                    visited[phase][move] = true
+                    next.append(move)
+                }
             }
+            frontier = next
         }
-        let route = graph.shortestPath(
-            from: Expedition(position: source, phase: minute % period),
-            until: { $0.position == destination },
-            using: .aStar(weight: .uniform(1), heuristic: .init { state, _ in state.position.distance(to: destination) })
-        )
-        return route.map { minute + $0.edges.count }
-    }
-
-    private func isOpen(_ position: Position, at minute: Int) -> Bool {
-        if position == entrance || position == exit { return true }
-        let (row, column) = (position.row, position.column)
-        guard (0..<height).contains(row), (0..<width).contains(column) else { return false }
-
-        // Rewind each wind direction to see which blizzard could occupy this square.
-        return valley[row][nonNegativeModulo(of: column - minute, by: width)] != ">"
-            && valley[row][(column + minute) % width] != "<"
-            && valley[nonNegativeModulo(of: row - minute, by: height)][column] != "v"
-            && valley[(row + minute) % height][column] != "^"
+        return nil
     }
 }
-
-private struct Expedition: Hashable {
-    let position: Position
-    let phase: Int
-}
-
-private struct Position: Hashable {
-    let row, column: Int
-
-    var possibleMoves: [Position] {
-        [self, Position(row: row + 1, column: column), Position(row: row - 1, column: column),
-         Position(row: row, column: column + 1), Position(row: row, column: column - 1)]
-    }
-
-    func distance(to other: Position) -> Int {
-        abs(row - other.row) + abs(column - other.column)
-    }
-}
-
-private struct ParseError: Error {}
