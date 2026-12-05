@@ -58,41 +58,41 @@ private enum Packet {
     }
 
     init(transmission: String) throws(ParseError) {
-        let binary = transmission.compactMap(\.hexDigitValue).map { digit in
-            let bits = String(digit, radix: 2)
-            return String(repeating: "0", count: 4 - bits.count) + bits
-        }.joined()
-        var bits = binary[...]
-        try self.init(reading: &bits)
+        let digits = ContiguousArray(transmission.compactMap { $0.hexDigitValue.map(UInt8.init) })
+        var bits = 0..<(digits.count * 4)
+        self = try Self.decode(digits.span, bits: &bits)
     }
 
-    private init(reading bits: inout Substring) throws(ParseError) {
-        let version = try bits.readInteger(3)
-        let typeID = try bits.readInteger(3)
+    private static func decode(_ digits: Span<UInt8>, bits: inout Range<Int>) throws(ParseError) -> Self {
+        func read(_ width: Int) throws(ParseError) -> Int {
+            digits.integer(in: try bits.take(width))
+        }
+
+        let version = try read(3)
+        let typeID = try read(3)
         guard let operation = Operator(rawValue: typeID) else {
-            // Type 4 is a literal: the first bit of each group says whether another group follows.
-            var digits = ""
+            var value = 0
             var hasNextGroup: Bool
             repeat {
-                hasNextGroup = try bits.read(1) == "1"
-                digits += try bits.read(4)
+                hasNextGroup = try read(1) == 1
+                let digit = try read(4)
+                guard value <= Int.max / 16 else { throw ParseError("Literal exceeds Int") }
+                value = value * 16 + digit
             } while hasNextGroup
-            guard let value = Int(digits, radix: 2) else { throw ParseError("Literal exceeds Int") }
-            self = .literal(version: version, value: value)
-            return
+            return .literal(version: version, value: value)
         }
 
         var subpackets: [Packet] = []
-        if try bits.read(1) == "0" {
-            let bitCount = try bits.readInteger(15)
-            var body = try bits.read(bitCount)
+        if try read(1) == 0 {
+            let bitCount = try read(15)
+            var body = try bits.take(bitCount)
             while !body.isEmpty {
-                subpackets.append(try Packet(reading: &body))
+                subpackets.append(try decode(digits, bits: &body))
             }
         } else {
-            let packetCount = try bits.readInteger(11)
+            let packetCount = try read(11)
             for _ in 0..<packetCount {
-                subpackets.append(try Packet(reading: &bits))
+                subpackets.append(try decode(digits, bits: &bits))
             }
         }
         switch operation {
@@ -100,22 +100,25 @@ private enum Packet {
             guard subpackets.count == 2 else { throw ParseError("Comparison requires two operands") }
         default: break
         }
-        self = .operation(version: version, operation, subpackets: subpackets)
+        return .operation(version: version, operation, subpackets: subpackets)
     }
 }
 
-private extension Substring {
-    mutating func read(_ count: Int) throws(ParseError) -> Substring {
-        guard let end = index(startIndex, offsetBy: count, limitedBy: endIndex) else {
-            throw ParseError("Incomplete packet")
-        }
-        let prefix = self[..<end]
-        self = self[end...]
-        return prefix
+private extension Range<Int> {
+    mutating func take(_ width: Int) throws(ParseError) -> Self {
+        guard width <= count else { throw ParseError("Incomplete packet") }
+        let field = lowerBound..<(lowerBound + width)
+        self = field.upperBound..<upperBound
+        return field
     }
+}
 
-    mutating func readInteger(_ count: Int) throws(ParseError) -> Int {
-        // Header fields are at most 15 binary digits.
-        Int(try read(count), radix: 2)!
+private extension Span<UInt8> {
+    func integer(in bits: Range<Int>) -> Int {
+        bits.reduce(0) { value, bit in
+            let digit = self[bit / 4]
+            let shift = 3 - bit % 4
+            return value * 2 + Int((digit >> shift) & 1)
+        }
     }
 }

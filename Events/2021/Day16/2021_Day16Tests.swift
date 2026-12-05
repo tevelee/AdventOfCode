@@ -23,6 +23,16 @@ private struct Day16 {
     }
 
     @Test
+    func subpacketCannotReadPastItsDeclaredBody() {
+        #expect(throws: ParseError.self) { try CurrentPuzzle(.staticString("000028408")) }
+    }
+
+    @Test
+    func literalExceedingIntThrows() {
+        #expect(throws: ParseError.self) { try CurrentPuzzle(.staticString("1310842108421084210800")) }
+    }
+
+    @Test
     func part1_intro2() throws {
         let problem = try CurrentPuzzle(.staticString("38006F45291200"))
         #expect(problem.solvePart1() == 9)
