@@ -30,6 +30,12 @@ private struct Day3 {
         #expect(problem.solvePart2() == 467_835)
     }
 
+    @Test
+    func part2_gearTouchesBothDigitsOfEachNumber() throws {
+        let problem = try CurrentPuzzle("12.\n.*.\n.12")
+        #expect(problem.solvePart2() == 12 * 12)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
