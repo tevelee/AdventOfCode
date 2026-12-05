@@ -7,7 +7,7 @@ public final class AoC_2025_Day4 {
 
     public init(_ input: Input) throws {
         let rows: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        let floor = GridGraph(width: rows.map(\.count).max() ?? 0, height: rows.count, allowedDirections: .all)
+        let floor = GridGraph(covering: rows, allowedDirections: .all)
         rolls = floor.filterVertices { rows[$0.y][safe: $0.x] == "@" }
     }
 
