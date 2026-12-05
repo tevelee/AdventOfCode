@@ -29,10 +29,11 @@ public final class AoC_2021_Day6 {
     private func population(after days: Int) -> Int {
         var fishByTimer = Array(repeating: 0, count: 9)
         for timer in initialTimers { fishByTimer[timer] += 1 }
-        for _ in 0..<days {
-            let spawning = fishByTimer.removeFirst()
-            fishByTimer[6] += spawning
-            fishByTimer.append(spawning)
+        // A spawning bucket becomes the newborns' bucket as the timer wheel advances.
+        for day in 0..<days {
+            let spawning = fishByTimer[day % 9]
+            let parents = (day + 7) % 9
+            fishByTimer[parents] += spawning
         }
         return fishByTimer.sum()
     }
