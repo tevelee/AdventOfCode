@@ -15,49 +15,29 @@ public final class AoC_2024_Day23 {
     }
 
     public func solvePart1() -> Int {
-        var triplets: Set<Set<String>> = []
-        for (one, neighbors) in connections {
-            for two in neighbors {
-                for three in connections[two]! where connections[three]!.contains(one) {
-                    triplets.insert([one, two, three])
+        var count = 0
+        for (first, neighbors) in connections {
+            for second in neighbors where first < second {
+                for third in neighbors.intersection(connections[second]!) where second < third {
+                    if first.hasPrefix("t") || second.hasPrefix("t") || third.hasPrefix("t") { count += 1 }
                 }
             }
         }
-        return triplets.count {
-            $0.contains {
-                $0.hasPrefix("t")
-            }
-        }
+        return count
     }
 
     public func solvePart2() -> String {
-        var cliques: Set<Set<String>> = []
-        runBronKerbosch(p: Set(connections.keys), cliques: &cliques)
-        return cliques.max(by: \.count)?.sorted().joined(separator: ",") ?? ""
-    }
-
-    private func runBronKerbosch(
-        r: Set<String> = [],
-        p: Set<String>,
-        x: Set<String> = [],
-        cliques: inout Set<Set<String>>
-    ) {
-        if p.isEmpty, x.isEmpty {
-            cliques.insert(r)
-            return
+        var graph = AdjacencyList()
+        let vertices = connections.mapValues { _ in graph.addVertex() }
+        let names = Dictionary(uniqueKeysWithValues: vertices.map { ($0.value, $0.key) })
+        for (computer, neighbors) in connections {
+            for neighbor in neighbors where neighbor != computer {
+                graph.addEdge(from: vertices[computer]!, to: vertices[neighbor]!)
+            }
         }
-        var currentP = p
-        var currentX = x
-        for v in p {
-            let neighbors = connections[v]!
-            runBronKerbosch(
-                r: r.union([v]),
-                p: currentP.intersection(neighbors),
-                x: currentX.intersection(neighbors),
-                cliques: &cliques
-            )
-            currentP.remove(v)
-            currentX.insert(v)
-        }
+        let parties = graph.findCliques(using: .bronKerbosch())
+        let largest = parties.cliques(ofSize: parties.maximalCliqueSize)
+        return largest.map { $0.map { names[$0]! }.sorted() }
+            .min { $0.lexicographicallyPrecedes($1) }?.joined(separator: ",") ?? ""
     }
 }
