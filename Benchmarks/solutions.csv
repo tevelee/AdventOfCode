@@ -1,123 +1,123 @@
 year,day,puzzle,init_ms,part1_observed_ms,part1_status,part2_observed_ms,part2_status,live_test,measurement
-2020,1,Report Repair,0.040,6.062,correct,128.740,correct,enabled,release
-2020,2,Password Philosophy,0.023,19.202,correct,15.897,correct,enabled,release
-2020,3,Toboggan Trajectory,0.009,0.307,correct,0.794,correct,enabled,release
-2020,4,Passport Processing,0.099,3.168,correct,3.002,correct,enabled,release
-2020,5,Binary Boarding,0.012,1.319,correct,0.966,correct,enabled,release
-2020,6,Custom Customs,1.503,0.505,correct,0.375,correct,enabled,release
-2021,1,Sonar Sweep,0.075,1.908,correct,1.641,correct,enabled,release
-2021,2,Dive!,0.055,1.668,correct,1.443,correct,enabled,release
-2021,3,Binary Diagnostic,0.060,1.114,correct,1.052,correct,enabled,release
-2021,4,Giant Squid,1.628,0.405,correct,1.161,correct,enabled,release
-2021,5,Hydrothermal Venture,0.093,16.274,correct,16.129,correct,enabled,release
-2021,6,Lanternfish,0.152,0.078,correct,0.249,correct,enabled,release
-2021,7,The Treachery of Whales,0.295,3.097,correct,3.214,correct,enabled,release
-2021,8,Seven Segment Search,0.072,1.457,correct,5.087,correct,enabled,release
-2021,9,Smoke Basin,1.090,1.098,correct,37.852,correct,enabled,release
-2021,10,Syntax Scoring,0.042,0.667,correct,0.469,correct,enabled,release
-2021,11,Dumbo Octopus,0.113,0.577,correct,4.240,correct,enabled,release
-2021,12,Passage Pathing,0.220,5.449,correct,121.161,correct,enabled,release
-2021,13,Transparent Origami,0.851,0.030,correct,0.360,correct,enabled,release
-2021,14,Extended Polymerization,0.235,0.151,correct,0.479,correct,enabled,release
-2021,15,Chiton,1.162,43.445,correct,958.802,correct,enabled,release
-2021,16,Packet Decoder,0.057,1.530,correct,1.458,correct,enabled,release
-2021,17,Trick Shot,0.311,25.305,correct,22.599,correct,enabled,release
-2021,18,Snailfish,0.050,4.927,correct,74.383,correct,enabled,release
-2021,19,Beacon Scanner,4.286,31.870,correct,0.038,correct,enabled,release
-2021,20,Trench Map,0.384,3.053,correct,158.672,correct,enabled,release
-2021,21,Dirac Dice,0.143,0.001,correct,5.086,correct,enabled,release
-2021,22,Reactor Reboot,0.054,15.493,correct,24.802,correct,enabled,release
-2021,23,Amphipod,0.095,5.150,correct,46.425,correct,enabled,release
-2021,24,Arithmetic Logic Unit,0.354,0.070,correct,0.026,correct,enabled,release
-2021,25,Sea Cucumber,0.937,27.096,correct,,no scored part,enabled,release
-2022,1,Calorie Counting,0.486,0.000,correct,0.003,correct,enabled,release
-2022,2,Rock Paper Scissors,0.027,44.287,correct,36.653,correct,enabled,release
-2022,3,Rucksack Reorganization,0.010,1.296,correct,0.639,correct,enabled,release
-2022,4,Camp Cleanup,0.010,18.807,correct,15.657,correct,enabled,release
-2022,5,Supply Stacks,7.450,0.614,correct,0.119,correct,enabled,release
-2022,6,Tuning Trouble,0.066,0.457,correct,1.273,correct,enabled,release
-2022,7,No Space Left On Device,32.879,0.074,correct,0.083,correct,enabled,release
-2022,8,Treetop Tree House,0.860,0.877,correct,5.562,correct,enabled,release
-2022,9,Rope Bridge,0.013,26.132,correct,21.125,correct,enabled,release
-2022,10,Cathode-Ray Tube,0.010,3.024,correct,1.783,correct,enabled,release
-2022,11,Monkey in the Middle,4.213,0.049,correct,18.594,correct,enabled,release
-2022,12,Hill Climbing Algorithm,0.290,79.345,correct,0.006,correct,enabled,release
-2022,13,Distress Signal,0.022,100.412,correct,97.367,correct,enabled,release
-2022,14,Regolith Reservoir,26.273,4.649,correct,214.885,correct,enabled,release
-2022,15,Beacon Exclusion Zone,0.589,0.036,correct,174.269,correct,enabled,release
-2022,16,Proboscidea Volcanium,15.898,80.475,correct,22.173,correct,enabled,release
-2022,17,Pyroclastic Flow,0.217,0.699,correct,79.400,correct,enabled,release
-2022,18,Boiling Boulders,0.022,66.996,correct,77.641,correct,enabled,release
-2022,19,Not Enough Minerals,10.518,40.770,correct,56.892,correct,enabled,release
-2022,20,Grove Positioning System,0.639,6.527,correct,64.701,correct,enabled,release
-2022,21,Monkey Math,5.545,0.010,correct,0.099,correct,enabled,release
-2022,22,Monkey Map,2.750,0.911,correct,1.104,correct,enabled,release
-2022,23,Unstable Diffusion,0.330,0.781,correct,39.950,correct,enabled,release
-2022,24,Blizzard Basin,0.193,164.355,correct,373.413,correct,enabled,release
-2022,25,Full of Hot Air,0.041,0.325,correct,,no scored part,enabled,release
-2023,1,Trebuchet?!,0.027,3.862,correct,10.721,correct,enabled,release
-2023,2,Cube Conundrum,18.028,0.005,correct,0.001,correct,enabled,release
-2023,3,Gear Ratios,0.732,4.195,correct,81.255,correct,enabled,release
-2023,4,Scratchcards,12.877,0.152,correct,0.167,correct,enabled,release
-2023,5,If You Give A Seed A Fertilizer,0.852,0.005,correct,0.028,correct,enabled,release
-2023,6,Wait For It,0.182,0.001,correct,0.000,correct,enabled,release
-2023,7,Camel Cards,39.170,1.046,correct,0.585,correct,enabled,release
-2023,8,Haunted Wasteland,29.384,1.572,correct,10.378,correct,enabled,release
-2023,9,Mirage Maintenance,0.070,4.365,correct,4.051,correct,enabled,release
-2023,10,Pipe Maze,17.045,2.651,correct,0.102,correct,enabled,release
-2023,11,Cosmic Expansion,0.615,4.604,correct,0.000,correct,enabled,release
-2023,12,Hot Springs,0.068,3.670,correct,8.005,correct,enabled,release
-2023,13,Point of Incidence,0.665,0.229,correct,0.230,correct,enabled,release
-2023,14,Parabolic Reflector Dish,0.508,0.195,correct,106.323,correct,enabled,release
-2023,15,Lens Library,0.129,12.345,correct,12.449,correct,enabled,release
-2023,16,The Floor Will Be Lava,0.447,1.498,correct,341.258,correct,enabled,release
-2023,17,Clumsy Crucible,1.512,247.869,correct,388.437,correct,enabled,release
-2023,18,Lavaduct Lagoon,23.616,0.046,correct,0.156,correct,enabled,release
-2023,19,Aplenty,80.267,0.047,correct,0.263,correct,enabled,release
-2023,20,Pulse Propagation,0.338,6.469,correct,32.702,correct,enabled,release
-2023,21,Step Counter,0.602,0.085,correct,18.145,correct,enabled,release
-2023,22,Sand Slabs,4.727,0.262,correct,9.337,correct,enabled,release
-2023,23,A Long Walk,0.681,5.062,correct,172.837,correct,enabled,release
-2023,24,Never Tell Me The Odds,2.391,54.823,correct,0.099,correct,enabled,release
-2023,25,Snowverload,6.884,26.795,correct,,no scored part,enabled,release
-2024,1,Historian Hysteria,1.516,0.065,correct,0.142,correct,enabled,release
-2024,2,Red-Nosed Reports,0.056,3.362,correct,3.350,correct,enabled,release
-2024,3,Mull It Over,0.115,2.382,correct,3.485,correct,enabled,release
-2024,4,Ceres Search,2.438,9.682,correct,2.266,correct,enabled,release
-2024,5,Print Queue,2.673,2.041,correct,0.287,correct,enabled,release
-2024,6,Guard Gallivant,0.847,1.303,correct,27.713,correct,enabled,release
-2024,7,Bridge Repair,3.725,17.280,correct,390.327,correct,enabled,release
-2024,8,Resonant Collinearity,0.221,0.182,correct,0.131,correct,enabled,release
-2024,9,Disk Fragmenter,2.590,0.278,correct,136.325,correct,enabled,release
-2024,10,Hoof It,0.460,0.906,correct,0.438,correct,enabled,release
-2024,11,Plutonian Pebbles,0.151,0.729,correct,29.128,correct,enabled,release
-2024,12,Garden Groups,0.641,158.681,correct,7.745,correct,enabled,release
-2024,13,Claw Contraption,59.401,0.002,correct,0.002,correct,enabled,release
-2024,14,Restroom Redoubt,28.989,0.049,correct,96.859,correct,enabled,release
-2024,15,Warehouse Woes,0.646,2.123,correct,7.516,correct,enabled,release
-2024,16,Reindeer Maze,1.129,51.997,correct,86.930,correct,enabled,release
-2024,17,Chronospatial Computer,0.754,0.010,correct,1.127,correct,enabled,release
-2024,18,RAM Run,3.161,17.989,correct,63.930,correct,enabled,release
-2024,19,Linen Layout,0.713,9.854,correct,52.821,correct,enabled,release
-2024,20,Race Condition,1.352,662.792,correct,23.909,correct,enabled,release
-2024,21,Keypad Conundrum,0.108,0.132,correct,0.376,correct,enabled,release
-2024,22,Monkey Market,0.058,25.360,correct,25.722,correct,enabled,release
-2024,23,LAN Party,2.561,23.079,correct,110.706,correct,enabled,release
-2024,24,Crossed Wires,14.029,0.643,correct,0.562,correct,enabled,release
-2024,25,Code Chronicle,2.232,0.282,correct,,no scored part,enabled,release
-2025,1,Secret Entrance,0.069,95.438,correct,88.588,correct,enabled,release
-2025,2,Gift Shop,0.296,0.272,correct,2.212,correct,enabled,release
-2025,3,Lobby,0.052,1.594,correct,1.579,correct,enabled,release
-2025,4,Printing Department,1.156,16.502,correct,6.999,correct,enabled,release
-2025,5,Cafeteria,0.675,0.049,correct,0.038,correct,enabled,release
-2025,6,Trash Compactor,0.849,0.672,correct,1.377,correct,enabled,release
-2025,7,Laboratories,1.125,0.262,correct,0.428,correct,enabled,release
-2025,8,Playground,3.484,42.577,correct,74.805,correct,enabled,release
-2025,9,Movie Theater,0.792,0.957,correct,197.395,correct,enabled,release
-2025,10,Factory,16.152,254.442,correct,52.239,correct,enabled,release
-2025,11,Reactor,1.521,0.060,correct,0.932,correct,enabled,release
-2025,12,Christmas Tree Farm,39.863,0.049,correct,,no scored part,enabled,release
-2026,1,Dusty Shed,0.859,0.078,correct,0.004,correct,enabled,release
-2026,2,Fulminating Farmland,0.097,0.086,correct,0.128,correct,enabled,release
-2026,3,Foggy Forest,0.728,8.445,correct,19.313,correct,enabled,release
-2026,4,Perilous Pier,1.526,1.806,correct,1.367,correct,enabled,release
+2020,1,Report Repair,0.030,0.621,correct,0.336,correct,enabled,release
+2020,2,Password Philosophy,0.142,28.549,correct,19.542,correct,enabled,release
+2020,3,Toboggan Trajectory,0.012,0.433,correct,1.068,correct,enabled,release
+2020,4,Passport Processing,3.288,0.054,correct,0.255,correct,enabled,release
+2020,5,Binary Boarding,0.014,1.287,correct,0.892,correct,enabled,release
+2020,6,Custom Customs,1.704,0.630,correct,0.427,correct,enabled,release
+2021,1,Sonar Sweep,0.079,1.907,correct,1.662,correct,enabled,release
+2021,2,Dive!,0.062,1.690,correct,1.430,correct,enabled,release
+2021,3,Binary Diagnostic,0.060,1.177,correct,1.079,correct,enabled,release
+2021,4,Giant Squid,1.451,0.359,correct,1.186,correct,enabled,release
+2021,5,Hydrothermal Venture,0.093,15.322,correct,15.484,correct,enabled,release
+2021,6,Lanternfish,0.147,0.002,correct,0.002,correct,enabled,release
+2021,7,The Treachery of Whales,0.310,0.050,correct,0.009,correct,enabled,release
+2021,8,Seven Segment Search,0.061,1.716,correct,5.648,correct,enabled,release
+2021,9,Smoke Basin,1.337,0.125,correct,28.564,correct,enabled,release
+2021,10,Syntax Scoring,0.040,0.749,correct,0.558,correct,enabled,release
+2021,11,Dumbo Octopus,0.156,0.163,correct,0.890,correct,enabled,release
+2021,12,Passage Pathing,0.285,0.417,correct,1.243,correct,enabled,release
+2021,13,Transparent Origami,1.222,0.149,correct,0.517,correct,enabled,release
+2021,14,Extended Polymerization,0.334,0.198,correct,0.590,correct,enabled,release
+2021,15,Chiton,1.488,0.972,correct,15.010,correct,enabled,release
+2021,16,Packet Decoder,0.089,2.532,correct,2.378,correct,enabled,release
+2021,17,Trick Shot,0.501,0.150,correct,0.000,correct,enabled,release
+2021,18,Snailfish,0.062,6.863,correct,81.817,correct,enabled,release
+2021,19,Beacon Scanner,4.104,30.775,correct,0.036,correct,enabled,release
+2021,20,Trench Map,0.343,0.096,correct,4.182,correct,enabled,release
+2021,21,Dirac Dice,0.127,0.001,correct,5.002,correct,enabled,release
+2021,22,Reactor Reboot,0.050,3.362,correct,7.288,correct,enabled,release
+2021,23,Amphipod,0.129,6.507,correct,50.377,correct,enabled,release
+2021,24,Arithmetic Logic Unit,0.384,0.068,correct,0.027,correct,enabled,release
+2021,25,Sea Cucumber,1.211,8.922,correct,,no scored part,enabled,release
+2022,1,Calorie Counting,0.609,0.000,correct,0.003,correct,enabled,release
+2022,2,Rock Paper Scissors,0.013,47.048,correct,36.334,correct,enabled,release
+2022,3,Rucksack Reorganization,0.023,1.342,correct,0.640,correct,enabled,release
+2022,4,Camp Cleanup,0.011,18.839,correct,15.764,correct,enabled,release
+2022,5,Supply Stacks,7.630,0.621,correct,0.117,correct,enabled,release
+2022,6,Tuning Trouble,0.063,0.412,correct,1.260,correct,enabled,release
+2022,7,No Space Left On Device,0.754,0.003,correct,0.000,correct,enabled,release
+2022,8,Treetop Tree House,1.207,1.182,correct,7.187,correct,enabled,release
+2022,9,Rope Bridge,0.012,28.840,correct,22.286,correct,enabled,release
+2022,10,Cathode-Ray Tube,0.010,3.534,correct,2.321,correct,enabled,release
+2022,11,Monkey in the Middle,5.597,0.018,correct,3.829,correct,enabled,release
+2022,12,Hill Climbing Algorithm,0.367,81.654,correct,0.005,correct,enabled,release
+2022,13,Distress Signal,0.010,5.601,correct,5.163,correct,enabled,release
+2022,14,Regolith Reservoir,2.360,0.178,correct,6.985,correct,enabled,release
+2022,15,Beacon Exclusion Zone,0.754,0.058,correct,0.007,correct,enabled,release
+2022,16,Proboscidea Volcanium,16.612,80.290,correct,21.434,correct,enabled,release
+2022,17,Pyroclastic Flow,0.848,0.750,correct,1.508,correct,enabled,release
+2022,18,Boiling Boulders,0.027,5.146,correct,8.432,correct,enabled,release
+2022,19,Not Enough Minerals,15.043,44.300,correct,56.779,correct,enabled,release
+2022,20,Grove Positioning System,0.640,0.958,correct,9.186,correct,enabled,release
+2022,21,Monkey Math,6.230,0.010,correct,0.115,correct,enabled,release
+2022,22,Monkey Map,3.086,0.976,correct,1.208,correct,enabled,release
+2022,23,Unstable Diffusion,0.355,0.868,correct,41.122,correct,enabled,release
+2022,24,Blizzard Basin,2.562,4.914,correct,10.008,correct,enabled,release
+2022,25,Full of Hot Air,0.010,0.281,correct,,no scored part,enabled,release
+2023,1,Trebuchet?!,0.025,1.407,correct,5.629,correct,enabled,release
+2023,2,Cube Conundrum,19.194,0.004,correct,0.001,correct,enabled,release
+2023,3,Gear Ratios,1.889,0.000,correct,0.008,correct,enabled,release
+2023,4,Scratchcards,17.646,0.166,correct,0.210,correct,enabled,release
+2023,5,If You Give A Seed A Fertilizer,1.036,0.005,correct,0.032,correct,enabled,release
+2023,6,Wait For It,0.196,0.000,correct,0.000,correct,enabled,release
+2023,7,Camel Cards,41.532,1.137,correct,0.575,correct,enabled,release
+2023,8,Haunted Wasteland,29.495,1.497,correct,10.205,correct,enabled,release
+2023,9,Mirage Maintenance,0.072,4.750,correct,4.358,correct,enabled,release
+2023,10,Pipe Maze,20.372,2.886,correct,0.110,correct,enabled,release
+2023,11,Cosmic Expansion,0.501,0.001,correct,0.001,correct,enabled,release
+2023,12,Hot Springs,0.054,3.983,correct,9.021,correct,enabled,release
+2023,13,Point of Incidence,0.758,0.285,correct,0.278,correct,enabled,release
+2023,14,Parabolic Reflector Dish,0.633,0.078,correct,38.734,correct,enabled,release
+2023,15,Lens Library,0.121,11.860,correct,12.136,correct,enabled,release
+2023,16,The Floor Will Be Lava,0.965,0.128,correct,20.759,correct,enabled,release
+2023,17,Clumsy Crucible,1.573,186.249,correct,189.200,correct,enabled,release
+2023,18,Lavaduct Lagoon,26.676,0.051,correct,0.187,correct,enabled,release
+2023,19,Aplenty,81.062,0.054,correct,0.187,correct,enabled,release
+2023,20,Pulse Propagation,0.336,4.325,correct,21.462,correct,enabled,release
+2023,21,Step Counter,0.592,0.125,correct,15.067,correct,enabled,release
+2023,22,Sand Slabs,5.103,0.263,correct,9.477,correct,enabled,release
+2023,23,A Long Walk,0.695,5.524,correct,7.880,correct,enabled,release
+2023,24,Never Tell Me The Odds,2.660,56.076,correct,0.097,correct,enabled,release
+2023,25,Snowverload,7.260,28.334,correct,,no scored part,enabled,release
+2024,1,Historian Hysteria,1.458,0.060,correct,0.129,correct,enabled,release
+2024,2,Red-Nosed Reports,0.052,3.543,correct,3.588,correct,enabled,release
+2024,3,Mull It Over,0.117,2.581,correct,3.633,correct,enabled,release
+2024,4,Ceres Search,2.514,10.013,correct,2.421,correct,enabled,release
+2024,5,Print Queue,2.872,0.442,correct,6.565,correct,enabled,release
+2024,6,Guard Gallivant,0.858,1.285,correct,27.429,correct,enabled,release
+2024,7,Bridge Repair,3.767,0.106,correct,0.491,correct,enabled,release
+2024,8,Resonant Collinearity,0.310,0.040,correct,0.076,correct,enabled,release
+2024,9,Disk Fragmenter,1.669,0.099,correct,0.170,correct,enabled,release
+2024,10,Hoof It,0.740,1.584,correct,0.782,correct,enabled,release
+2024,11,Plutonian Pebbles,0.224,0.560,correct,13.034,correct,enabled,release
+2024,12,Garden Groups,2.214,80.008,correct,0.000,correct,enabled,release
+2024,13,Claw Contraption,55.565,0.006,correct,0.006,correct,enabled,release
+2024,14,Restroom Redoubt,29.807,0.007,correct,1.971,correct,enabled,release
+2024,15,Warehouse Woes,0.683,2.318,correct,8.073,correct,enabled,release
+2024,16,Reindeer Maze,1.201,151.127,correct,0.335,correct,enabled,release
+2024,17,Chronospatial Computer,0.681,0.012,correct,0.472,correct,enabled,release
+2024,18,RAM Run,3.569,71.337,correct,65.545,correct,enabled,release
+2024,19,Linen Layout,0.975,0.598,correct,5.534,correct,enabled,release
+2024,20,Race Condition,0.666,6.054,correct,22.075,correct,enabled,release
+2024,21,Keypad Conundrum,0.111,1.263,correct,0.114,correct,enabled,release
+2024,22,Monkey Market,0.054,26.543,correct,25.404,correct,enabled,release
+2024,23,LAN Party,2.600,2.192,correct,13.877,correct,enabled,release
+2024,24,Crossed Wires,16.604,0.754,correct,0.684,correct,enabled,release
+2024,25,Code Chronicle,2.402,0.326,correct,,no scored part,enabled,release
+2025,1,Secret Entrance,0.055,96.982,correct,86.793,correct,enabled,release
+2025,2,Gift Shop,0.273,0.269,correct,2.214,correct,enabled,release
+2025,3,Lobby,0.044,1.593,correct,1.580,correct,enabled,release
+2025,4,Printing Department,1.186,16.213,correct,7.302,correct,enabled,release
+2025,5,Cafeteria,0.685,0.049,correct,0.036,correct,enabled,release
+2025,6,Trash Compactor,0.851,0.690,correct,1.456,correct,enabled,release
+2025,7,Laboratories,1.114,0.258,correct,0.482,correct,enabled,release
+2025,8,Playground,3.494,11.226,correct,10.619,correct,enabled,release
+2025,9,Movie Theater,0.903,0.171,correct,3.605,correct,enabled,release
+2025,10,Factory,68.631,0.041,correct,4.063,correct,enabled,release
+2025,11,Reactor,1.453,0.023,correct,0.400,correct,enabled,release
+2025,12,Christmas Tree Farm,4.725,0.016,correct,,no scored part,enabled,release
+2026,1,Dusty Shed,1.107,0.091,correct,0.006,correct,enabled,release
+2026,2,Fulminating Farmland,0.108,0.121,correct,0.199,correct,enabled,release
+2026,3,Foggy Forest,0.887,3.747,correct,22.416,correct,enabled,release
+2026,4,Perilous Pier,1.653,0.148,correct,0.179,correct,enabled,release
