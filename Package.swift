@@ -9,12 +9,15 @@ private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
 ]
 private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
 
+private let eventsDirectory = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()
+    .appendingPathComponent("Events")
+
 private struct PuzzleDay {
     private let pathPrefix: String
 
-    init(_ number: Int, in year: Int) {
-        let name = String(format: "Day%02d", number)
-        pathPrefix = "\(name)/\(year)_\(name)"
+    init(directory: String, year: Int) {
+        pathPrefix = "\(directory)/\(year)_\(directory)"
     }
 
     var solution: String { "\(pathPrefix).swift" }
@@ -25,21 +28,19 @@ private struct PuzzleDay {
 
 private func event(
     _ year: Int,
-    through lastDay: Int,
-    inputsThrough lastInputDay: Int? = nil,
     dependencies: [Target.Dependency] = ["Utils"],
     additionalSources: [String] = [],
     swiftSettings: [SwiftSetting]? = [.swiftLanguageMode(.v6)]
-) -> [Target] {
+) throws -> [Target] {
     let path = "Events/\(year)"
-    let eventDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent(path)
-    let days = (1...lastDay).map { PuzzleDay($0, in: year) }
-    let solutions = days.map(\.solution) + additionalSources
-    let tests = days.map(\.tests)
-    let inputs = (1...(lastInputDay ?? lastDay)).map { PuzzleDay($0, in: year).input }
-    let statements = days.flatMap(\.statements).filter {
-        FileManager.default.fileExists(atPath: eventDirectory.appendingPathComponent($0).path)
-    }
+    let directory = eventsDirectory.appendingPathComponent(String(year))
+    let files = Set(try FileManager.default.subpathsOfDirectory(atPath: directory.path))
+    let days = files.filter { $0.wholeMatch(of: /Day[0-9]{2}/) != nil }.sorted()
+        .map { PuzzleDay(directory: $0, year: year) }
+    let solutions = days.map(\.solution).filter(files.contains) + additionalSources
+    let tests = days.map(\.tests).filter(files.contains)
+    let inputs = days.map(\.input).filter(files.contains)
+    let statements = days.flatMap(\.statements).filter(files.contains)
 
     return [
         .target(
@@ -62,52 +63,44 @@ private func event(
     ]
 }
 
-// FetchEvents advances this inventory after it writes a day's files.
-private let registeredDays = [
-    // Begin puzzle days
-    2015: 25,
-    2016: 25,
-    2017: 25,
-    2018: 25,
-    2019: 25,
-    2020: 25,
-    2021: 25,
-    2022: 25,
-    2023: 25,
-    2024: 25,
-    2025: 12,
-    2026: 6,
-    // End puzzle days
-]
+// FetchEvents updates this fingerprint when puzzle filenames change so SwiftPM reevaluates the manifest.
+// Puzzle file fingerprint: 5da02f0bc67563b3f3d40e2e82b6029a29ac173445a8ab3c8cf879067d6977ba
 
-private let eventTargets = registeredDays.sorted { $0.key > $1.key }.flatMap { year, day -> [Target] in
+private let years = try FileManager.default.contentsOfDirectory(at: eventsDirectory, includingPropertiesForKeys: [.isDirectoryKey])
+    .filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }
+    .map(\.lastPathComponent)
+    .filter { $0.wholeMatch(of: /[0-9]{4}/) != nil }
+    .compactMap(Int.init)
+    .sorted(by: >)
+
+private let eventTargets = try years.flatMap { year -> [Target] in
     switch year {
     case 2026:
-        return event(year, through: day, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")])
+        return try event(year, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")])
     case 2025:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil)
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil)
     case 2024:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
     case 2023:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
     case 2022:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2022_Imports.swift"])
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2022_Imports.swift"])
     case 2021:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2021_Imports.swift"])
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2021_Imports.swift"])
     case 2020:
-        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
+        return try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
     case 2019:
-        return event(year, through: day)
+        return try event(year)
     case 2018:
-        return event(year, through: day)
+        return try event(year)
     case 2017:
-        return event(year, through: day)
+        return try event(year)
     case 2016:
-        return event(year, through: day)
+        return try event(year)
     case 2015:
-        return event(year, through: day)
+        return try event(year)
     default:
-        return event(year, through: day)
+        return try event(year)
     }
 }
 
