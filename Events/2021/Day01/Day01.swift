@@ -62,47 +62,26 @@ public final class AoC_2021_Day1 {
     }
 
     public func solvePart2_imperative() async throws -> Int {
-        var count = 0
-
-        var previous: Int?
-        let lines = try await lines.compactMap({ Int($0) }).collect()
-
-        for i in 2 ..< lines.count {
-            let current = lines[i-2] + lines[i-1] + lines[i]
-            if let previous = previous, current > previous {
-                count += 1
-            }
-            previous = current
+        let measurements = try await lines.compactMap { Int($0) }.collect()
+        var increases = 0
+        for index in measurements.indices.dropFirst(3) where measurements[index] > measurements[index - 3] {
+            increases += 1
         }
-        return count
+        return increases
     }
 
     public func solvePart2_lazy() async throws -> Int {
-        var count = 0
-
-        var previous1: Int?
-        var previous2: Int?
-        var previousSum: Int?
-        for try await current in lines.compactMap({ Int($0) }) {
-            guard let prev1 = previous1 else {
-                previous1 = current
-                continue
+        var window: [Int] = []
+        var increases = 0
+        for try await depth in lines.compactMap({ Int($0) }) {
+            if window.count == 3 {
+                // Consecutive windows share two depths. Only the entering and leaving depths differ.
+                let leaving = window.removeFirst()
+                if depth > leaving { increases += 1 }
             }
-            guard let prev2 = previous2 else {
-                previous2 = current
-                continue
-            }
-
-            let currentSum = current + prev1 + prev2
-            if let prevSum = previousSum, currentSum > prevSum {
-                count += 1
-            }
-
-            previous2 = previous1
-            previous1 = current
-            previousSum = currentSum
+            window.append(depth)
         }
-        return count
+        return increases
     }
 
     public func solvePart2_functional() async throws -> Int {
