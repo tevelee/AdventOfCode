@@ -1,13 +1,19 @@
 import Utils
 
 public final class AoC_2023_Day8 {
-    private let instructions: [Character]
+    private let instructions: [Direction]
     private let routes: [String: (left: String, right: String)]
 
     public init(_ input: Input) throws {
-        let (first, last) = try input.wholeInput.paragraphs.elements()
-        self.instructions = Array(first.joined())
-        self.routes = Dictionary(uniqueKeysWithValues: last.compactMap { line in
+        let (instructions, network) = try input.wholeInput.paragraphs.elements()
+        self.instructions = try instructions.joined().map { symbol in
+            guard let direction = Direction(rawValue: symbol) else {
+                throw ParseError("Unknown navigation instruction: \(symbol)")
+            }
+            return direction
+        }
+        guard !self.instructions.isEmpty else { throw ParseError("Missing navigation instructions") }
+        self.routes = Dictionary(uniqueKeysWithValues: network.compactMap { line in
             guard let match = line.firstMatch(of: /(?<origin>.*?) = \((?<left>.*?), (?<right>.*?)\)/)?.output else {
                 return nil
             }
@@ -35,7 +41,7 @@ public final class AoC_2023_Day8 {
         var period = 1
         var offsets = [0]
         for ghost in ghosts {
-            let combinedPeriod = period / greatestCommonDivisor(period, ghost.period) * ghost.period
+            let combinedPeriod = lowestCommonMultiple(period, ghost.period)
             offsets = offsets.flatMap { offset in
                 stride(from: offset, to: combinedPeriod, by: period).filter {
                     ghost.cycleOffsets.contains($0 % ghost.period)
@@ -47,6 +53,10 @@ public final class AoC_2023_Day8 {
             let start = lastToRepeat.cycleStart
             return start + nonNegativeModulo(of: offset - start, by: period)
         }.min() ?? 0
+    }
+
+    private enum Direction: Character {
+        case left = "L", right = "R"
     }
 
     private struct NavigationState: Hashable {
@@ -81,7 +91,10 @@ public final class AoC_2023_Day8 {
             firstVisit[state] = step
             if isDestination(node) { arrivals.append(step) }
             let route = routes[node]!
-            node = instructions[instruction] == "L" ? route.left : route.right
+            node = switch instructions[instruction] {
+            case .left: route.left
+            case .right: route.right
+            }
             step += 1
         }
     }
