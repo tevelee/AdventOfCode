@@ -1,76 +1,43 @@
-# Puzzle runtimes
+# Puzzle benchmarks
 
-The full package passes in **5.76 s in Debug** and **0.75 s in Release** with default parallelism. Measurements are from an Apple M4 Pro with 24 GB of memory running macOS 27.0.1 and Apple Swift 6.3.3 on December 5, 2026.
+Run one puzzle from the package root while working on its solution.
 
-Across the 2015–2026 targets, 575 tests passed and 866 tests belong to 144 disabled suites awaiting implementations. Separate live runs verified **239 scored answers across 122 implemented days**. All 122 solvers were silent on standard output with tracing disabled.
+```sh
+swift package benchmark run --filter '2021 Day 6 .*'
+```
 
-[Timings by puzzle and part](solutions.csv) · [Timings and outcomes by test](tests.csv) · [Previous measurements](https://github.com/tevelee/AdventOfCode/blob/5e0ab2dccbd6daae001521605204cdf648882da5/Benchmarks/README.md) · [Original benchmark](https://github.com/tevelee/AdventOfCode/blob/3467b6a2e82cbd4edc47e099451c38498f66a9e2/Benchmarks/README.md)
+Ordo One’s Benchmark builds the `Puzzles` target in Release mode and reports wall-clock percentiles. Use the P50 column for the median. Run `swift package benchmark` for all implemented puzzles or `swift package benchmark list` to see the cases. [Benchmark documentation](https://github.com/ordo-one/benchmark)
 
-## Full-suite runs
+The [M4 Pro results](M4-Pro.md) include initialization and every scored part. Each row gives its time unit and sample count.
 
-| Build and execution | Prior suite | Run 1 | Run 2 | Run 3 | Median | Median including SwiftPM startup |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Debug, parallel | 81.628 s | 5.816 s | 5.764 s | 5.338 s | 5.764 s | 6.205 s |
-| Debug, serial | 160.864 s | 15.252 s | — | — | 15.252 s | 15.723 s |
-| Release, parallel | 2.049 s | 0.768 s | 0.733 s | 0.754 s | 0.754 s | 1.196 s |
-| Release, serial | 9.088 s | 3.193 s | 3.117 s | 3.146 s | 3.146 s | 3.585 s |
+## What each case measures
 
-Times measure unfiltered, warm test runs after compilation. The first run of each mode also wrote the test event stream. Serial Debug was measured once at each revision. The prior release figures are three-run medians and the prior parallel Debug time is a single observation.
+Each sample uses the live input file from the puzzle’s `Events/YYYY/DayNN` folder. The year registrations pass the same sizes, bounds, and other parameters as the live tests.
 
-## Live inputs
+| Case | Measured work |
+| --- | --- |
+| Init | Construct a fresh solver. This includes reading and parsing for solvers that load the file in their initializer. |
+| Part 1 | Solve the first part on a freshly constructed solver. Streaming solvers read the input here. |
+| Part 2 | Solve the second part after part 1 has run on the same instance. This preserves caches shared between parts. |
 
-| Year | Implemented days | Initialization and both parts, summed | Days under 100 ms |
-| --- | ---: | ---: | ---: |
-| 2020 | 6 | 0.059 s | 6 |
-| 2021 | 25 | 0.323 s | 25 |
-| 2022 | 25 | 0.644 s | 23 |
-| 2023 | 25 | 0.915 s | 24 |
-| 2024 | 25 | 0.697 s | 23 |
-| 2025 | 12 | 0.329 s | 11 |
-| 2026 | 4 | 0.031 s | 4 |
-
-236 of 239 parts finished in under 100 ms. The longest were Clumsy Crucible part 2 (189 ms), Clumsy Crucible part 1 (186 ms), and Reindeer Maze part 1 (151 ms).
-
-## Selected changes
-
-Each timing includes initialization and both live parts from one release run.
-
-| Puzzle | Prior | Current | What changed |
-| --- | ---: | ---: | --- |
-| [2021 Day 12 · Passage Pathing](../Events/2021/Day12) | 126.8 ms | 1.9 ms | Cache the route count for each cave, set of visited small caves, and remaining repeat visit. |
-| [2021 Day 15 · Chiton](../Events/2021/Day15) | 1003.4 ms | 17.5 ms | Visit cave risk levels in increasing order with a queue for each possible edge weight. |
-| [2022 Day 24 · Blizzard Basin](../Events/2022/Day24) | 538.0 ms | 17.5 ms | Use the valley grid for expedition moves and share the wind forecast across all three trips. |
-| [2023 Day 23 · A Long Walk](../Events/2023/Day23) | 178.6 ms | 14.1 ms | Compress corridors into junctions and bound the length of the remaining hike. |
-| [2024 Day 9 · Disk Fragmenter](../Events/2024/Day09) | 139.2 ms | 1.9 ms | Move whole files into eligible free spans using a cursor for each file length. |
-| [2024 Day 20 · Race Condition](../Events/2024/Day20) | 688.1 ms | 28.8 ms | Compute arrival times over a filtered track grid and count reachable cheat endpoints. |
-| [2025 Day 8 · Playground](../Events/2025/Day08) | 120.9 ms | 25.3 ms | Use union-find for circuit sizes and Kruskal’s algorithm for the connection that joins the last circuits. |
-| [2025 Day 9 · Movie Theater](../Events/2025/Day09) | 199.1 ms | 4.7 ms | Test a proposed rectangle against prefix sums on the compressed theater floor. |
-| [2025 Day 10 · Factory](../Events/2025/Day10) | 322.8 ms | 72.7 ms | Reuse button combinations for both indicator lights and joltage counters. |
-
-The graph library also expresses page precedence with a topological sort, finds LAN parties with Bron–Kerbosch clique search, and follows legal keypad routes with breadth-first search.
-
-Two puzzle details affect how to interpret the answers. In 2025 Day 12, the published packing example fits two regions and the live answer is 541. The solver tries rotated and reflected placements whenever simple area bounds cannot decide the result. In 2024 Day 14, the solver identifies the tree by its 31 × 33 rectangular frame, a feature of this live input.
-
-## Repeating a measurement
-
-Run the whole suite in release mode. SwiftPM builds any changes first. After building, `--skip-build` measures tests and runner startup alone.
+Each case gets two warmup iterations and up to 20 measured samples, with a ten-second sampling budget. Whole-package timings and answer checks come from Swift Testing. To reproduce a warm Release test run, build once and then skip the build.
 
 ```sh
 swift test -q -c release --disable-xctest
+swift test -q -c release --skip-build --disable-xctest
 ```
 
-For individual test timings, use serial execution so other tests do not compete for CPU. The CSV reader requires Python 3.10 or later.
+For individual example and live-test durations, run `swift test -c release --skip-build --disable-xctest --no-parallel`. Swift Testing prints the outcome and duration for each test.
+
+## Compare a change
+
+Capture a baseline before editing a solver. Run the comparison on the same machine with the same toolchain and filter.
 
 ```sh
-swift test -q -c release --skip-build --disable-xctest --no-parallel \
-  --event-stream-output-path /tmp/aoc-tests.jsonl
-python3 Benchmarks/test_timings.py /tmp/aoc-tests.jsonl
+swift package --allow-writing-to-package-directory benchmark baseline update before --filter '2021 Day 6 .*'
+swift package benchmark baseline compare before --filter '2021 Day 6 .*'
 ```
 
-The test CSV includes initialization, assertions, all 2021 Day 1 variants, and the examples. The live CSV measures one process per day using the bundled input and the parameters and expected answers in its live test. Initialization and each canonical part are timed separately with a monotonic clock. Both parts share a puzzle instance, so part 1 may populate a cache used in part 2. Individual part times are single observations and exclude compilation, process startup and assertions.
+The plugin stores full baselines in `.benchmarkBaselines/` locally. To display the saved measurements as a Markdown table, use `swift package benchmark baseline read before --grouping metric --format markdown`.
 
-Solvers are quiet by default. This command enables the movement trace for one example.
-
-```sh
-AOC_TRACE=1 swift test -q -c release --disable-xctest --filter 'AoC_2022_Tests.Day22/part2_intro'
-```
+When you implement another puzzle, add its initializer and scored parts to the corresponding [year registration](Puzzles). The [earlier runtime report](https://github.com/tevelee/AdventOfCode/blob/3c06c552f74b71cfbae8152669afe0507119f17d/Benchmarks/README.md) records the historical suite timings and solver optimizations.
