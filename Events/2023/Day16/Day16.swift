@@ -1,105 +1,95 @@
-private import Algorithms
+import Utils
 
 public final class AoC_2023_Day16 {
-    private let mirrors: [[Character]]
+    private let width, height: Int
+    private let exits: [BeamExits]
 
     public init(_ input: Input) throws {
-        mirrors = try input.wholeInput.lines.map(Array.init)
+        let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        guard let width = tiles.first?.count, width > 0,
+              tiles.allSatisfy({ $0.count == width }) else { throw ParseError() }
+        self.width = width
+        self.height = tiles.count
+
+        // Every beam entering a tile in the same direction has the same exits.
+        var exits: [BeamExits] = []
+        for (row, line) in tiles.enumerated() {
+            for (column, tile) in line.enumerated() {
+                func nextState(heading: Heading) -> Int? {
+                    let x = column + heading.dx, y = row + heading.dy
+                    guard (0..<width).contains(x), tiles.indices.contains(y) else { return nil }
+                    return heading.state(at: y * width + x)
+                }
+                for heading in Heading.allCases {
+                    let (first, second) = heading.leaving(tile)
+                    exits.append(BeamExits(first: nextState(heading: first), second: second.flatMap(nextState)))
+                }
+            }
+        }
+        self.exits = exits
     }
 
     public func solvePart1() -> Int {
-        numberOfEnergizedFields(from: Laser(position: Position(x: 0, y: 0), direction: .right))
+        energizedTiles(from: Heading.right.state(at: 0))
     }
 
     public func solvePart2() -> Int {
-        let firstRow = mirrors[0].indices.map { x in
-            Laser(position: Position(x: x, y: 0), direction: .down)
+        var largest = 0
+        for column in 0..<width {
+            largest = max(largest, energizedTiles(from: Heading.down.state(at: column)))
+            largest = max(largest, energizedTiles(from: Heading.up.state(at: (height - 1) * width + column)))
         }
-        let lastRow = mirrors.last!.indices.map { x in
-            Laser(position: Position(x: x, y: mirrors.count - 1), direction: .up)
+        for row in 0..<height {
+            largest = max(largest, energizedTiles(from: Heading.right.state(at: row * width)))
+            largest = max(largest, energizedTiles(from: Heading.left.state(at: row * width + width - 1)))
         }
-        let firstColumn = mirrors.indices.map { y in
-            Laser(position: Position(x: 0, y: y), direction: .right)
-        }
-        let lastColumn = mirrors.indices.map { y in
-            Laser(position: Position(x: mirrors[0].count - 1, y: y), direction: .left)
-        }
-        let lasers = firstRow + lastRow + firstColumn + lastColumn
-        return lasers.maxValue(of: numberOfEnergizedFields) ?? 0
+        return largest
     }
 
-    private func numberOfEnergizedFields(from laser: Laser) -> Int {
-        var visited: Set<Laser> = []
-        shoot(laser: laser, visited: &visited)
-        return Set(visited.map(\.position)).count
-    }
-
-    private func shoot(laser: Laser, visited: inout Set<Laser>) {
-        visited.insert(laser)
-        var laser = laser
-        while true {
-            laser.move()
-            guard isValid(position: laser.position), !visited.contains(laser) else {
-                return
+    private func energizedTiles(from entry: Int) -> Int {
+        var visited = Array(repeating: false, count: exits.count)
+        var energized = Array(repeating: false, count: width * height)
+        var count = 0
+        var pending = [entry]
+        while let beam = pending.popLast() {
+            guard !visited[beam] else { continue }
+            visited[beam] = true
+            let tile = beam / Heading.count
+            if !energized[tile] {
+                energized[tile] = true
+                count += 1
             }
-            visited.insert(laser)
-            let mirror = mirrors[laser.position.y][laser.position.x]
-            switch mirror {
-            case "|" where laser.direction == .left || laser.direction == .right:
-                shoot(laser: laser.with(direction: .up), visited: &visited)
-                shoot(laser: laser.with(direction: .down), visited: &visited)
-                return
-            case "-" where laser.direction == .up || laser.direction == .down:
-                shoot(laser: laser.with(direction: .left), visited: &visited)
-                shoot(laser: laser.with(direction: .right), visited: &visited)
-                return
-            case "/":
-                laser.direction = switch laser.direction {
-                case .up: .right
-                case .right: .up
-                case .down: .left
-                case .left: .down
-                }
-            case #"\"#:
-                laser.direction = switch laser.direction {
-                case .up: .left
-                case .left: .up
-                case .down: .right
-                case .right: .down
-                }
-            default:
-                break
-            }
+            if let first = exits[beam].first { pending.append(first) }
+            if let second = exits[beam].second { pending.append(second) }
+        }
+        return count
+    }
+}
+
+private struct BeamExits {
+    let first, second: Int?
+}
+
+private enum Heading: Int, CaseIterable {
+    case up, down, left, right
+    static let count = Self.allCases.count
+
+    func state(at tile: Int) -> Int {
+        tile * Self.count + rawValue
+    }
+
+    var dx: Int { self == .left ? -1 : self == .right ? 1 : 0 }
+    var dy: Int { self == .up ? -1 : self == .down ? 1 : 0 }
+
+    func leaving(_ tile: Character) -> (Self, Self?) {
+        switch (tile, self) {
+        case ("|", .left), ("|", .right): (.up, .down)
+        case ("-", .up), ("-", .down): (.left, .right)
+        case ("/", .up), (#"\"#, .down): (.right, nil)
+        case ("/", .down), (#"\"#, .up): (.left, nil)
+        case ("/", .left), (#"\"#, .right): (.down, nil)
+        case ("/", .right), (#"\"#, .left): (.up, nil)
+        default: (self, nil)
         }
     }
-
-    private func isValid(position: Position) -> Bool {
-        mirrors.indices.contains(position.y) && mirrors[position.y].indices.contains(position.x)
-    }
-}
-
-private struct Laser: Hashable {
-    var position: Position
-    var direction: Direction
-
-    mutating func move() {
-        switch direction {
-        case .up: position.y -= 1
-        case .left: position.x -= 1
-        case .down: position.y += 1
-        case .right: position.x += 1
-        }
-    }
-
-    func with(direction: Direction) -> Laser {
-        Laser(position: position, direction: direction)
-    }
-}
-
-private struct Position: Hashable {
-    var x, y: Int
-}
-
-private enum Direction: CaseIterable {
-    case up, left, down, right
 }
