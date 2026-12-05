@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day19
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day19 {
     // Report a beam at every nonnegative coordinate with x <= y.
     private let triangularBeam: Input = "3,20,3,21,7,21,20,22,1008,22,0,22,4,22,99"
