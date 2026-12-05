@@ -19,9 +19,10 @@ public final class AoC_2024_Day20 {
         guard let start = position(of: "S"), let end = position(of: "E") else { throw ParseError() }
         self.start = start
         self.end = end
-        width = tiles.map(\.count).max() ?? 0
-        height = tiles.count
-        track = GridGraph(width: width, height: height).filterVertices {
+        let grid = GridGraph(covering: tiles)
+        width = grid.width
+        height = grid.height
+        track = grid.filterVertices {
             tiles[$0.y].indices.contains($0.x) && tiles[$0.y][$0.x] != "#"
         }
     }
