@@ -127,13 +127,10 @@ struct FetchEvents: AsyncParsableCommand {
     private func bootstrap(for id: ID) throws {
         let root = URL(filePath: path)
         let day = id.dayDirectory(in: root)
-        let support = id.eventDirectory(in: root).appending(component: "TestSupport")
         let files = [
             day.appending(component: "\(id.fileStem).swift"): sourceFileTemplate(for: id),
             day.appending(component: "\(id.fileStem)Tests.swift"): testFileTemplate(for: id),
             day.appending(component: id.inputFileName): "",
-            support.appending(component: "\(id.year)_Tests.swift"): tagsFileTemplate(),
-            support.appending(component: "\(id.year)_Puzzle.swift"): puzzleFileTemplate(),
         ]
         for (file, template) in files {
             try write(file: file, content: Data(template.utf8))
@@ -316,11 +313,11 @@ struct FetchEvents: AsyncParsableCommand {
 
         return #"""
         import \#(id.moduleName)
+        import PuzzleTestSupport
         import Testing
         import Utils
         
         private typealias CurrentPuzzle = \#(id.className)
-        extension CurrentPuzzle: Puzzle {}
         
         @Suite(.disabled("Puzzle solution pending"))
         private struct Day\#(id.day) {
@@ -330,44 +327,11 @@ struct FetchEvents: AsyncParsableCommand {
         
             @Test(.tags(.live))
             func live() async throws {
-                let problem = try CurrentPuzzle()
+                let problem = try CurrentPuzzle(.live(in: .module))
         \#(liveExpectations)
             }
         }
         
-        """#
-    }
-
-    private func tagsFileTemplate() -> String {
-        #"""
-        import Testing
-        
-        extension Tag {
-            @Tag static var live: Tag
-        }
-        
-        """#
-    }
-
-    private func puzzleFileTemplate() -> String {
-        #"""
-        import Foundation
-        import Testing
-        import Utils
-
-        protocol Puzzle {
-            init(_ input: Input) throws
-        }
-
-        extension Puzzle {
-            init() throws {
-                let (year, day) = try String(describing: Self.self).integers.elements()
-                let name = String(format: "%d_Day%02d", year, day)
-                let url = try #require(Bundle.module.url(forResource: name, withExtension: "txt"))
-                try self.init(.contentsOfFile(url))
-            }
-        }
-
         """#
     }
 }

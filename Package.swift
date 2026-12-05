@@ -46,16 +46,16 @@ private func event(
             name: "AoC-\(year)",
             dependencies: dependencies,
             path: path,
-            exclude: statements + inputs + tests + ["TestSupport"],
+            exclude: statements + inputs + tests,
             sources: solutions,
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "AoC-\(year)-Tests",
-            dependencies: [.byName(name: "AoC-\(year)")],
+            dependencies: [.target(name: "AoC-\(year)"), .target(name: "PuzzleTestSupport")],
             path: path,
             exclude: statements + solutions,
-            sources: tests + ["TestSupport"],
+            sources: tests,
             resources: inputs.map { .copy($0) },
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -103,6 +103,11 @@ let package = Package(
                 .product(name: "Graphs", package: "swift-graphs"),
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .target(
+            name: "PuzzleTestSupport",
+            dependencies: ["Utils"],
+            path: "Tests/PuzzleTestSupport"
         ),
         .testTarget(
             name: "Utils-Tests",
