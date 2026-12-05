@@ -7,7 +7,7 @@ public final class AoC_2017_Day6 {
         banks = try input.wholeInput
     }
 
-    func banks(after cycles: Int) -> [Int] { [] }
+    package func banks(after cycles: Int) -> [Int] { [] }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

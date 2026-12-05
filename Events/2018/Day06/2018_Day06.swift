@@ -7,7 +7,7 @@ public final class AoC_2018_Day6 {
         coordinates = try input.wholeInput
     }
 
-    func totalDistance(x: Int, y: Int) -> Int { 0 }
+    package func totalDistance(x: Int, y: Int) -> Int { 0 }
     public func solvePart1() -> Int { 0 }
     public func solvePart2(distanceLimit: Int) -> Int { 0 }
 }

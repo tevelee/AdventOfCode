@@ -7,7 +7,7 @@ public final class AoC_2017_Day3 {
         square = try input.wholeInput
     }
 
-    func neighborSums(count: Int) -> [Int] { [] }
+    package func neighborSums(count: Int) -> [Int] { [] }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

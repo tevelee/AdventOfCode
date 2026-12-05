@@ -7,7 +7,7 @@ public final class AoC_2019_Day19 {
         try self.init(program: input.wholeInput.integers)
     }
 
-    init(program: [Int]) {
+    package init(program: [Int]) {
         self.program = program
     }
 

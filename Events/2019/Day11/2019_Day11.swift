@@ -7,11 +7,11 @@ public final class AoC_2019_Day11 {
         try self.init(program: input.wholeInput.integers)
     }
 
-    init(program: [Int]) {
+    package init(program: [Int]) {
         self.program = program
     }
 
     public func solvePart1() -> Int { 0 }
-    func paintedHull(startingOnWhite: Bool) -> String { "" }
+    package func paintedHull(startingOnWhite: Bool) -> String { "" }
     public func solvePart2() -> String { "" }
 }

@@ -8,6 +8,6 @@ public final class AoC_2019_Day8 {
     }
 
     public func solvePart1(width: Int, height: Int) -> Int { 0 }
-    func pixels(width: Int, height: Int) -> [Int] { [] }
+    package func pixels(width: Int, height: Int) -> [Int] { [] }
     public func solvePart2(width: Int, height: Int) -> String { "" }
 }

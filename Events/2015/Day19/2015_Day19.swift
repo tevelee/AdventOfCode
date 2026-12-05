@@ -7,7 +7,7 @@ public final class AoC_2015_Day19 {
         medicine = try input.wholeInput
     }
 
-    func replacements() -> Set<String> { [] }
+    package func replacements() -> Set<String> { [] }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

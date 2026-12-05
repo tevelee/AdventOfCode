@@ -7,7 +7,7 @@ public final class AoC_2019_Day13 {
         program = try input.wholeInput
     }
 
-    func tile(x: Int, y: Int) -> Int { 0 }
+    package func tile(x: Int, y: Int) -> Int { 0 }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

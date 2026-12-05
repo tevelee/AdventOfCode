@@ -18,7 +18,7 @@ public final class AoC_2020_Day3 {
         return try await treeCounts(on: slopes).product()
     }
 
-    func slope(stepX: Int, stepY: Int = 1) async throws -> Int {
+    package func slope(stepX: Int, stepY: Int = 1) async throws -> Int {
         try await treeCounts(on: [Slope(right: stepX, down: stepY)])[0]
     }
 

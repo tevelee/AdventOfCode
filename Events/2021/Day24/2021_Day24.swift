@@ -56,7 +56,7 @@ public final class AoC_2021_Day24 {
         return stack.isEmpty ? pairs : nil
     }
 
-    func run(inputDigits: [Int]) -> [String: Int] {
+    package func run(inputDigits: [Int]) -> [String: Int] {
         var registers: [String: Int] = [:]
         var inputIndex = 0
         for components in instructions {

@@ -8,6 +8,6 @@ public final class AoC_2016_Day16 {
     }
 
     public func solvePart1(diskLength: Int) -> String { "" }
-    func expanded() -> String { "" }
+    package func expanded() -> String { "" }
     public func solvePart2(diskLength: Int) -> String { "" }
 }

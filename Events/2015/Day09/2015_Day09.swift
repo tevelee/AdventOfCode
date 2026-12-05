@@ -7,7 +7,7 @@ public final class AoC_2015_Day9 {
         routes = try input.wholeInput
     }
 
-    func distance(along route: [String]) -> Int { 0 }
+    package func distance(along route: [String]) -> Int { 0 }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }

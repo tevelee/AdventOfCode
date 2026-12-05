@@ -8,6 +8,6 @@ public final class AoC_2019_Day2 {
     }
 
     public func solvePart1(noun: Int, verb: Int) -> Int { 0 }
-    func memoryAfterExecution() -> [Int] { [] }
+    package func memoryAfterExecution() -> [Int] { [] }
     public func solvePart2(target: Int) -> Int { 0 }
 }
