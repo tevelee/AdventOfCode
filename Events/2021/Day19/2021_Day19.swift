@@ -1,4 +1,3 @@
-import Algorithms
 import simd
 import Utils
 
@@ -33,10 +32,10 @@ public final class AoC_2021_Day19 {
     }
 
     public func solvePart2() -> Int {
-        scanners.map(\.position).combinations(ofCount: 2).map { pair in
-            let difference = pair[0] - pair[1]
+        scanners.map(\.position).allPairs().maxValue { first, second in
+            let difference = first - second
             return Int(abs(difference.x) + abs(difference.y) + abs(difference.z))
-        }.max() ?? 0
+        } ?? 0
     }
 
     private func locateScanners() -> [LocatedScanner] {
@@ -75,11 +74,7 @@ public final class AoC_2021_Day19 {
         init(beacons: Set<Point>) {
             self.beacons = beacons
             orientations = Self.rotations.map { rotation in beacons.map { rotation * $0 } }
-            var distances: [Double: Int] = [:]
-            for pair in beacons.combinations(ofCount: 2) {
-                distances[simd_distance_squared(pair[0], pair[1]), default: 0] += 1
-            }
-            pairDistances = distances
+            pairDistances = beacons.allPairs().lazy.map { simd_distance_squared($0, $1) }.frequencies()
         }
 
         func canOverlap(_ other: ScannerReport) -> Bool {
