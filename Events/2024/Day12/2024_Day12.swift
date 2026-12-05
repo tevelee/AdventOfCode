@@ -2,16 +2,20 @@ import Graphs
 import Utils
 
 public final class AoC_2024_Day12 {
-    private let garden: [Plot: Character]
+    private let regions: [Region]
 
     public init(_ input: Input) throws {
-        var garden: [Plot: Character] = [:]
-        for (row, line) in try input.wholeInput.lines.enumerated() {
-            for (column, plant) in line.enumerated() {
-                garden[Plot(row: row, column: column)] = plant
-            }
+        let garden: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        let grid = GridGraph(width: garden.map(\.count).max() ?? 0, height: garden.count)
+
+        func plant(at plot: Plot) -> Character? {
+            garden[plot.y][safe: plot.x]
         }
-        self.garden = garden
+
+        let plots = grid.filterVertices { plant(at: $0) != nil }
+        let connectedPlots = plots.filterEdges { plant(at: $0.source) == plant(at: $0.destination) }
+        let plotsByRegion = connectedPlots.connectedComponents(using: .unionFind()).components
+        regions = plotsByRegion.map { Region(Set($0)) }
     }
 
     public func solvePart1() -> Int {
@@ -21,21 +25,6 @@ public final class AoC_2024_Day12 {
     public func solvePart2() -> Int {
         regions.sum { $0.area * $0.sides }
     }
-
-    private lazy var regions: [Region] = {
-        let garden = self.garden
-        let graph = LazyIncidenceGraph { (plot: Plot) in
-            plot.neighbors.filter { garden[$0] == garden[plot] }
-        }
-        var remaining = Set(garden.keys)
-        var regions: [Region] = []
-        while let seed = remaining.first {
-            let plots = Set(graph.search(from: seed, using: .bfs()).map(\.currentVertex))
-            remaining.subtract(plots)
-            regions.append(Region(plots))
-        }
-        return regions
-    }()
 }
 
 private struct Region {
@@ -69,14 +58,10 @@ private struct Region {
     }
 }
 
-private struct Plot: Hashable {
-    let row, column: Int
+private typealias Plot = GridGraph.Vertex
 
+private extension Plot {
     func offset(_ rows: Int, _ columns: Int) -> Self {
-        Self(row: row + rows, column: column + columns)
-    }
-
-    var neighbors: [Self] {
-        [offset(-1, 0), offset(1, 0), offset(0, -1), offset(0, 1)]
+        Self(x: x + columns, y: y + rows)
     }
 }
