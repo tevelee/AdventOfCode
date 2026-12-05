@@ -25,6 +25,12 @@ private struct Day9 {
         #expect(problem.solvePart2() == 1134)
     }
 
+    @Test
+    func adjacentEqualHeightsDrainTowardSeparateLowPoints() {
+        let problem = CurrentPuzzle("011090")
+        #expect(problem.solvePart2() == 4)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
