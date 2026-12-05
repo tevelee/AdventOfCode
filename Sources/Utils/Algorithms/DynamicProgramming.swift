@@ -5,14 +5,7 @@ import Graphs
     for target: State,
     _ evaluate: @escaping (State, (State) -> Value) -> Value
 ) -> Value {
-    var cache: [State: Value] = [:]
-    func value(for state: State) -> Value {
-        if let known = cache[state] { return known }
-        let result = evaluate(state, value)
-        cache.updateValue(result, forKey: state)
-        return result
-    }
-    return value(for: target)
+    memoize(recursive: evaluate)(target)
 }
 
 /// Evaluates states in dependency order. A lookup reads the table's initial value or an earlier result.
