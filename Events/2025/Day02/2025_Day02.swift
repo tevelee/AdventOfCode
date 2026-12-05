@@ -29,7 +29,7 @@ public final class AoC_2025_Day2 {
     
     public func solve(next: @escaping (Int, Int) -> Int) -> Int {
         ranges.sum { range in
-            return AnySequence {
+            AnySequence {
                 var currentValue = range.lowerBound - 1
                 return AnyIterator {
                     let newValue = next(currentValue, range.upperBound)
@@ -60,11 +60,7 @@ public final class AoC_2025_Day2 {
         }
         
         let candidate = repeating(segment: segment)
-        if candidate > number {
-            return candidate
-        } else {
-            return repeating(segment: segment + 1)
-        }
+        return candidate > number ? candidate : repeating(segment: segment + 1)
     }
     
     private static let pow10 = memoize { pow($0, base: 10) }
