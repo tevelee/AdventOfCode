@@ -1,6 +1,8 @@
 import Graphs
 import Utils
 
+private typealias Position = GridGraph.Vertex
+
 public final class AoC_2023_Day17 {
     private let heatLoss: [[Int]]
     private let destination: Position
@@ -20,50 +22,37 @@ public final class AoC_2023_Day17 {
         leastHeatLoss(straightRun: 4...10)
     }
 
-    // With no limits on straight runs, the cheapest route from each block is a
-    // lower bound for either crucible. A reverse search charges the block left.
-    private lazy var unconstrainedHeatLoss: [[UInt]] = {
-        let grid = GridGraph(width: destination.x + 1, height: destination.y + 1)
-        let goal = GridGraph.Vertex(x: destination.x, y: destination.y)
-        let distances = grid.search(from: goal, using: .dijkstra(edgeWeight: .init { edge, _ in
-            UInt(self.heatLoss[edge.source.y][edge.source.x])
-        }))
-        var minimum = Array(repeating: Array(repeating: UInt.zero, count: grid.width), count: grid.height)
-        for visit in distances {
-            let block = visit.currentVertex
-            minimum[block.y][block.x] = visit.currentDistance()
-        }
-        return minimum
-    }()
+    private lazy var hottestBlock = heatLoss.compactMap { $0.max() }.max() ?? 0
 
     private func leastHeatLoss(straightRun: ClosedRange<Int>) -> Int {
-        // Between two turns the crucible travels in a straight line. Model the
-        // whole run as an edge, charging the heat of each block it enters.
-        let city = LazyIncidenceGraph(edges: { (turn: Turn) -> [Run] in
-            var runs: [Run] = []
-            for direction in Direction.allCases where direction.axis != turn.arrivedAlong {
-                var block = turn.block
-                var heat = 0
-                for length in 1...straightRun.upperBound {
-                    block.move(in: direction)
-                    guard self.heatLoss.indices.contains(block.y),
-                          self.heatLoss[block.y].indices.contains(block.x) else { break }
-                    heat += self.heatLoss[block.y][block.x]
-                    if straightRun.contains(length) {
-                        let nextTurn = Turn(block: block, arrivedAlong: direction.axis)
-                        runs.append(Run(source: turn, destination: nextTurn, heatLoss: heat))
-                    }
+        let city = LazyIncidenceGraph(edges: { self.runs(from: $0, lengths: straightRun) })
+        let start = Turn(block: Position(x: 0, y: 0), arrivedAlong: nil)
+        guard start.block != destination else { return 0 }
+        let losses = city.shortestDistances(
+            from: start, maximumEdgeWeight: straightRun.upperBound * hottestBlock,
+            weight: \.heatLoss
+        )
+        return Axis.allCases.compactMap { losses[Turn(block: destination, arrivedAlong: $0)] }.min() ?? 0
+    }
+
+    // A turn-to-turn edge charges for every block the crucible enters on a straight run.
+    private func runs(from turn: Turn, lengths: ClosedRange<Int>) -> [Run] {
+        var runs: [Run] = []
+        for (direction, axis) in Axis.headings where axis != turn.arrivedAlong {
+            var block = turn.block
+            var heat = 0
+            for length in 1...lengths.upperBound {
+                block = block.moved(direction)
+                guard heatLoss.indices.contains(block.y),
+                      heatLoss[block.y].indices.contains(block.x) else { break }
+                heat += heatLoss[block.y][block.x]
+                if lengths.contains(length) {
+                    let nextTurn = Turn(block: block, arrivedAlong: axis)
+                    runs.append(Run(source: turn, destination: nextTurn, heatLoss: heat))
                 }
             }
-            return runs
-        })
-        let start = Turn(block: Position(x: 0, y: 0), arrivedAlong: nil)
-        let estimate = unconstrainedHeatLoss
-        let routes = city.search(from: start, using: .aStar(
-            edgeWeight: .init { run, _ in UInt(run.heatLoss) },
-            heuristic: .init { turn, _ in estimate[turn.block.y][turn.block.x] }
-        ))
-        return Int(routes.first { $0.currentVertex.block == destination }?.currentDistance() ?? 0)
+        }
+        return runs
     }
 }
 
@@ -77,28 +66,10 @@ private struct Turn: Hashable {
     let arrivedAlong: Axis?
 }
 
-private enum Axis { case horizontal, vertical }
+private enum Axis: CaseIterable {
+    case horizontal, vertical
 
-private enum Direction: CaseIterable {
-    case up, left, down, right
-
-    var axis: Axis {
-        switch self {
-        case .up, .down: .vertical
-        case .left, .right: .horizontal
-        }
-    }
-}
-
-private struct Position: Hashable {
-    var x, y: Int
-
-    mutating func move(in direction: Direction) {
-        switch direction {
-        case .up: y -= 1
-        case .left: x -= 1
-        case .down: y += 1
-        case .right: x += 1
-        }
-    }
+    static let headings: [(GridDirection, Axis)] = [
+        (.up, .vertical), (.left, .horizontal), (.down, .vertical), (.right, .horizontal)
+    ]
 }
