@@ -23,12 +23,6 @@ public final class AoC_2020_Day13 {
     }
 
     public func solvePart2() -> Int {
-        var departure = 0, period = 1
-        for (offset, interval) in buses {
-            guard (departure + offset).isMultiple(of: greatestCommonDivisor(period, interval)) else { return 0 }
-            while !(departure + offset).isMultiple(of: interval) { departure += period }
-            period = lowestCommonMultiple(period, interval)
-        }
-        return departure
+        chineseRemainder(buses.map { (remainder: -$0.offset, modulus: $0.interval) }) ?? 0
     }
 }

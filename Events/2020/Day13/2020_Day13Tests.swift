@@ -52,6 +52,12 @@ private struct Day13 {
         #expect(problem.solvePart2() == 1_202_161_486)
     }
 
+    @Test
+    func alignmentFitsEvenWhenTheCombinedPeriodIsTooLarge() throws {
+        let problem = try CurrentPuzzle("0\n1000000007,1000000008,1000000009")
+        #expect(problem.solvePart2() == 1_000_000_007)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
