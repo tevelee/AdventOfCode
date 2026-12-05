@@ -36,9 +36,25 @@ public final class AoC_2021_Day15 {
             return (base + tileOffset - 1) % 9 + 1
         }
 
-        let path = cave.shortestPath(from: entrance, to: exit, using: .dijkstra(
-            weight: .init { edge, _ in UInt(risk(at: edge.destination)) }
-        ))
-        return path?.edges.sum { risk(at: $0.destination) } ?? 0
+        // A step adds at most nine risk, so visit the next few risk levels in order.
+        var frontier = [0: [entrance]]
+        var reached = Array(repeating: false, count: cave.vertexCount)
+        reached[0] = true
+        var totalRisk = 0
+        while !frontier.isEmpty {
+            for position in frontier.removeValue(forKey: totalRisk) ?? [] {
+                if position == exit { return totalRisk }
+                for edge in cave.outgoingEdges(of: position) {
+                    let neighbor = edge.destination
+                    let index = neighbor.y * cave.width + neighbor.x
+                    // Entering this cell costs the same from every side. Its first visit is cheapest.
+                    guard !reached[index] else { continue }
+                    reached[index] = true
+                    frontier[totalRisk + risk(at: neighbor), default: []].append(neighbor)
+                }
+            }
+            totalRisk += 1
+        }
+        return 0
     }
 }
