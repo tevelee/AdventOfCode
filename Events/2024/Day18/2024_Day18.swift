@@ -49,9 +49,8 @@ public final class AoC_2024_Day18 {
     private func shortestPath(after count: Int) -> Int? {
         let corrupted = Set(bytes.prefix(count))
         guard !corrupted.contains(start), !corrupted.contains(exit) else { return nil }
-        return grid.filterVertices { !corrupted.contains($0) }
-            .search(from: start, using: .bfs())
-            .first { $0.currentVertex == self.exit }
-            .map { Int($0.depth()) }
+        let safeMemory = grid.filterVertices { !corrupted.contains($0) }
+        let distances = safeMemory.unweightedDistances(from: start, storingIn: grid.vertexMap(repeating: nil))
+        return distances[exit]
     }
 }
