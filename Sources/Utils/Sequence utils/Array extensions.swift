@@ -16,15 +16,16 @@ extension Array where Element: Hashable {
     }
 }
 
-extension Sequence {
+extension Collection {
     @inlinable public func allPairs() -> some Sequence<(Element, Element)> {
-        enumerated().lazy.flatMap { offset, first in
-            self.lazy.dropFirst(offset + 1).map { second in
-                (first, second)
-            }
+        indices.lazy.flatMap { index in
+            let first = self[index]
+            return self[self.index(after: index)...].lazy.map { (first, $0) }
         }
     }
+}
 
+extension Sequence {
     @inlinable public func frequencies() -> [Element: Int] where Element: Hashable {
         reduce(into: [:]) { $0[$1, default: 0] += 1 } // more optimal .grouped(by: \.self).mapValues(\.count)
     }
