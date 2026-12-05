@@ -42,7 +42,7 @@ private struct Day12 {
         12x5: 1 0 1 0 2 2
         12x5: 1 0 1 0 3 2
         """)
-        // Part1.md shows packings for the 4×4 and first 12×5 regions.
+        // The part one statement shows packings for the 4×4 and first 12×5 regions.
         #expect(problem.solvePart1() == 2)
     }
 
