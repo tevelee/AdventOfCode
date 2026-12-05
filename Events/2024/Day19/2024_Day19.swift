@@ -14,10 +14,14 @@ public final class AoC_2024_Day19 {
 
     public func solvePart1() -> Int {
         designs.count { design in
-            memoizedValue(for: 0) { [towels] start, canFinish in
+            var visited = Array(repeating: false, count: design.count)
+            func canFinish(from start: Int) -> Bool {
                 if start == design.count { return true }
-                return towels.matches(in: design, from: start).reversed().contains { canFinish($0.end) }
+                if visited[start] { return false }
+                visited[start] = true
+                return towels.matches(in: design, from: start).contains { canFinish(from: $0.end) }
             }
+            return canFinish(from: 0)
         }
     }
 
@@ -43,22 +47,24 @@ private struct TowelPatterns {
         }
     }
 
-    func matches(in design: [Color], from start: Int) -> [(end: Int, count: Int)] {
-        var matches: [(end: Int, count: Int)] = []
-        var prefix = self
-        for stripe in start..<design.count {
-            guard let next = prefix.byNextColor[design[stripe]] else { break }
-            prefix = next
-            if prefix.towelCount > 0 { matches.append((stripe + 1, prefix.towelCount)) }
+    func matches(in design: [Color], from start: Int) -> some Sequence<(end: Int, count: Int)> {
+        sequence(state: (prefix: self, end: start)) { state -> (end: Int, count: Int)? in
+            while state.end < design.count, let next = state.prefix.byNextColor[design[state.end]] {
+                state.end += 1
+                state.prefix = next
+                if next.towelCount > 0 { return (state.end, next.towelCount) }
+            }
+            return nil
         }
-        return matches
     }
 }
 
-private enum Color: Character {
-    case white = "w"
-    case blue = "u"
-    case black = "b"
-    case red = "r"
-    case green = "g"
+private struct Color: Hashable {
+    private static let codes = Set("wubrg".utf8)
+    private let code: UInt8
+
+    init?(_ stripe: Character) {
+        guard let code = stripe.asciiValue, Self.codes.contains(code) else { return nil }
+        self.code = code
+    }
 }
