@@ -223,6 +223,12 @@ private struct Day3 {
         #expect(problem.solvePart2() == 196)
     }
 
+    @Test
+    func part1_singleMarkedCorner() throws {
+        let problem = try CurrentPuzzle("#")
+        #expect(problem.solvePart1() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
