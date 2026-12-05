@@ -62,6 +62,18 @@ private struct Day18 {
         #expect(problem.solvePart2() == "4,4")
     }
 
+    @Test
+    func repeatedFallsAndBytesOutsideMemoryDoNotMoveTheCutoff() throws {
+        let problem = try CurrentPuzzle("1,0\n8,8\n0,1\n1,0", range: 0...1)
+        #expect(problem.solvePart2() == "0,1")
+    }
+
+    @Test
+    func aSingleCellIsBothEntranceAndExit() throws {
+        let problem = try CurrentPuzzle("8,8\n5,5", range: 5...5)
+        #expect(problem.solvePart2() == "5,5")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module), range: 0...70)
