@@ -1,4 +1,4 @@
-@testable import AoC_2016
+import AoC_2016
 import PuzzleTestSupport
 import Testing
 import Utils

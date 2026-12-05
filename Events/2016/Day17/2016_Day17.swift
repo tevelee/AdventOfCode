@@ -7,7 +7,7 @@ public final class AoC_2016_Day17 {
         passcode = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    func availableMoves(after path: String) -> Set<Character> { [] }
+    package func availableMoves(after path: String) -> Set<Character> { [] }
     public func solvePart1() -> String { "" }
     public func solvePart2() -> Int { 0 }
 }

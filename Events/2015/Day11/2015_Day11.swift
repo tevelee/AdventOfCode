@@ -7,8 +7,8 @@ public final class AoC_2015_Day11 {
         password = try input.wholeInput.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var isValidPassword: Bool { false }
-    func incremented(by count: Int) -> String { "" }
+    package var isValidPassword: Bool { false }
+    package func incremented(by count: Int) -> String { "" }
 
     public func solvePart1() -> String { "" }
     public func solvePart2() -> String { "" }

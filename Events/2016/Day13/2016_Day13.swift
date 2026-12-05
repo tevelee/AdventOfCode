@@ -7,7 +7,7 @@ public final class AoC_2016_Day13 {
         favoriteNumber = try input.wholeInput
     }
 
-    func isWall(x: Int, y: Int) -> Bool { false }
+    package func isWall(x: Int, y: Int) -> Bool { false }
     public func solvePart1(targetX: Int, targetY: Int) -> Int { 0 }
     public func solvePart2(steps: Int) -> Int { 0 }
 }

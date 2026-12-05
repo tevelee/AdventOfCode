@@ -1,4 +1,4 @@
-@testable import AoC_2021
+import AoC_2021
 import PuzzleTestSupport
 import Testing
 

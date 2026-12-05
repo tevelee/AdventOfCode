@@ -7,7 +7,7 @@ public final class AoC_2018_Day2 {
         self.input = input
     }
 
-    func countIDs(withLetterFrequency count: Int) async throws -> Int { 0 }
+    package func countIDs(withLetterFrequency count: Int) async throws -> Int { 0 }
     public func solvePart1() async throws -> Int { 0 }
     public func solvePart2() async throws -> String { "" }
 }

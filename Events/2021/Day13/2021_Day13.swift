@@ -1,9 +1,14 @@
 import Utils
 
 public final class AoC_2021_Day13 {
-    struct Point: Hashable {
+    package struct Point: Hashable {
         let x: Int
         let y: Int
+
+        package init(x: Int, y: Int) {
+            self.x = x
+            self.y = y
+        }
     }
 
     private let dots: Set<Point>
@@ -45,7 +50,7 @@ public final class AoC_2021_Day13 {
         return BlockLetters4x6.read(8) { x, y in paper.dots.contains(Point(x: x, y: y)) }
     }
 
-    func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
+    package func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
         func extent(along axis: Fold.Axis, coordinate: KeyPath<Point, Int>) -> Range<Int> {
             let lastDot = self.dots.map { $0[keyPath: coordinate] }.max() ?? -1
             let lastCrease = folds.filter { $0.axis == axis }.map(\.position).max() ?? -1

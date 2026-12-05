@@ -22,7 +22,7 @@ public final class AoC_2022_Day10 {
         return BlockLetters4x6.read(8, from: Array(screen.lines))
     }
 
-    func renderScreen() async throws -> String {
+    package func renderScreen() async throws -> String {
         var screen = ""
         try await forEachCycle { cycle, registerX in
             let column = (cycle - 1) % 40

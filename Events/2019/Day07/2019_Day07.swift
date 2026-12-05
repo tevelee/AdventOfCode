@@ -7,7 +7,7 @@ public final class AoC_2019_Day7 {
         program = try input.wholeInput
     }
 
-    func signal(phases: [Int]) -> Int { 0 }
+    package func signal(phases: [Int]) -> Int { 0 }
     public func solvePart1() -> Int { 0 }
     public func solvePart2() -> Int { 0 }
 }
