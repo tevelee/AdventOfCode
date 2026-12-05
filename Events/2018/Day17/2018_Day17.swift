@@ -19,32 +19,65 @@ public final class AoC_2018_Day17 {
     }
 
     private lazy var water: (reached: Int, retained: Int) = {
-        var flowing: Set<Point> = [], still: Set<Point> = []
-        // A stream supports water above it only when clay encloses the whole row.
-        func fill(_ point: Point) -> Bool {
-            if clay.contains(point) || still.contains(point) { return true }
-            guard point.y <= depths.upperBound, flowing.insert(point).inserted else { return false }
-            guard fill(Point(point.x, point.y + 1)) else { return false }
-            func bank(in direction: Int) -> (x: Int, closed: Bool) {
-                var x = point.x
-                while !clay.contains(Point(x + direction, point.y)) {
-                    x += direction
-                    flowing.insert(Point(x, point.y))
-                    if !fill(Point(x, point.y + 1)) { return (x, false) }
-                }
-                return (x, true)
-            }
-            let left = bank(in: -1), right = bank(in: 1)
-            if left.closed && right.closed {
-                for x in left.x...right.x { still.insert(Point(x, point.y)) }
-                return true
-            }
-            return false
-        }
-        _ = fill(Point(500, 0))
-        return (flowing.count { depths.contains($0.y) }, still.count { depths.contains($0.y) })
+        var reservoir = Reservoir(clay: clay, bottom: depths.upperBound)
+        reservoir.fill(from: Point(500, 0))
+        return (reservoir.reached.count { depths.contains($0.y) }, reservoir.settled.count { depths.contains($0.y) })
     }()
 
     public func solvePart1() -> Int { water.reached }
     public func solvePart2() -> Int { water.retained }
+}
+
+private struct Reservoir {
+    typealias Point = SIMD2<Int>
+    let clay: Set<Point>
+    let bottom: Int
+    var reached: Set<Point> = []
+    var settled: Set<Point> = []
+
+    mutating func fill(from spring: Point) {
+        var streams = [spring]
+        while let source = streams.popLast() {
+            guard !isSolid(source), let shelf = fall(from: source) else { continue }
+            let left = bank(from: shelf, direction: -1), right = bank(from: shelf, direction: 1)
+            for x in left.x...right.x {
+                let point = Point(x, shelf.y)
+                reached.insert(point)
+                if left.closed && right.closed && settled.insert(point).inserted {
+                    // Settling here may support an earlier spill from the row above.
+                    let above = Point(x, shelf.y - 1)
+                    if reached.contains(above) { streams.append(above) }
+                }
+            }
+            for bank in [left, right] where !bank.closed {
+                let spill = Point(bank.x, shelf.y + 1)
+                if !reached.contains(spill) { streams.append(spill) }
+            }
+        }
+    }
+
+    private mutating func fall(from source: Point) -> Point? {
+        var point = source
+        while point.y <= bottom {
+            reached.insert(point)
+            let below = Point(point.x, point.y + 1)
+            if isSolid(below) { return point }
+            if reached.contains(below) { return nil }
+            point = below
+        }
+        return nil
+    }
+
+    private func bank(from shelf: Point, direction: Int) -> (x: Int, closed: Bool) {
+        var x = shelf.x
+        while !clay.contains(Point(x + direction, shelf.y)) {
+            x += direction
+            if !isSolid(Point(x, shelf.y + 1)) { return (x, false) }
+        }
+        return (x, true)
+    }
+
+    private func isSolid(_ point: Point) -> Bool {
+        clay.contains(point) || settled.contains(point)
+    }
 }
