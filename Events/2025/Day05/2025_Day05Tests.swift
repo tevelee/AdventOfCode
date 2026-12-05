@@ -32,6 +32,19 @@ private struct Day5 {
         #expect(problem.solvePart2() == 14)
     }
 
+    @Test
+    func adjacentRangesIncludeTheLargestSignedID() throws {
+        let problem = try CurrentPuzzle("""
+        9223372036854775805-9223372036854775806
+        9223372036854775807-9223372036854775807
+
+        9223372036854775804
+        9223372036854775807
+        """)
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 3)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
