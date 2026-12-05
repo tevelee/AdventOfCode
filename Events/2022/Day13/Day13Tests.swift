@@ -43,6 +43,12 @@ private struct Day13 {
         #expect(try await problem.solvePart2() == 140)
     }
 
+    @Test
+    func part2_dividersFollowEquivalentPackets() async throws {
+        let problem = CurrentPuzzle("[2]\n[[6]]")
+        #expect(try await problem.solvePart2() == 8)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
