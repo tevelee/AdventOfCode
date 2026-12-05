@@ -4,7 +4,6 @@ import Testing
 
 private typealias CurrentPuzzle = AoC_2019_Day17
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day17 {
     @Test
     func cameraReportsOneIntersection() throws {
