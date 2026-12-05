@@ -1,64 +1,100 @@
 import Utils
 
 public final class AoC_2025_Day9 {
-    private typealias Coordinate = (x: Int, y: Int)
-    private let points: [Coordinate]
+    private let redTiles: [Tile]
 
     public init(_ input: Input) throws {
-        points = try input.wholeInput.lines.map { try $0.integers.elements() }
+        redTiles = try input.wholeInput.lines.map { line in
+            let (x, y): (Int, Int) = try line.integers.elements()
+            return Tile(x: x, y: y)
+        }
     }
 
     public func solvePart1() -> Int {
-        points.allPairs().maxValue(of: areaOfRectangle) ?? 0
+        largestRectangle { _, _ in true }
     }
 
     public func solvePart2() -> Int {
-        points
-            .allPairs()
-            .filter(isRectangleValid)
-            .map(areaOfRectangle)
-            .max() ?? 0
+        let floor = TheaterFloor(corners: redTiles)
+        return largestRectangle(allowed: floor.containsRectangle)
     }
 
-    private func areaOfRectangle(_ c1: Coordinate, _ c2: Coordinate) -> Int {
-        (abs(c1.x - c2.x) + 1) * (abs(c1.y - c2.y) + 1)
-    }
-
-    private func isRectangleValid(_ c1: Coordinate, _ c2: Coordinate) -> Bool {
-        guard c1.x != c2.x, c1.y != c2.y else { return false }
-
-        let xMin = min(c1.x, c2.x)
-        let xMax = max(c1.x, c2.x)
-        let yMin = min(c1.y, c2.y)
-        let yMax = max(c1.y, c2.y)
-
-        let cx = (xMin + xMax) / 2
-        let cy = (yMin + yMax) / 2
-
-        return isPointInside((cx, cy), polygon: points)
-            && !polygonInteriorCrossesRectangle(xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax)
-    }
-
-    private func polygonInteriorCrossesRectangle(
-        xMin: Int, xMax: Int,
-        yMin: Int, yMax: Int
-    ) -> Bool {
-        points.adjacentPairs().contains { a, b in
-            if a.x == b.x {
-                let x = a.x
-                guard xMin < x && x < xMax else { return false }
-                let sy0 = min(a.y, b.y)
-                let sy1 = max(a.y, b.y)
-                return max(yMin, sy0) < min(yMax, sy1)
-            } else if a.y == b.y {
-                let y = a.y
-                guard yMin < y && y < yMax else { return false }
-                let sx0 = min(a.x, b.x)
-                let sx1 = max(a.x, b.x)
-                return max(xMin, sx0) < min(xMax, sx1)
-            } else {
-                return false
+    private func largestRectangle(allowed: (Tile, Tile) -> Bool) -> Int {
+        var largest = 0
+        for (index, first) in redTiles.enumerated() {
+            for second in redTiles[(index + 1)...] {
+                let area = (abs(second.x - first.x) + 1) * (abs(second.y - first.y) + 1)
+                if area > largest && allowed(first, second) { largest = area }
             }
         }
+        return largest
+    }
+}
+
+private struct Tile {
+    let x, y: Int
+}
+
+private struct TheaterFloor {
+    private let column, row: [Int: Int]
+    private let exteriorCounts: [[Int]]
+
+    init(corners: [Tile]) {
+        // Between consecutive corner coordinates, every tile has the same
+        // inside/outside status. Keep one representative for each nonempty gap.
+        let columns = Self.coordinates(corners.map(\.x))
+        let rows = Self.coordinates(corners.map(\.y))
+        let column = Dictionary(uniqueKeysWithValues: columns.enumerated().map { ($1, $0) })
+        let row = Dictionary(uniqueKeysWithValues: rows.enumerated().map { ($1, $0) })
+        self.column = column
+        self.row = row
+        let boundary = corners.map { Tile(x: column[$0.x]!, y: row[$0.y]!) }
+        let edges = zip(boundary, boundary.dropFirst() + boundary.prefix(1))
+
+        var counts = [Array(repeating: 0, count: columns.count + 1)]
+        for y in rows.indices {
+            var onBoundary = Array(repeating: false, count: columns.count)
+            var crossing = onBoundary
+            for (a, b) in edges {
+                if a.y == b.y {
+                    if a.y == y {
+                        for x in min(a.x, b.x)...max(a.x, b.x) { onBoundary[x] = true }
+                    }
+                } else {
+                    let top = min(a.y, b.y), bottom = max(a.y, b.y)
+                    if top <= y && y <= bottom { onBoundary[a.x] = true }
+                    // Count just one edge at a shared corner when casting a ray.
+                    if top <= y && y < bottom { crossing[a.x].toggle() }
+                }
+            }
+
+            var inside = false, exteriorInRow = 0
+            let above = counts[y]
+            var prefix = [0]
+            for x in columns.indices {
+                if crossing[x] { inside.toggle() }
+                if !inside && !onBoundary[x] { exteriorInRow += 1 }
+                prefix.append(above[x + 1] + exteriorInRow)
+            }
+            counts.append(prefix)
+        }
+        exteriorCounts = counts
+    }
+
+    func containsRectangle(from first: Tile, to second: Tile) -> Bool {
+        let left = column[min(first.x, second.x)]!, right = column[max(first.x, second.x)]! + 1
+        let top = row[min(first.y, second.y)]!, bottom = row[max(first.y, second.y)]! + 1
+        let outside = exteriorCounts[bottom][right] - exteriorCounts[top][right]
+            - exteriorCounts[bottom][left] + exteriorCounts[top][left]
+        return outside == 0
+    }
+
+    private static func coordinates(_ values: [Int]) -> [Int] {
+        var result: [Int] = []
+        for value in Set(values).sorted() {
+            if let previous = result.last, value - previous > 1 { result.append(previous + 1) }
+            result.append(value)
+        }
+        return result
     }
 }
