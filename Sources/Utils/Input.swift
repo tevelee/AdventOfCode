@@ -3,6 +3,7 @@ import Algorithms
 
 public enum Input: Sendable {
     case staticString(StaticString)
+    case text(String)
     case contentsOfFile(URL)
 
     @inlinable public var wholeInput: String {
@@ -10,16 +11,22 @@ public enum Input: Sendable {
             switch self {
             case .staticString(let value):
                 return String(staticString: value)
+            case .text(let value):
+                return value
             case .contentsOfFile(let url):
                 return try String(contentsOf: url, encoding: .utf8)
             }
         }
     }
 
-    @inlinable public var lines: some AsyncSequence<String, any Error> {
+    /// Nonempty lines, read on demand. A final newline terminates the last record.
+    /// Use `wholeInput.paragraphs` when blank lines separate groups in the puzzle.
+    @inlinable public var lines: Lines {
         switch self {
         case .staticString(let value):
-            return String(staticString: value).lines(includeEmptyLines: true).async.eraseToAnyAsyncSequence()
+            return Input.text(String(staticString: value)).lines
+        case .text(let value):
+            return value.utf8.async.lines.eraseToAnyAsyncSequence()
         case .contentsOfFile(let url):
             return url.lines.eraseToAnyAsyncSequence()
         }
@@ -28,7 +35,9 @@ public enum Input: Sendable {
     @inlinable public var characters: some AsyncSequence<Character, any Error> {
         switch self {
         case .staticString(let value):
-            return Array(String(staticString: value)).async.eraseToAnyAsyncSequence()
+            return String(staticString: value).async.eraseToAnyAsyncSequence()
+        case .text(let value):
+            return value.async.eraseToAnyAsyncSequence()
         case .contentsOfFile(let url):
             return url.resourceBytes.characters.eraseToAnyAsyncSequence()
         }

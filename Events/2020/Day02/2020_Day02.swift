@@ -12,7 +12,7 @@ public final class AoC_2020_Day2 {
     }
 
     private var entries: some AsyncSequence<PasswordEntry, any Error> {
-        input.lines.filter(!\.isEmpty).map(PasswordEntry.init)
+        input.lines.map(PasswordEntry.init)
     }
 
     public func solvePart1() async throws -> Int {

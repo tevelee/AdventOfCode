@@ -50,7 +50,8 @@ extension String {
     }
 
     @inlinable public var paragraphs: [[String]] {
-        split(separator: "\n", omittingEmptySubsequences: false).split(separator: "").map { $0.map(String.init) }
+        split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+            .split(separator: "").map { $0.map(String.init) }
     }
 
     @inlinable public var words: [String] {
