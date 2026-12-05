@@ -42,12 +42,7 @@ public final class AoC_2021_Day13 {
             }
             print()
         }
-        return String((0..<8).map { letter in
-            let glyph = (0..<6).map { y in
-                (0..<4).map { x in paper.dots.contains(Point(x: letter * 5 + x, y: y)) ? "#" : "." }.joined()
-            }.joined(separator: "\n")
-            return characters4x6[glyph] ?? "?"
-        })
+        return BlockLetters4x6.read(8) { x, y in paper.dots.contains(Point(x: x, y: y)) }
     }
 
     func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
