@@ -6,7 +6,7 @@ public final class AoC_2024_Day10 {
 
     public init(_ input: Input) throws {
         let heights: [[Int?]] = try input.wholeInput.lines.map { $0.map(\.wholeNumberValue) }
-        let grid = GridGraph(width: heights.map(\.count).max() ?? 0, height: heights.count)
+        let grid = GridGraph(covering: heights)
 
         func height(at position: GridGraph.Vertex) -> Int? {
             let row = heights[position.y]
