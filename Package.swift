@@ -26,7 +26,7 @@ private func event(
     let days = (1...lastDay).map(dayDirectory)
     let solutions = days.map { "\($0)/\($0).swift" } + additionalSources
     let tests = days.map { "\($0)/\($0)Tests.swift" }
-    let inputs = (1...(lastInputDay ?? lastDay)).map { "\(dayDirectory($0))/\(year)_day\($0).txt" }
+    let inputs = (1...(lastInputDay ?? lastDay)).map(dayDirectory).map { "\($0)/\($0).txt" }
     let statements = days.flatMap { ["\($0)/Part1.md", "\($0)/Part2.md"] }.filter {
         FileManager.default.fileExists(atPath: eventDirectory.appendingPathComponent($0).path)
     }
