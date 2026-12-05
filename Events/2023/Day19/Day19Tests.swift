@@ -37,6 +37,19 @@ private struct Day19 {
         #expect(problem.solvePart2() == 167_409_079_868_000)
     }
 
+    @Test
+    func unconditionalEntryAcceptsAllParts() throws {
+        let problem = try CurrentPuzzle("in{A}\n\n{x=1,m=1,a=1,s=1}")
+        #expect(problem.solvePart1() == 4)
+        #expect(problem.solvePart2() == 4000 * 4000 * 4000 * 4000)
+    }
+
+    @Test
+    func part2_thresholdOutsideTheRemainingRange() throws {
+        let problem = try CurrentPuzzle("in{x<5:next,R}\nnext{x>10:R,A}\n\n{x=1,m=1,a=1,s=1}")
+        #expect(problem.solvePart2() == 4 * 4000 * 4000 * 4000)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
