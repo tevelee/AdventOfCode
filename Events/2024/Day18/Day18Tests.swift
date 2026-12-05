@@ -50,6 +50,22 @@ private struct Day18 {
         #expect(problem.solvePart2() == "6,1")
     }
 
+    @Test
+    func bytesCanLeaveAnOpenRoute() throws {
+        let problem = try CurrentPuzzle("1,0", range: 0...1)
+        #expect(problem.solvePart2() == nil)
+    }
+
+    @Test
+    func corruptingTheEntranceCutsOffTheExit() throws {
+        let problem = try CurrentPuzzle("""
+        5,4
+        4,4
+        """, range: 4...5)
+        #expect(problem.solvePart1(limit: 2) == 0)
+        #expect(problem.solvePart2() == "4,4")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

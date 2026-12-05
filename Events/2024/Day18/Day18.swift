@@ -1,68 +1,42 @@
+import Algorithms
 import Graphs
 import Utils
 
 public final class AoC_2024_Day18 {
-    private typealias Position = SIMD2<Int>
-    private let range: ClosedRange<Int>
-    private let positions: [Position]
-
-    private lazy var topLeft = Position(x: range.lowerBound, y: range.lowerBound)
-    private lazy var bottomRight = Position(x: range.upperBound, y: range.upperBound)
+    private typealias Position = GridGraph.Vertex
+    private let bytes: [Position]
+    private let grid: GridGraph
+    private let offset: Int
 
     public init(_ input: Input, range: ClosedRange<Int>) throws {
-        self.range = range
-        positions = try input.wholeInput.lines.map(\.integers).map(Position.init)
+        offset = range.lowerBound
+        grid = GridGraph(width: range.count, height: range.count)
+        bytes = try input.wholeInput.lines.map { line in
+            let (x, y) = try line.integers.elements()
+            return Position(x: x - range.lowerBound, y: y - range.lowerBound)
+        }
     }
 
     public func solvePart1(limit: Int) -> Int {
-        shortestPath(limit: limit) ?? 0
+        shortestPath(after: limit) ?? 0
     }
 
     public func solvePart2() -> String? {
-        (0 ... positions.count)
-            .reversed()
-            .first { shortestPath(limit: $0) != nil }
-            .map { "\(positions[$0].x),\(positions[$0].y)" }
+        // Once the exit is cut off, each later prefix also blocks it.
+        let firstBlockingIndex = bytes.indices.partitioningIndex { shortestPath(after: $0 + 1) == nil }
+        guard firstBlockingIndex < bytes.endIndex else { return nil }
+        let byte = bytes[firstBlockingIndex]
+        return "\(byte.x + offset),\(byte.y + offset)"
     }
 
-    private func shortestPath(limit: Int) -> Int? {
-        let positions = Set(positions.prefix(limit))
-        return LazyIncidenceGraph(neighbors: { self.neighbors($0).filter { !positions.contains($0) } })
-            .shortestPath(from: topLeft, to: bottomRight, using: .dijkstra(weight: .unit))?
-            .edges
-            .count
-    }
-
-    private func neighbors(_ position: Position) -> some Sequence<Position> {
-        [
-            position.apply { $0.x += 1 },
-            position.apply { $0.x -= 1 },
-            position.apply { $0.y += 1 },
-            position.apply { $0.y -= 1 }
-        ]
-        .filter(isWithinBounds)
-    }
-
-    private func isWithinBounds(_ position: Position) -> Bool {
-        range.contains(position.x) && range.contains(position.y)
-    }
-}
-
-private extension SIMD2 {
-    func apply(block: (inout Self) -> Void) -> Self {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-}
-
-private enum Weight: EdgeProperty {
-    static let defaultValue: UInt = 0
-}
-
-private extension EdgeProperties {
-    var weight: UInt {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+    private func shortestPath(after count: Int) -> Int? {
+        let start = Position(x: 0, y: 0)
+        let exit = Position(x: grid.width - 1, y: grid.height - 1)
+        let corrupted = Set(bytes.prefix(count))
+        guard !corrupted.contains(start), !corrupted.contains(exit) else { return nil }
+        return grid.filterVertices { !corrupted.contains($0) }
+            .search(from: start, using: .bfs())
+            .first { $0.currentVertex == exit }
+            .map { Int($0.depth()) }
     }
 }
