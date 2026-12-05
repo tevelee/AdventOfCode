@@ -53,6 +53,20 @@ private struct Day23 {
         #expect(problem.solvePart2() == "co,de,ka,ta")
     }
 
+    @Test
+    func equallyLargePartiesHaveAConsistentPassword() throws {
+        let problem = try CurrentPuzzle("""
+        ta-tb
+        tb-tc
+        tc-ta
+        aa-ab
+        ab-ac
+        ac-aa
+        """)
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == "aa,ab,ac")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
