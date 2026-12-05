@@ -38,10 +38,15 @@ public final class AoC_2024_Day22 {
         return bananas.max() ?? 0
     }
 
-    private func nextSecret(after previous: Int) -> Int {
-        let first = ((previous * 64) ^ previous) % 16_777_216
-        let second = ((first / 32) ^ first) % 16_777_216
-        return ((second * 2048) ^ second) % 16_777_216
+    private func nextSecret(after initialSecret: Int) -> Int {
+        var secret = initialSecret
+        func mixAndPrune(_ value: Int) {
+            secret = (secret ^ value) % 16_777_216
+        }
+        mixAndPrune(secret * 64)
+        mixAndPrune(secret / 32)
+        mixAndPrune(secret * 2048)
+        return secret
     }
 }
 
