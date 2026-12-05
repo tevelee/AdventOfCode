@@ -24,16 +24,21 @@ public final class AoC_2019_Day17 {
             }
         }
 
-        func route() -> [String] {
-            guard var tile = robot else { return [] }
+        func route() -> [String]? {
+            guard var tile = robot else { return nil }
+            var remaining = scaffold.subtracting([tile])
+            var departures: [GridDirection: Set<Tile>] = [:]
             var facing = heading, instructions: [String] = []
-            while true {
+            while !remaining.isEmpty {
+                guard departures[facing, default: []].insert(tile).inserted else { return nil }
                 var steps = 0
-                while scaffold.contains(tile.moved(facing)) {
+                while !remaining.isEmpty && scaffold.contains(tile.moved(facing)) {
                     tile = tile.moved(facing)
+                    remaining.remove(tile)
                     steps += 1
                 }
                 if steps > 0 { instructions.append(String(steps)) }
+                if remaining.isEmpty { break }
                 let (left, right) = facing.quarterTurns
                 if scaffold.contains(tile.moved(left)) {
                     instructions.append("L")
@@ -41,7 +46,7 @@ public final class AoC_2019_Day17 {
                 } else if scaffold.contains(tile.moved(right)) {
                     instructions.append("R")
                     facing = right
-                } else { break }
+                } else { return nil }
             }
             return instructions
         }
@@ -112,7 +117,7 @@ public final class AoC_2019_Day17 {
     }
 
     public func solvePart2() -> Int {
-        guard let functions = compress(camera.route()[...]) else { return 0 }
+        guard let route = camera.route(), let functions = compress(route[...]) else { return 0 }
         var vacuum = IntcodeComputer(program)
         vacuum[0] = 2
         let bytes = movementInput(main: functions[0], a: functions[1], b: functions[2], c: functions[3], video: false)
