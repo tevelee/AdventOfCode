@@ -39,8 +39,11 @@ private struct Hand: Comparable {
     }
 
     static func < (lhs: Hand, rhs: Hand) -> Bool {
-        if lhs.category != rhs.category { return lhs.category.rawValue < rhs.category.rawValue }
-        return lhs.cards.lexicographicallyPrecedes(rhs.cards)
+        if lhs.category == rhs.category {
+            lhs.cards.lexicographicallyPrecedes(rhs.cards)
+        } else {
+            lhs.category.rawValue < rhs.category.rawValue
+        }
     }
 
     enum Category: Int {
