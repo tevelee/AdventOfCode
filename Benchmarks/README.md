@@ -1,12 +1,21 @@
 # Puzzle benchmarks
 
-Run one puzzle from the package root while working on its solution.
+## Run in Xcode
+
+Open `Package.swift`, select the **Benchmarks** scheme and **My Mac**, then press **⌘R**. The full suite prints its percentile tables in the debug console (**⇧⌘Y**).
+
+To run one day, open **Product → Scheme → Edit Scheme → Run → Arguments**. Under **Environment Variables**, enable `AOC_BENCHMARK_FILTER` and enter a pattern such as `2021 Day 6 .*` as the value, without quotes. Uncheck it to run the full suite again.
+
+## Run in Terminal
+
+From the package root, run the entire suite or filter by puzzle.
 
 ```sh
+swift package benchmark
 swift package benchmark run --filter '2021 Day 6 .*'
 ```
 
-Ordo One’s Benchmark builds the `Puzzles` target in Release mode and reports wall-clock percentiles. Use the P50 column for the median. Run `swift package benchmark` for all implemented puzzles or `swift package benchmark list` to see the cases. [Benchmark documentation](https://github.com/ordo-one/benchmark)
+Use `swift package benchmark list` to see the cases. To run with the same compiler and macOS SDK as the Xcode scheme, use `xcrun --sdk macosx --toolchain XcodeDefault swift package benchmark`. The plugin builds in Release mode and reports wall-clock percentiles. The P50 column is the median. [Ordo One’s Benchmark documentation](https://github.com/ordo-one/benchmark)
 
 The [M4 Pro results](M4-Pro.md) include initialization and every scored part. Each row gives its time unit and sample count.
 
