@@ -21,6 +21,12 @@ private struct Day17 {
         #expect(problem.solvePart2() == 1_514_285_714_288)
     }
 
+    @Test
+    func jetsCanLeaveAnOpenShaftToTheFloor() throws {
+        let problem = try CurrentPuzzle("<")
+        #expect(problem.solvePart2() == 2_200_000_000_000)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
