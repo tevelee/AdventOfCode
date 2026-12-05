@@ -27,10 +27,10 @@ public final class AoC_2021_Day18 {
 
     public func solvePart2() async throws -> Int {
         let values = try await lines.compactMap { Self.parse(line: $0) }.collect()
-        return product(values, values)
+        return product(values.indices, values.indices)
             .lazy
             .filter { $0 != $1 }
-            .map(add)
+            .map { self.add(left: values[$0], right: values[$1]) }
             .map(\.magnitude)
             .max()!
     }
