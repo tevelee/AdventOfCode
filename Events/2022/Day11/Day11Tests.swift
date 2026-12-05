@@ -47,6 +47,55 @@ private struct Day11 {
         #expect(problem.solvePart2() == 2_713_310_158)
     }
 
+    @Test
+    func reliefPreservesWorryForLaterDivision() throws {
+        let notes: Input = """
+        Monkey 0:
+          Starting items: 30
+          Operation: new = old + 0
+          Test: divisible by 2
+            If true: throw to monkey 1
+            If false: throw to monkey 2
+
+        Monkey 1:
+          Starting items: 1
+          Operation: new = old + 0
+          Test: divisible by 2
+            If true: throw to monkey 0
+            If false: throw to monkey 0
+
+        Monkey 2:
+          Starting items: 1
+          Operation: new = old + 0
+          Test: divisible by 2
+            If true: throw to monkey 1
+            If false: throw to monkey 1
+        """
+        let problem = try CurrentPuzzle(notes)
+        #expect(problem.solvePart1() == 3_248)
+    }
+
+    @Test
+    func monkeyInspectsItemThrownBackToItself() throws {
+        let notes: Input = """
+        Monkey 1:
+          Starting items:
+          Operation: new = old + 0
+          Test: divisible by 2
+            If true: throw to monkey 0
+            If false: throw to monkey 0
+
+        Monkey 0:
+          Starting items: 5
+          Operation: new = old + 0
+          Test: divisible by 2
+            If true: throw to monkey 1
+            If false: throw to monkey 0
+        """
+        let problem = try CurrentPuzzle(notes)
+        #expect(problem.solvePart1() == 420)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
