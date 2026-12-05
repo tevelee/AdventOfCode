@@ -14,7 +14,7 @@ public final class AoC_2022_Day22 {
         instructions = try .init(from: instructionsInput)
     }
 
-    private lazy var initialState = State(tile: map.topLeft, facing: .right)
+    private lazy var initialState = State(tile: map.startingTile, facing: .right)
 
     public func solvePart1() -> Int {
         solve(with: WrapAround(on: map))
@@ -32,16 +32,16 @@ public final class AoC_2022_Day22 {
 private struct Position: Hashable, CustomStringConvertible {
     var row, column: Int
 
-    func neighborPosition(in direction: Direction) -> Position {
+    func neighborPosition(in direction: Direction, distance: Int = 1) -> Position {
         switch direction {
         case .left:
-            return Position(row: row, column: column - 1)
+            return Position(row: row, column: column - distance)
         case .right:
-            return Position(row: row, column: column + 1)
+            return Position(row: row, column: column + distance)
         case .up:
-            return Position(row: row - 1, column: column)
+            return Position(row: row - distance, column: column)
         case .down:
-            return Position(row: row + 1, column: column)
+            return Position(row: row + distance, column: column)
         }
     }
 
@@ -108,204 +108,138 @@ private struct WrapAround: MovingStrategy {
 
 private struct Cube: MovingStrategy {
     private let map: Map
-    private let size: Int
-    private let sides: [Position: (side: Side, topEdge: Character)]
-
-    private enum Side: String, CaseIterable {
-        case front = "EBIA"
-        case back = "GDKC"
-        case top = "GFEH"
-        case bottom = "IJKL"
-        case left = "HALD"
-        case right = "FCJB"
-
-        func commonEdge(with other: Side) -> Character? {
-            Set(rawValue).intersection(Set(other.rawValue)).first
-        }
-
-        func side(in direction: Direction, topEdge: Character) -> (side: Side, commonEdge: Character, topEdge: Character) {
-            let rotations: [Direction: Int] = [
-                .up: 0,
-                .right: 1,
-                .down: 2,
-                .left: 3
-            ]
-            let currentEdges = Array(rawValue)
-            let indexOfTopEdge = currentEdges.firstIndex(of: topEdge)!
-            let commonEdgeIndex = nonNegativeModulo(of: indexOfTopEdge + rotations[direction, default: 0], by: 4)
-            let commonEdge = currentEdges[commonEdgeIndex]
-            let side = Side.allCases.first { $0 != self && $0.rawValue.contains(commonEdge) }!
-            let newEdges = Array(side.rawValue)
-            let indexOfCommonEdge = newEdges.firstIndex(of: commonEdge)!
-            let newTopIndex = nonNegativeModulo(of: indexOfCommonEdge - rotations[direction.opposite, default: 0], by: 4)
-            let newTopEdge = newEdges[newTopIndex]
-            return (side, commonEdge, newTopEdge)
-        }
-    }
+    private let edgeCrossings: [State: State]
 
     init(from map: Map) {
-        size = Int(sqrt(Double(map.numberOfTiles) / 6))
         self.map = map
-        var sides: [Position: (side: Side, topEdge: Character)] = [:]
-        Self.discoverNeighbors(of: map.topLeft.position, side: .front, topEdge: "E", on: map, size: size, into: &sides)
-        precondition(sides.count == 6)
-        self.sides = sides
-    }
+        let size = Int(sqrt(Double(map.numberOfTiles) / 6))
+        let faces = Self.foldNet(on: map, faceSize: size)
+        var crossings: [State: State] = [:]
+        for face in faces.values {
+            for exit in Direction.allCases {
+                let neighbor = faces[face.orientation.folded(toward: exit).face]!
+                let entry = neighbor.orientation.edge(toward: face.orientation.face)
+                let reversesOffset = face.orientation.edgeAxis(exit) != neighbor.orientation.edgeAxis(entry)
 
-    private static func discoverNeighbors(of position: Position,
-                                          side: Side,
-                                          topEdge: Character,
-                                          on map: Map,
-                                          size: Int,
-                                          into sides: inout [Position: (side: Side, topEdge: Character)]) {
-        guard sides[position] == nil else {
-            return
-        }
-        sides[position] = (side, topEdge)
-        discoverNeighbors(of: Position(row: position.row, column: position.column - size),
-                          in: .left,
-                          side: side,
-                          topEdge: topEdge,
-                          on: map,
-                          size: size,
-                          into: &sides)
-        discoverNeighbors(of: Position(row: position.row, column: position.column + size),
-                          in: .right,
-                          side: side,
-                          topEdge: topEdge,
-                          on: map,
-                          size: size,
-                          into: &sides)
-        discoverNeighbors(of: Position(row: position.row + size, column: position.column),
-                          in: .down,
-                          side: side,
-                          topEdge: topEdge,
-                          on: map,
-                          size: size,
-                          into: &sides)
-        discoverNeighbors(of: Position(row: position.row - size, column: position.column),
-                          in: .up,
-                          side: side,
-                          topEdge: topEdge,
-                          on: map,
-                          size: size,
-                          into: &sides)
-    }
-
-    private static func discoverNeighbors(of position: Position,
-                                          in direction: Direction,
-                                          side: Side,
-                                          topEdge: Character,
-                                          on map: Map,
-                                          size: Int,
-                                          into sides: inout [Position: (side: Side, topEdge: Character)]) {
-        if sides[position] == nil, let tile = map.tile(at: position) {
-            let (newSide, commmonEdge, newTopEdge) = side.side(in: direction, topEdge: topEdge)
-            withPuzzleTrace {
-                print("From \(side) side with top edge \(topEdge)")
-                print("Moves \(direction) through edge \(commmonEdge)")
-                print("To \(newSide) side with top edge \(newTopEdge) (where top left is at \(position))")
-                print("-")
+                for offset in 0..<size {
+                    let departure = face.position(on: exit, offset: offset, size: size)
+                    let arrivalOffset = reversesOffset ? size - 1 - offset : offset
+                    let arrival = neighbor.position(on: entry, offset: arrivalOffset, size: size)
+                    let leaving = State(tile: map.tile(at: departure)!, facing: exit)
+                    crossings[leaving] = State(tile: map.tile(at: arrival)!, facing: entry.opposite)
+                }
             }
-            discoverNeighbors(of: tile.position,
-                              side: newSide,
-                              topEdge: newTopEdge,
-                              on: map,
-                              size: size,
-                              into: &sides)
         }
+        edgeCrossings = crossings
     }
 
-    private func side(of position: Position) -> (side: Side, topEdge: Character) {
-        let row = Int(position.row / size) * size
-        let column = Int(position.column / size) * size
-        let position = Position(row: row, column: column)
-        return sides[position]!
+    private static func foldNet(on map: Map, faceSize: Int) -> [Face: PlacedFace] {
+        let first = PlacedFace(origin: map.firstTilePosition, orientation: .init(face: .front, right: .right, down: .bottom))
+        var faces = [first.orientation.face: first]
+        var pending = [first]
+        while let current = pending.popLast() {
+            for direction in Direction.allCases {
+                let origin = current.origin.neighborPosition(in: direction, distance: faceSize)
+                guard map.tile(at: origin) != nil else { continue }
+                let orientation = current.orientation.folded(toward: direction)
+                guard faces[orientation.face] == nil else { continue }
+                let neighbor = PlacedFace(origin: origin, orientation: orientation)
+                faces[orientation.face] = neighbor
+                pending.append(neighbor)
+            }
+        }
+        precondition(faces.count == 6, "A cube net must fold into six faces")
+        return faces
     }
 
     func moveForward(from state: State) -> State {
-        let position = state.tile.position
-        let side = self.side(of: position)
-        let newPosition = position.neighborPosition(in: state.facing)
-        if let tile = map.tile(at: newPosition) {
-            withPuzzleTrace {
-                let newSide = self.side(of: newPosition)
-                if side == newSide {
-                    print("Going \(state.facing) at \(newPosition)")
-                } else {
-                    let edge = side.side.commonEdge(with: newSide.side)!
-                    print("Going \(state.facing) through edge \(edge) to \(newSide.side) side at \(newPosition)")
-                }
-            }
-            return State(tile: tile, facing: state.facing)
+        let next: State
+        if let crossing = edgeCrossings[state] {
+            next = crossing
         } else {
-            let (newSide, commonEdge, _) = side.side.side(in: state.facing, topEdge: side.topEdge)
-            let storedSide = sides.first { $0.value.side == newSide }!
+            let neighbor = state.tile.position.neighborPosition(in: state.facing)
+            next = State(tile: map.tile(at: neighbor)!, facing: state.facing)
+        }
+        withPuzzleTrace { print("From \(state.tile.position) facing \(state.facing) to \(next.tile.position) facing \(next.facing)") }
+        return next
+    }
 
-            let offset: Int
-            switch state.facing {
-            case .left:
-                offset = size - 1 - position.row % size
-            case .right:
-                offset = position.row % size
-            case .up:
-                offset = position.column % size
-            case .down:
-                offset = size - 1 - position.column % size
-            }
+    private enum Face {
+        case front, back, left, right, top, bottom
 
-            let direction = self.direction(onSide: newSide, topEdge: storedSide.value.topEdge, through: commonEdge)
-            var adjustedPosition = storedSide.key // top left of new side
-            switch direction {
-            case .up:
-                adjustedPosition.row += size - 1
-                adjustedPosition.column += offset
-            case .down:
-                adjustedPosition.column += size - 1 - offset
-            case .right:
-                adjustedPosition.row += offset
-            case .left:
-                adjustedPosition.row += size - 1 - offset
-                adjustedPosition.column += size - 1
+        var opposite: Face {
+            switch self {
+            case .front: .back
+            case .back: .front
+            case .left: .right
+            case .right: .left
+            case .top: .bottom
+            case .bottom: .top
             }
-
-            withPuzzleTrace {
-                print("Going \(state.facing) through edge \(commonEdge) to \(newSide) side at \(adjustedPosition) instead of \(newPosition). Now facing \(direction)")
-            }
-            return State(tile: map.tile(at: adjustedPosition)!, facing: direction)
         }
     }
 
-    private func direction(onSide side: Side, topEdge: Character, through commonEdge: Character) -> Direction {
-        var direction = Direction.down
-        let currentEdges = Array(side.rawValue)
-        let indexOfTopEdge = currentEdges.firstIndex(of: topEdge)!
-        var offset = 0
-        while currentEdges[nonNegativeModulo(of: indexOfTopEdge + offset, by: 4)] != commonEdge {
-            offset += 1
-            direction.apply(rotation: .clockwise)
+    // Which cube faces point outward, to the right, and down on the flat map.
+    private struct Orientation {
+        let face, right, down: Face
+
+        func folded(toward edge: Direction) -> Self {
+            switch edge {
+            case .right: Self(face: right, right: face.opposite, down: down)
+            case .left: Self(face: right.opposite, right: face, down: down)
+            case .down: Self(face: down, right: right, down: face.opposite)
+            case .up: Self(face: down.opposite, right: right, down: face)
+            }
         }
-        return direction
+
+        func edge(toward neighbor: Face) -> Direction {
+            Direction.allCases.first { folded(toward: $0).face == neighbor }!
+        }
+
+        // Offsets increase left to right on a horizontal edge and top to bottom on a vertical one.
+        func edgeAxis(_ edge: Direction) -> Face {
+            switch edge {
+            case .up, .down: right
+            case .left, .right: down
+            }
+        }
+    }
+
+    private struct PlacedFace {
+        let origin: Position
+        let orientation: Orientation
+
+        func position(on edge: Direction, offset: Int, size: Int) -> Position {
+            switch edge {
+            case .up: Position(row: origin.row, column: origin.column + offset)
+            case .down: Position(row: origin.row + size - 1, column: origin.column + offset)
+            case .left: Position(row: origin.row + offset, column: origin.column)
+            case .right: Position(row: origin.row + offset, column: origin.column + size - 1)
+            }
+        }
     }
 }
 
 private struct Map {
     private let tiles: [Position: Tile]
-    var topLeft: Tile
+    let startingTile: Tile
+    let firstTilePosition: Position
 
     var numberOfTiles: Int { tiles.count }
 
     init(from lines: [String]) throws {
         var tiles: [Position: Tile] = [:]
-        var topLeft: Tile?
+        var startingTile: Tile?
+        var firstTilePosition: Position?
         for (row, line) in lines.enumerated() {
             for (column, character) in line.enumerated() where !character.isWhitespace {
                 let position = Position(row: row, column: column)
+                if firstTilePosition == nil { firstTilePosition = position }
                 if character == "." {
                     let tile = Tile(position: position, isWall: false)
                     tiles[position] = tile
-                    if topLeft == nil {
-                        topLeft = tile
+                    if startingTile == nil {
+                        startingTile = tile
                     }
                 } else if character == "#" {
                     let tile = Tile(position: position, isWall: true)
@@ -316,10 +250,11 @@ private struct Map {
             }
         }
         self.tiles = tiles
-        guard let topLeft else {
+        guard let startingTile, let firstTilePosition else {
             throw ParseError()
         }
-        self.topLeft = topLeft
+        self.startingTile = startingTile
+        self.firstTilePosition = firstTilePosition
     }
 
     func tile(at position: Position) -> Tile? {
