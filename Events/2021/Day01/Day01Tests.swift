@@ -30,6 +30,14 @@ private struct Day1 {
         #expect(try await problem.solvePart2() == 5)
     }
 
+    @Test
+    func increasingWindowsWhenSecondDepthExceedsFourth() async throws {
+        let problem = CurrentPuzzle("1\n4\n10\n3")
+        #expect(try await problem.solvePart2_lazy() == 1)
+        #expect(try await problem.solvePart2_imperative() == 1)
+        #expect(try await problem.solvePart2_functional() == 1)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
