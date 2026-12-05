@@ -289,4 +289,21 @@ public let characters4x6: [String: Character] = [
         ....
         """,
 
-    ].flipped
+    ].flipped.merging([
+        """
+        ..##
+        ...#
+        ...#
+        ...#
+        #..#
+        .##.
+        """: "J",
+        """
+        .###
+        #...
+        #...
+        .##.
+        ...#
+        ###.
+        """: "S",
+    ]) { existing, _ in existing }

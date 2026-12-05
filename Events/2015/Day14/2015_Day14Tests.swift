@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2015_Day14
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day14 {
     private let example: Input = """
     Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.

@@ -4,7 +4,6 @@ import Testing
 
 private typealias CurrentPuzzle = AoC_2016_Day25
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day25 {
     @Test
     func repeatingClockSignal() throws {
@@ -14,6 +13,20 @@ private struct Day25 {
         jnz 1 -2
         """)
         #expect(problem.solvePart1() == 1)
+    }
+
+    @Test
+    func silentLoopsDoNotProduceAClockSignal() throws {
+        let problem = try CurrentPuzzle("""
+        cpy a b
+        dec b
+        jnz b 2
+        jnz 1 0
+        out 0
+        out 1
+        jnz 1 -2
+        """)
+        #expect(problem.solvePart1() == 2)
     }
 
     @Test(.tags(.live))
