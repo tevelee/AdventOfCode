@@ -1,98 +1,78 @@
-import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day11 {
-    private let startingMonkeys: [Monkey]
+    private let monkeys: [Monkey]
 
     public init(_ input: Input) throws {
-        startingMonkeys = try input.wholeInput.paragraphs.map { try Self.parse(string: $0.joined(separator: "\n")) }
+        monkeys = try input.wholeInput.paragraphs.map { try Monkey(notes: $0.joined(separator: "\n")) }
+            .sorted { $0.number < $1.number }
+        guard monkeys.enumerated().allSatisfy({ index, monkey in
+            monkey.number == index && monkeys.indices.contains(monkey.ifDivisible) && monkeys.indices.contains(monkey.otherwise)
+        }) else { throw ParseError() }
     }
 
     public func solvePart1() -> Int {
-        run(rounds: 20) { Int($0 / 3) }
+        monkeyBusiness(after: 20) { $0 / 3 }
     }
 
     public func solvePart2() -> Int {
-        run(rounds: 10_000) { $0 }
+        let commonMultiple = monkeys.lowestCommonMultiple(of: \.divisor)
+        return monkeyBusiness(after: 10_000) { $0 % commonMultiple }
     }
 
-    private func run(rounds: Int, rule: (Int) -> Int) -> Int {
-        var monkeys = startingMonkeys
-        let commonDivisor = monkeys.map(\.divisor).product()
-        for _ in 1...rounds {
-            for index in monkeys.indices {
-                let monkey = monkeys[index]
-                for item in monkey.items {
-                    let worryLevel = rule(monkey.operation(item)) % commonDivisor
-                    let recipient = monkey.throwToMonkey(worryLevel)
-                    monkeys[recipient].items.append(worryLevel)
+    private func monkeyBusiness(after rounds: Int, manageWorry: (Int) -> Int) -> Int {
+        var items = monkeys.map(\.startingItems)
+        var inspections = Array(repeating: 0, count: monkeys.count)
+        for _ in 0..<rounds {
+            for (index, monkey) in monkeys.enumerated() {
+                var inspected = 0
+                while inspected < items[index].count {
+                    let worry = manageWorry(monkey.inspect(items[index][inspected]))
+                    let recipient = worry.isMultiple(of: monkey.divisor) ? monkey.ifDivisible : monkey.otherwise
+                    items[recipient].append(worry)
+                    inspected += 1
                 }
-                monkeys[index].numberOfInspectedItems += monkey.items.count
-                monkeys[index].items.removeAll()
+                inspections[index] += inspected
+                items[index].removeAll(keepingCapacity: true)
             }
         }
-        return monkeys.map(\.numberOfInspectedItems).max(count: 2).product()
+        return inspections.max(count: 2).product()
     }
 
-    private static func parse(string: String) throws -> Monkey {
-        let regex = #/
-        Monkey\ (?<monkey>\d+):\
-        \ \ Starting\ items:\ (?<items>.*)\
-        \ \ Operation:\ new\ =\ (?<lhs>.*)\ (?<operation>.)\ (?<rhs>.*)\
-        \ \ Test:\ divisible\ by\ (?<divisor>\d+)\
-        \ \ \ \ If\ true:\ throw\ to\ monkey\ (?<true>\d+)\
-        \ \ \ \ If\ false:\ throw\ to\ monkey\ (?<false>\d+)
-        /#
-        guard let output = string.wholeMatch(of: regex)?.output,
-              let operation = Operation(output.operation),
-              let index = Int(output.monkey),
-              let divisor = Int(output.divisor),
-              let trueMonkey = Int(output.true),
-              let falseMonkey = Int(output.false) else {
-            throw ParseError()
-        }
-        return Monkey(index: index,
-                      items: output.items.split(separator: ", ").map(String.init).compactMap(Int.init),
-                      divisor: divisor,
-                      operation: {
-                        operation.perform(Int(output.lhs) ?? $0,
-                                          Int(output.rhs) ?? $0)
-                      },
-                      throwToMonkey: {
-                        $0.isMultiple(of: divisor) ? trueMonkey : falseMonkey
-                      })
-    }
-}
+    private struct Monkey {
+        let number: Int
+        let startingItems: [Int]
+        let inspect: (Int) -> Int
+        let divisor: Int
+        let ifDivisible: Int
+        let otherwise: Int
 
-private struct ParseError: Error {}
-
-private struct Monkey {
-    let index: Int
-    var items: [Int]
-    var numberOfInspectedItems: Int = 0
-    var divisor: Int
-    let operation: (Int) -> Int
-    let throwToMonkey: (Int) -> Int
-}
-
-private struct Operation: Sendable {
-    let sign: String
-    let perform: @Sendable (Int, Int) -> Int
-
-    static let addition = Operation(sign: "+") { $0 + $1 }
-    static let multiplication = Operation(sign: "*") { $0 * $1 }
-}
-
-private extension Operation {
-    init?(_ rawValue: some StringProtocol) {
-        switch rawValue {
-        case "+":
-            self = .addition
-        case "*":
-            self = .multiplication
-        default:
-            return nil
+        init(notes: String) throws {
+            let pattern = #/
+            Monkey\ (?<number>\d+):\
+            \ \ Starting\ items:\ ?(?<items>.*)\
+            \ \ Operation:\ new\ =\ (?<lhs>old|\d+)\ (?<operation>[+*])\ (?<rhs>old|\d+)\
+            \ \ Test:\ divisible\ by\ (?<divisor>\d+)\
+            \ \ \ \ If\ true:\ throw\ to\ monkey\ (?<true>\d+)\
+            \ \ \ \ If\ false:\ throw\ to\ monkey\ (?<false>\d+)
+            /#
+            guard let match = notes.wholeMatch(of: pattern), let number = Int(match.number),
+                  let divisor = Int(match.divisor), divisor > 0,
+                  let ifDivisible = Int(match.true), let otherwise = Int(match.false) else { throw ParseError() }
+            self.number = number
+            self.divisor = divisor
+            self.ifDivisible = ifDivisible
+            self.otherwise = otherwise
+            startingItems = match.items.split(separator: ", ").compactMap { Int($0) }
+            let left = Int(match.lhs)
+            let right = Int(match.rhs)
+            if match.operation == "+" {
+                inspect = { old in (left ?? old) + (right ?? old) }
+            } else {
+                inspect = { old in (left ?? old) * (right ?? old) }
+            }
         }
     }
 
+    private struct ParseError: Error {}
 }
