@@ -52,22 +52,21 @@ private struct Keypad {
     private init(_ layout: [String]) {
         let keys = layout.map(Array.init)
         let grid = GridGraph(width: keys[0].count, height: keys.count)
-        let keypad = grid.filterVertices { keys[$0.y][$0.x] != " " }
+        let keypad = grid.filterVertices { keys[$0.y][$0.x] != " " }.memoized()
         var routes: [Transition: [[Transition]]] = [:]
-        for from in keypad.vertices() {
-            var paths: [GridGraph.Vertex: [[Character]]] = [from: [[]]]
-            for visit in keypad.search(from: from, using: .bfs()) {
-                let key = visit.currentVertex
-                let commands = paths[key]!
-                let transition = Transition(from: keys[from.y][from.x], to: keys[key.y][key.x])
-                routes[transition] = commands.map { Transition.typing($0 + ["A"]) }
-
-                // Reaching the next BFS layer extends each route by one shortest move.
-                let nextDepth = visit.depth() + 1
-                for edge in keypad.outgoingEdges(of: key) {
-                    guard visit.depth(of: edge.destination) == .reachable(depth: nextDepth) else { continue }
-                    let arrow = Self.arrow(for: edge)
-                    paths[edge.destination, default: []].append(contentsOf: commands.map { $0 + [arrow] })
+        for to in keypad.vertices() {
+            let shortestMoves = shortestPathGraph(
+                distancesToGoal: keypad.unweightedDistances(from: to),
+                neighbors: keypad.successors(of:)
+            ).memoized()
+            for from in keypad.vertices() {
+                let transition = Transition(from: keys[from.y][from.x], to: keys[to.y][to.x])
+                if from == to {
+                    routes[transition] = [Transition.typing("A")]
+                } else {
+                    routes[transition] = shortestMoves.allPaths(from: from, to: to).map { route in
+                        Transition.typing(route.edges.map(Self.arrow) + ["A"])
+                    }
                 }
             }
         }
@@ -83,7 +82,7 @@ private struct Keypad {
         }
     }
 
-    private static func arrow(for edge: GridGraph.Edge) -> Character {
+    private static func arrow(for edge: SimpleEdge<GridGraph.Vertex>) -> Character {
         switch (edge.destination.x - edge.source.x, edge.destination.y - edge.source.y) {
         case (1, 0): ">"
         case (-1, 0): "<"
