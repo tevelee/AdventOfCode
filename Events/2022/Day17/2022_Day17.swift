@@ -72,7 +72,7 @@ private struct ChamberRow: Hashable {
     }
 }
 
-private struct Chamber {
+private struct Chamber: ~Copyable {
     private let jets: [Int]
     private var nextJet = 0
     private var nextShape = 0
