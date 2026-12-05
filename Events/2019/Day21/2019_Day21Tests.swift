@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day21
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day21 {
     // The fixture reads until WALK (W) or RUN (U), then emits a distinct non-ASCII damage report.
     private let modeProbe: Input = "3,40,1008,40,87,41,1005,41,19,1008,40,85,41,1005,41,22,1105,1,0,104,300,99,104,400,99"
