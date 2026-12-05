@@ -25,7 +25,7 @@ public final class AoC_2022_Day14 {
             }
         }
         self.rocks = rocks
-        deepestRock = rocks.map(\.y).max() ?? source.y
+        deepestRock = rocks.maxValue(of: \.y) ?? source.y
     }
 
     public func solvePart1() -> Int {
