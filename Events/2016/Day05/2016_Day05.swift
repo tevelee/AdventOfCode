@@ -15,10 +15,10 @@ public final class AoC_2016_Day5 {
             let position = Int(hit.sixth)
             if positional {
                 guard position < 8, letters[position] == UInt8(ascii: "_") else { return }
-                letters[position] = PuzzleMD5.hexDigits[Int(hit.seventh)]
+                letters[position] = PuzzleMD5.hexadecimalDigit(hit.seventh)
             } else {
                 guard filled < 8 else { return }
-                letters[filled] = PuzzleMD5.hexDigits[position]
+                letters[filled] = PuzzleMD5.hexadecimalDigit(hit.sixth)
             }
             filled += 1
         }
