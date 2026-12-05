@@ -29,7 +29,7 @@ public final class AoC_2016_Day21 {
             case let .swapLetters(a, b): result = word.map { $0 == a ? b : ($0 == b ? a : $0) }
             case let .rotate(steps):
                 guard !word.isEmpty else { return word }
-                let split = nonNegativeModulo(-steps, word.count)
+                let split = nonNegativeModulo(of: -steps, by: word.count)
                 result = Array(word[split...] + word[..<split])
             case let .rotateAround(letter):
                 guard let index = word.firstIndex(of: letter) else { return word }
