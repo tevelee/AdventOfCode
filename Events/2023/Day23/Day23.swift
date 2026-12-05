@@ -40,22 +40,35 @@ public final class AoC_2023_Day23 {
                     current = next
                     length += 1
                 }
-            }
+            }.sorted { $0.length > $1.length }
         }
 
-        // Every hike must take the final corridor if it is the only way to the exit.
         let finish = index[exit]!
-        let approaches = corridors.indices.flatMap { origin in
-            corridors[origin].filter { $0.destination == finish }.map { (origin, $0.length) }
-        }
-        let (goal, finalDistance) = approaches.count == 1 ? approaches[0] : (finish, 0)
         var visited = Array(repeating: false, count: junctions.count)
         var longest = 0
+
+        // A dry trail can be walked in both directions. A simple hike uses at
+        // most two corridors per junction, and just one at each endpoint.
+        // Add the longest available corridors at each and count each edge once.
+        func remainingDistanceBound(from start: Int) -> Int {
+            var total = 0
+            for junction in corridors.indices where !visited[junction] {
+                var available = (junction == start || junction == finish) ? 1 : 2
+                for corridor in corridors[junction] where !visited[corridor.destination] {
+                    total += corridor.length
+                    available -= 1
+                    if available == 0 { break }
+                }
+            }
+            return total / 2
+        }
+
         func hike(from junction: Int, distance: Int) {
-            if junction == goal {
-                longest = max(longest, distance + finalDistance)
+            if junction == finish {
+                longest = max(longest, distance)
                 return
             }
+            if !respectingSlopes && distance + remainingDistanceBound(from: junction) <= longest { return }
             visited[junction] = true
             for corridor in corridors[junction] where !visited[corridor.destination] {
                 hike(from: corridor.destination, distance: distance + corridor.length)
