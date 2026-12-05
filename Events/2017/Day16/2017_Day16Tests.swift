@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2017_Day16
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day16 {
     private let dance: Input = "s1,x3/4,pe/b"
 
