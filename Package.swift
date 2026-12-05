@@ -128,7 +128,8 @@ let package = Package(
             name: "Puzzles",
             dependencies: [
                 .product(name: "Benchmark", package: "benchmark"),
-                "Utils", "AoC-2020", "AoC-2021", "AoC-2022", "AoC-2023", "AoC-2024", "AoC-2025", "AoC-2026",
+                "Utils", "AoC-2015", "AoC-2016", "AoC-2017", "AoC-2018", "AoC-2019", "AoC-2020",
+                "AoC-2021", "AoC-2022", "AoC-2023", "AoC-2024", "AoC-2025", "AoC-2026",
             ],
             path: "Benchmarks/Puzzles",
             plugins: [.plugin(name: "BenchmarkPlugin", package: "benchmark")]
