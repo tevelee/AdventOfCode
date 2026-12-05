@@ -67,9 +67,9 @@ private let eventTargets = [
     event(2026, through: 4, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms),
     event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil),
     event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
-    event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"], swiftSettings: lapack),
+    event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack),
     (2020...2022).reversed().flatMap { year in
-        event(year, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"])
+        event(year, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["\(year)_Imports.swift"])
     },
     (2015...2019).reversed().flatMap { year in
         event(year, through: 25)
