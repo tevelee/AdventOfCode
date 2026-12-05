@@ -29,6 +29,19 @@ private struct Day5 {
         #expect(problem.solvePart2() == "MCD")
     }
 
+    @Test
+    func movingCratesOntoTheirOwnStackPreservesTheirOrder() throws {
+        let problem = try CurrentPuzzle("""
+        [A]
+        [B]
+         1
+
+        move 2 from 1 to 1
+        """)
+        #expect(problem.solvePart1() == "A")
+        #expect(problem.solvePart2() == "A")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
