@@ -120,8 +120,8 @@ private enum Operand {
 
     func value(registers: Registers) -> Int {
         switch self {
-            case .value(let value): return Int(value)
-            case .register(let keyPath): return registers[keyPath: keyPath]
+            case .value(let value): Int(value)
+            case .register(let keyPath): registers[keyPath: keyPath]
         }
     }
 }
