@@ -1,6 +1,6 @@
 
 public final class AoC_2021_Day7 {
-    let positions: [Int]
+    private let positions: [Int]
 
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
@@ -19,22 +19,21 @@ public final class AoC_2021_Day7 {
     }
 
     public func solvePart1() -> Int {
-        solve { $0 }
+        guard !positions.isEmpty else { return 0 }
+        let median = positions.sorted()[positions.count / 2]
+        return positions.sum { abs(median - $0) }
     }
 
     public func solvePart2() -> Int {
-        solve { n in
-            n * (n + 1) / 2
-        }
-    }
-
-    private func solve(transform: (Int) -> Int) -> Int {
-        (1 ..< positions.count)
-            .map { destination in
-                positions
-                    .map { abs(destination - $0) }
-                    .sum(of: transform)
+        guard !positions.isEmpty else { return 0 }
+        // The minimum triangular fuel cost lies at one of the integers bracketing the mean.
+        let (mean, remainder) = positions.sum().quotientAndRemainder(dividingBy: positions.count)
+        func fuel(to destination: Int) -> Int {
+            positions.sum { position in
+                let distance = abs(position - destination)
+                return distance * (distance + 1) / 2
             }
-            .min()!
+        }
+        return min(fuel(to: mean), fuel(to: mean + remainder.signum()))
     }
 }
