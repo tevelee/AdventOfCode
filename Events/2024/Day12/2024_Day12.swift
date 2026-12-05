@@ -6,7 +6,7 @@ public final class AoC_2024_Day12 {
 
     public init(_ input: Input) throws {
         let garden: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        let grid = GridGraph(width: garden.map(\.count).max() ?? 0, height: garden.count)
+        let grid = GridGraph(covering: garden)
 
         func plant(at plot: Plot) -> Character? {
             garden[plot.y][safe: plot.x]
