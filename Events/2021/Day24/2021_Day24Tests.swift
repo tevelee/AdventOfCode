@@ -60,6 +60,28 @@ private struct Day24 {
         #expect(problem.run(inputDigits: [])["x"] == 1)
     }
 
+    @Test
+    func pairedDigitsMustBothStayBetweenOneAndNine() throws {
+        // The first block pushes w + 2. The second requires its input to equal that value minus 5.
+        let program: Input = """
+        inp w
+        div z 1
+        add y w
+        add y 2
+        add z y
+        inp w
+        add x z
+        div z 26
+        add x -5
+        eql x w
+        eql x 0
+        add z x
+        """
+        let problem = try CurrentPuzzle(program)
+        #expect(problem.solvePart1() == 96)
+        #expect(problem.solvePart2() == 41)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
