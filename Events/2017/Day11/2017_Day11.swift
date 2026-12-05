@@ -28,5 +28,5 @@ public final class AoC_2017_Day11 {
 }
 
 private extension SIMD3<Int> {
-    var hexDistance: Int { max(abs(x), abs(y), abs(z)) }
+    var hexDistance: Int { Swift.max(abs(x), abs(y), abs(z)) }
 }
