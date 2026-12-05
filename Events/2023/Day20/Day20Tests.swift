@@ -29,6 +29,19 @@ private struct Day20 {
         #expect(problem.solvePart1() == 11_687_500)
     }
 
+    @Test
+    func part1_eachRunCountsItsOwnPulses() throws {
+        let problem = try CurrentPuzzle("broadcaster -> a\n%a -> out")
+        #expect(problem.solvePart1() == 1_250_000)
+        #expect(problem.solvePart1() == 1_250_000)
+    }
+
+    @Test
+    func part1_onlyLowPulses() throws {
+        let problem = try CurrentPuzzle("broadcaster -> out")
+        #expect(problem.solvePart1() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
