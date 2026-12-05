@@ -62,18 +62,40 @@ private func event(
     ]
 }
 
-private let eventTargets = [
-    event(2026, through: 6, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]),
-    event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil),
-    event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
-    event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack),
-    (2020...2022).reversed().flatMap { year in
-        event(year, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["\(year)_Imports.swift"])
-    },
-    (2015...2019).reversed().flatMap { year in
-        event(year, through: 25)
-    },
-].flatMap { $0 }
+// FetchEvents advances this inventory after it writes a day's files.
+private let registeredDays = [
+    // Begin puzzle days
+    2015: 25,
+    2016: 25,
+    2017: 25,
+    2018: 25,
+    2019: 25,
+    2020: 25,
+    2021: 25,
+    2022: 25,
+    2023: 25,
+    2024: 25,
+    2025: 12,
+    2026: 6,
+    // End puzzle days
+]
+
+private let eventTargets = registeredDays.sorted { $0.key > $1.key }.flatMap { year, day -> [Target] in
+    switch year {
+    case 2026:
+        return event(year, through: day, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")])
+    case 2025:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil)
+    case 2024:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack)
+    case 2023:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2023_Imports.swift"], swiftSettings: lapack)
+    case 2020...2022:
+        return event(year, through: day, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["\(year)_Imports.swift"])
+    default:
+        return event(year, through: day)
+    }
+}
 
 let package = Package(
     name: "AdventOfCode",

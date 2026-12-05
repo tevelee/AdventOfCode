@@ -64,7 +64,7 @@ private struct FetchEventsTests {
             let website = EventWebsite { request in response(try #require(request.url), status, "text/html", body) }
             await #expect(throws: EventWebsite.FetchError.self) { try await command.fetchEvents(from: website) }
         }
-        let id = FetchEvents.ID(year: 2026, day: 1)
+        let id = PuzzleDay(year: 2026, day: 1)
         let login = EventWebsite { request in response(try #require(request.url), 400, "text/plain", "Please log in to get your puzzle input.") }
         await #expect(throws: EventWebsite.FetchError.invalidSession) { try await login.fetch(.input, for: id) }
         let html = EventWebsite { request in response(try #require(request.url), 200, "text/html", "<html>Sign in</html>") }
