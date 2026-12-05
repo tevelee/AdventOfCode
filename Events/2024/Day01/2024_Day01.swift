@@ -1,5 +1,4 @@
 import Utils
-import RegexBuilder
 
 public final class AoC_2024_Day1 {
     private let left: [Int]
@@ -18,7 +17,7 @@ public final class AoC_2024_Day1 {
     }
 
     public func solvePart2() -> Int {
-        let frequencies = right.grouped(by: \.self).mapValues(\.count)
+        let frequencies = right.frequencies()
         return left.sum { frequencies[$0, default: 0] * $0 }
     }
 }
