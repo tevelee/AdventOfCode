@@ -42,7 +42,7 @@ private struct Rope {
 
     init(size: Int, at position: Position = Position(x: 0, y: 0)) throws {
         guard size >= 1 else {
-            throw ParseError()
+            throw ParseError("A rope needs at least one tail knot")
         }
         positions = Array(repeating: position, count: size + 1)
     }
@@ -91,8 +91,6 @@ private struct Position: Hashable, CustomStringConvertible {
     }
 }
 
-private struct ParseError: Error {}
-
 private func parse(line: String) throws -> (direction: Direction, steps: Int) {
     let regex = Regex {
         TryCapture {
@@ -109,7 +107,7 @@ private func parse(line: String) throws -> (direction: Direction, steps: Int) {
         Capture(.integer)
     }
     guard let output = line.wholeMatch(of: regex)?.output else {
-        throw ParseError()
+        throw ParseError("Invalid rope motion: \(line)")
     }
     return (direction: output.1, steps: output.2)
 }

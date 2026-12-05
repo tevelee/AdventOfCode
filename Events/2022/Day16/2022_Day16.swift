@@ -83,11 +83,9 @@ private struct Valve {
 
     init(_ line: String) throws {
         guard let output = line.wholeMatch(of: /Valve (?<name>\w+) has flow rate=(?<rate>\d+); (tunnels lead to valves|tunnel leads to valve) (?<connections>.*)/)?.output,
-              let rate = Int(output.rate) else { throw ParseError() }
+              let rate = Int(output.rate) else { throw ParseError("Invalid valve description: \(line)") }
         name = String(output.name)
         flowRate = rate
         connections = output.connections.split(separator: ", ").map(String.init)
     }
 }
-
-private struct ParseError: Error {}

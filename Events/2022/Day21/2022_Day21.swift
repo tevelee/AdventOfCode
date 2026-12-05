@@ -35,7 +35,7 @@ private func parseEntries(_ lines: some Sequence<String>) throws -> [String: Ent
             let name = String(output.name)
             entries[name] = .operation(name: name, operation: operation, lhs: String(output.lhs), rhs: String(output.rhs))
         } else {
-            throw ParseError()
+            throw ParseError("Invalid monkey job: \(line)")
         }
     }
     return entries
@@ -51,11 +51,9 @@ private func parseNode(from entries: [String: Entry], origin: String) throws -> 
                               lhs: parseNode(from: entries, origin: lhs),
                               rhs: parseNode(from: entries, origin: rhs))
     default:
-        throw ParseError()
+        throw ParseError("Unknown monkey: \(origin)")
     }
 }
-
-private struct ParseError: Error {}
 
 private enum Entry {
     case number(name: String, value: Int)
@@ -80,7 +78,7 @@ private extension Operation {
         case "-": self = .subtraction
         case "*": self = .multiplication
         case "/": self = .division
-        default: throw ParseError()
+        default: throw ParseError("Unknown arithmetic operation: \(character)")
         }
     }
 }
