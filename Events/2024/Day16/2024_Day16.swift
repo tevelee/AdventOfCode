@@ -47,12 +47,8 @@ public final class AoC_2024_Day16 {
     public func solvePart2() -> Int {
         guard let best = bestScore else { return 0 }
         let bestFinishes = finishes.filter { scores[$0] == best }
-        let optimalMoves = LazyIncidenceGraph { [scores] (reindeer: Reindeer) -> [Reindeer] in
-            guard let targetScore = scores[reindeer] else { return [] }
-            return reindeer.previousMoves.filter { previous in
-                guard let score = scores[previous] else { return false }
-                return score + previous.cost(to: reindeer) == targetScore
-            }
+        let optimalMoves = shortestPathGraph(distancesToGoal: scores, neighbors: \.previousMoves) { current, previous in
+            previous.cost(to: current)
         }
         let optimal = optimalMoves.reachableVertices(fromAnyOf: bestFinishes)
         return Set(optimal.map(\.position)).count
