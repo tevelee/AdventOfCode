@@ -37,7 +37,7 @@ public final class AoC_2021_Day9 {
             return next < 9 && next > self.height(at: edge.source)
         }
         let sizes = lowPoints.filter { height(at: $0) < 9 }.map { point in
-            uphill.search(from: point, using: .bfs()).count { _ in true }
+            uphill.reachableVertices(from: point).count
         }
         return sizes.max(count: 3).product()
     }
