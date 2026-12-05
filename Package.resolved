@@ -79,7 +79,7 @@
       "location" : "https://github.com/tevelee/swift-graphs.git",
       "state" : {
         "branch" : "feature/bfs-performance-0.4",
-        "revision" : "c31f374062fae2bb4af6f0be8647b2cfcd06819f"
+        "revision" : "779edda245e1a259166dd9fd8fcf1c6c17ba9f4e"
       }
     },
     {
