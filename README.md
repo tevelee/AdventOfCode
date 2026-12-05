@@ -2,11 +2,11 @@
 
 Browse the puzzles by [event year](Events). Each day keeps its statements, solution, tests, and live input together. For example, [2024 Day 16](Events/2024/Day16) contains these files.
 
-    Part1.md
-    Part2.md
     Day16.swift
     Day16Tests.swift
-    2024_day16.txt
+    Day16.txt
+    Part1.md
+    Part2.md
 
 Each year has a SwiftPM library and a test target. Its `TestSupport` folder contains the shared live-input loader and test tag. Use the suite name to run one day's examples and live test.
 
