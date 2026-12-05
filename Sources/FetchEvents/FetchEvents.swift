@@ -2,7 +2,6 @@ import Foundation
 import ArgumentParser
 import SwiftSoup
 
-@MainActor let urlSession = URLSession.shared
 @MainActor let fileManager = FileManager.default
 
 @MainActor
@@ -72,56 +71,23 @@ struct FetchEvents: AsyncParsableCommand {
         }
     }
 
-    private enum FetchError: Error {
-        case invalidURL
-        case invalidData
-        case invalidSession
+    mutating func run() async throws {
+        try await fetchEvents(from: EventWebsite(session: session), report: { print($0) })
     }
 
-    mutating func run() async throws {
-        authenticateSession()
+    func fetchEvents(from website: EventWebsite, report: (String) -> Void = { _ in }) async throws {
         for year in start...end {
             for day in ID.days(in: year) {
                 let id = ID(year: year, day: day)
-                if downloadInputs {
-                    if try await !downloadInput(for: id) {
-                        break
-                    }
-                }
-                print("\(year) day \(day)")
-                let html = try await fetchTask(for: id)
-                guard let converted = try convertTaskToMarkdown(html, from: id) else { break }
+                guard case .available(let data) = try await website.fetch(.statement, for: id) else { break }
+                let statements = try convertTaskToMarkdown(String(decoding: data, as: UTF8.self), from: id)
+                if downloadInputs, try await !downloadInputIfNeeded(for: id, from: website) { break }
                 try bootstrap(for: id)
-                try writeTask(for: id, part1: converted.part1, part2: converted.part2)
+                try writeTask(for: id, part1: statements.part1, part2: statements.part2)
+                report("\(year) day \(day)")
             }
         }
-        print("Finished")
-    }
-
-    func authenticateSession() {
-        urlSession.configuration.httpAdditionalHeaders = [
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
-        ]
-        if let session, let cookie = HTTPCookie(properties: [
-            .name: "session",
-            .value: session,
-            .domain: ".adventofcode.com",
-            .path: "/"
-        ]) {
-            HTTPCookieStorage.shared.setCookie(cookie)
-        }
-    }
-
-    private func fetchTask(for id: ID) async throws -> String {
-        guard let url = URL(string: id.puzzleAddress) else {
-            throw FetchError.invalidURL
-        }
-        let request = URLRequest(url: url)
-        let (data, _) = try await urlSession.data(for: request)
-        guard let string = String(data: data, encoding: .utf8) else {
-            throw FetchError.invalidData
-        }
-        return string
+        report("Finished")
     }
 
     private func bootstrap(for id: ID) throws {
@@ -153,30 +119,17 @@ struct FetchEvents: AsyncParsableCommand {
             return
         }
         try fileManager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try content.write(to: file)
+        try content.write(to: file, options: .atomic)
     }
 
-    private func downloadInput(for id: ID) async throws -> Bool {
-        let fileURL = id.dayDirectory(in: URL(filePath: path)).appending(component: id.inputFileName)
-        let fileSize = (try? fileManager.attributesOfItem(atPath: fileURL.path)[.size] as? Double) ?? 0
-        guard fileSize == 0 else {
+    private func downloadInputIfNeeded(for id: ID, from website: EventWebsite) async throws -> Bool {
+        let url = id.dayDirectory(in: URL(filePath: path)).appending(component: id.inputFileName)
+        if fileManager.fileExists(atPath: url.path), try url.resourceValues(forKeys: [.fileSizeKey]).fileSize != 0 {
             return true
         }
-        guard let url = URL(string: "\(id.puzzleAddress)/input") else {
-            throw FetchError.invalidURL
-        }
-        let request = URLRequest(url: url)
-        let (data, _) = try await urlSession.data(for: request)
-        if let string = String(data: data, encoding: .utf8) {
-            if string.contains("Please log in to get your puzzle input.") {
-                throw FetchError.invalidSession
-            }
-            if string.contains("Please don't repeatedly request this endpoint before it unlocks!") {
-                return false
-            }
-        }
-        try write(file: fileURL, content: data, overwrite: true)
-        return !data.isEmpty
+        guard case .available(let data) = try await website.fetch(.input, for: id) else { return false }
+        try write(file: url, content: data, overwrite: true)
+        return true
     }
 
     private func writeTask(for id: ID, part1: String, part2: String?) throws {
@@ -197,10 +150,10 @@ struct FetchEvents: AsyncParsableCommand {
         )
     }
 
-    private func convertTaskToMarkdown(_ html: String, from id: ID) throws -> (part1: String, part2: String?)? {
-        guard let articles = try? SwiftSoup.parse(html, id.puzzleAddress).select("main article").array(),
-              let part1 = articles.first else {
-            return nil
+    private func convertTaskToMarkdown(_ html: String, from id: ID) throws -> (part1: String, part2: String?) {
+        let articles = try SwiftSoup.parse(html, id.puzzleAddress).select("main article").array()
+        guard let part1 = articles.first else {
+            throw EventWebsite.FetchError.invalidResponse(URL(string: id.puzzleAddress)!)
         }
         return try (process(article: part1), articles.dropFirst().first.map(process))
     }
