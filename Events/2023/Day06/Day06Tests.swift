@@ -22,6 +22,19 @@ private struct Day6 {
         #expect(problem.solvePart2() == 71503)
     }
 
+    @Test
+    func tyingTheRecordDoesNotWin() throws {
+        let problem = try CurrentPuzzle("Time: 7\nDistance: 12")
+        #expect(problem.solvePart1() == 0)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func largeWinningDistances() throws {
+        let problem = try CurrentPuzzle("Time: 10000000000\nDistance: 0")
+        #expect(problem.solvePart2() == 9_999_999_999)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

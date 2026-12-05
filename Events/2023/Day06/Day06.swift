@@ -15,31 +15,37 @@ public final class AoC_2023_Day6 {
     }
 
     public func solvePart1() -> Int {
-        races.product(of: numberOfWaysToBeat_procedual)
+        races.product(of: \.winningHoldTimes)
     }
 
     public func solvePart2() -> Int {
-        numberOfWaysToBeat_quadraticCalculation(race: combinedRace)
-    }
-
-    private func numberOfWaysToBeat_procedual(race: Race) -> Int {
-        (0...race.time).count { start in
-            start * (race.time - start) > race.bestDistance
-        }
-    }
-
-    private func numberOfWaysToBeat_quadraticCalculation(race: Race) -> Int {
-        // x * (t - x) > d
-        // -x^2 + t*x - d = 0
-        // t +/- sqrt(t^2 - 4*d) / 2
-        let s = sqrt(Double(race.time * race.time - 4 * (race.bestDistance + 1)))
-        let one = (Double(race.time) - s) / 2.0
-        let two = (Double(race.time) + s) / 2.0
-        return Int(two.rounded(.down)) - Int(one.rounded(.up)) + 1
+        combinedRace.winningHoldTimes
     }
 }
 
 private struct Race {
     let time: Int
     let bestDistance: Int
+
+    var winningHoldTimes: Int {
+        // Distance rises until halfway, then falls symmetrically. Dividing by
+        // travel time lets us test the record without multiplying large times.
+        func beatsRecord(holding hold: Int) -> Bool {
+            let travel = time - hold
+            return travel > 0 && hold > bestDistance / travel
+        }
+        let halfway = time / 2
+        guard beatsRecord(holding: halfway) else { return 0 }
+        var first = 0
+        var last = halfway
+        while first < last {
+            let mid = first + (last - first) / 2
+            if beatsRecord(holding: mid) {
+                last = mid
+            } else {
+                first = mid + 1
+            }
+        }
+        return time - 2 * first + 1
+    }
 }
