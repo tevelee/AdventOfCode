@@ -1,62 +1,40 @@
 import Utils
-import Graphs
 
 public final class AoC_2025_Day10 {
     private let machines: [Machine]
 
     public init(_ input: Input) throws {
-        machines = try input.wholeInput.lines
-            .compactMap { line -> Machine? in
-                guard let match = try /\[(?<lights>.*?)\] (?<buttons>.*?) \{(?<joltages>.*?)\}/.wholeMatch(in: line)?.output else { return nil }
-                let lights = match.lights.map { $0 == "#" }
-                let joltages = match.joltages.integers
-                precondition(lights.count == joltages.count)
-                let buttons = match.buttons.matches(of: /\(.*?\)/).map { Set($0.output.integers) }
-                return Machine(lights: lights, buttons: buttons, joltages: joltages)
+        machines = try input.wholeInput.lines.map { line in
+            guard let match = line.wholeMatch(of: /\[(?<lights>[.#]+)\] (?<buttons>.*?) \{(?<joltages>.*?)\}/)?.output else {
+                throw ParseError("Invalid machine diagram")
             }
+            let lights = match.lights.map { $0 == "#" }
+            let joltages = match.joltages.integers
+            let buttons = match.buttons.matches(of: /\(.*?\)/).map { $0.output.integers }
+            guard lights.count == joltages.count, buttons.allSatisfy({ $0.allSatisfy(lights.indices.contains) }) else {
+                throw ParseError("Machine wiring does not match the panel")
+            }
+            let panel = ButtonPanel(buttons: buttons, counterCount: joltages.count)
+            return Machine(lights: lights, joltages: joltages, panel: panel)
+        }
     }
 
     public func solvePart1() -> Int {
-        machines.sum { minButtonPressesForLights($0) }
+        machines.sum { $0.panel.minimumPresses(lighting: $0.lights) ?? 0 }
     }
 
     public func solvePart2() -> Int {
-        machines.sum { minButtonPressesForJoltages($0) }
-    }
-
-    private func minButtonPressesForLights(_ machine: Machine) -> Int {
-        LazyIncidenceGraph { lights in
-            machine.buttons.map { button -> Machine.Lights in
-                var next = lights
-                for index in button {
-                    next[index].toggle()
-                }
-                return next
-            }
-        }
-        .search(
-            from: Array(repeating: false, count: machine.lights.count),
-            using: .bfs()
-        )
-        .first { $0.currentVertex == machine.lights }
-        .map { Int($0.depth()) } ?? 0
-    }
-
-    private func minButtonPressesForJoltages(_ machine: Machine) -> Int {
-        let panel = JoltagePanel(machine)
-        return panel.minimumPresses(for: machine.joltages) ?? 0
+        machines.sum { $0.panel.minimumPresses(for: $0.joltages) ?? 0 }
     }
 }
 
 private struct Machine {
-    typealias Lights = [Bool]
-    typealias Button = Set<Int>
-    let lights: Lights
-    let buttons: [Button]
+    let lights: [Bool]
     let joltages: [Int]
+    let panel: ButtonPanel
 }
 
-private struct JoltagePanel {
+private struct ButtonPanel {
     private struct Presses {
         let increments: [Int]
         let count: Int
@@ -64,18 +42,23 @@ private struct JoltagePanel {
 
     private let byParity: [[Int]: [Presses]]
 
-    init(_ machine: Machine) {
-        let unpressed = Array(repeating: 0, count: machine.joltages.count)
+    init(buttons: [[Int]], counterCount: Int) {
+        let unpressed = Array(repeating: 0, count: counterCount)
         var combinations = [unpressed: 0]
-        for button in machine.buttons {
+        for button in buttons {
             for (increments, count) in combinations {
                 var pressed = increments
                 for counter in button { pressed[counter] += 1 }
-                combinations[pressed, default: .max] = min(combinations[pressed] ?? .max, count + 1)
+                combinations[pressed] = min(combinations[pressed] ?? .max, count + 1)
             }
         }
         let presses = combinations.map { Presses(increments: $0.key, count: $0.value) }
         byParity = Dictionary(grouping: presses) { $0.increments.map { $0 % 2 } }
+    }
+
+    func minimumPresses(lighting lights: [Bool]) -> Int? {
+        // Pressing a button twice cancels its effect on every light.
+        byParity[lights.map { $0 ? 1 : 0 }]?.minValue(of: \.count)
     }
 
     func minimumPresses(for target: [Int]) -> Int? {
