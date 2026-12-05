@@ -22,18 +22,22 @@ public final class AoC_2026_Day4 {
 
     private func shortestInstructionLength(for barcode: Barcode) -> Int {
         guard !barcode.isEmpty else { return 0 }
-        for length in 1..<barcode.count {
-            let matches = (0..<length).allSatisfy { offset in
-                var instruction: Color?
-                for position in stride(from: offset, to: barcode.count, by: length) {
-                    guard let color = barcode[position] else { continue }
-                    if let instruction, color != instruction { return false }
-                    instruction = color
-                }
-                return true
-            }
-            if matches { return length }
+        return (1..<barcode.count).first { length in
+            matches(instructionLength: length, barcode: barcode)
+        } ?? barcode.count
+    }
+
+    private func matches(instructionLength: Int, barcode: Barcode) -> Bool {
+        (0..<instructionLength).allSatisfy { offset in
+            stride(from: offset, to: barcode.count, by: instructionLength)
+                .lazy.compactMap { barcode[$0] }
+                .areSame()
         }
-        return barcode.count
+    }
+}
+
+private extension Sequence where Element: Equatable {
+    func areSame() -> Bool {
+        adjacentPairs().allSatisfy(==)
     }
 }
