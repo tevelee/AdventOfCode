@@ -37,6 +37,17 @@ private struct Day7 {
         #expect(problem.solvePart2() == 40)
     }
 
+    @Test
+    func part2_adjacentSplittersActOnTheSameIncomingRow() throws {
+        let problem = try CurrentPuzzle("""
+        ..S..
+        ..^..
+        ...^.
+        .^^..
+        """)
+        #expect(problem.solvePart2() == 5)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

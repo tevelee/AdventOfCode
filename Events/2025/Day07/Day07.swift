@@ -27,14 +27,16 @@ public final class AoC_2025_Day7 {
     public func solvePart2() -> Int {
         var timelines: [Int: Int] = [start: 1]
         for splitters in splittersPerLines {
-            let beams = Set(timelines.keys)
-            let splits = beams.intersection(splitters)
-            for split in splits {
-                let value = timelines[split]!
-                timelines[split] = nil
-                timelines[split - 1, default: 0] += value
-                timelines[split + 1, default: 0] += value
+            var next: [Int: Int] = [:]
+            for (column, count) in timelines {
+                if splitters.contains(column) {
+                    next[column - 1, default: 0] += count
+                    next[column + 1, default: 0] += count
+                } else {
+                    next[column, default: 0] += count
+                }
             }
+            timelines = next
         }
         return timelines.values.sum()
     }
