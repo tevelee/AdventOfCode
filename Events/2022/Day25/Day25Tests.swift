@@ -27,6 +27,18 @@ private struct Day25 {
         #expect(try await problem.solve() == "2=-1=0")
     }
 
+    @Test
+    func zeroFuel() async throws {
+        let problem = CurrentPuzzle("2\n=")
+        #expect(try await problem.solve() == "0")
+    }
+
+    @Test
+    func negativeFuel() async throws {
+        let problem = CurrentPuzzle("=\n=")
+        #expect(try await problem.solve() == "-1")
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
