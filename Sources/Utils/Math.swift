@@ -15,12 +15,15 @@ import Algorithms
 }
 
 @inlinable public func nonNegativeModulo(of lhs: Int, by rhs: Int) -> Int {
-    let result = lhs % rhs
-    return result >= 0 ? result : result + rhs
+    if rhs == -1 { return 0 }
+    let remainder = lhs % rhs
+    if remainder >= 0 { return remainder }
+    return rhs > 0 ? remainder + rhs : remainder - rhs
 }
 
 @inlinable public func floorDiv(_ x: Int, _ y: Int) -> Int {
-    (x - nonNegativeModulo(of: x, by: y)) / y
+    let (quotient, remainder) = x.quotientAndRemainder(dividingBy: y)
+    return remainder != 0 && (remainder < 0) != (y < 0) ? quotient - 1 : quotient
 }
 
 // MARK: LCM
@@ -31,11 +34,12 @@ import Algorithms
 }
 
 @inlinable public func lowestCommonMultiple(of numbers: some Sequence<Int>) -> Int {
-    numbers.reduce(lowestCommonMultiple) ?? numbers.product()
+    numbers.reduce(1, lowestCommonMultiple)
 }
 
 @inlinable public func lowestCommonMultiple(_ a: Int, _ b: Int) -> Int {
-    a * b / greatestCommonDivisor(a, b)
+    guard a != 0, b != 0 else { return 0 }
+    return abs((a / greatestCommonDivisor(a, b)) * b)
 }
 
 extension Sequence {
@@ -44,7 +48,7 @@ extension Sequence {
     }
 
     @inlinable public func lowestCommonMultiple(of property: (Element) -> Int) -> Int {
-        map(property).lowestCommonMultiple()
+        lazy.map(property).lowestCommonMultiple()
     }
 }
 
@@ -56,18 +60,21 @@ extension Sequence {
 }
 
 @inlinable public func greatestCommonDivisor(of numbers: some Sequence<Int>) -> Int {
-    numbers.reduce(greatestCommonDivisor) ?? 1
+    Int(numbers.lazy.map(\.magnitude).reduce(commonDivisor) ?? 1)
 }
 
 @inlinable public func greatestCommonDivisor(_ a: Int, _ b: Int) -> Int {
-    var num1 = a
-    var num2 = b
-    while num2 != 0 {
-        let temp = num2
-        num2 = num1 % num2
-        num1 = temp
+    Int(commonDivisor(a.magnitude, b.magnitude))
+}
+
+@usableFromInline
+internal func commonDivisor(_ a: UInt, _ b: UInt) -> UInt {
+    var dividend = a
+    var divisor = b
+    while divisor != 0 {
+        (dividend, divisor) = (divisor, dividend % divisor)
     }
-    return num1
+    return dividend
 }
 
 extension Sequence {
@@ -76,7 +83,7 @@ extension Sequence {
     }
 
     @inlinable public func greatestCommonDivisor(of property: (Element) -> Int) -> Int {
-        map(property).greatestCommonDivisor()
+        lazy.map(property).greatestCommonDivisor()
     }
 }
 
