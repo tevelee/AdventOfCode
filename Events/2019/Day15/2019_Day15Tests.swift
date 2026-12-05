@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day15
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day15 {
     // The oxygen system is one step north of the start. All other exits are walls.
     private let twoRooms: Input = "3,100,1005,101,21,1008,100,1,102,1006,102,37,1101,1,0,101,104,2,1105,1,0,1008,100,2,102,1006,102,37,1101,0,0,101,104,1,1105,1,0,104,0,1105,1,0"
