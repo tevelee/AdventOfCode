@@ -18,12 +18,19 @@ public final class AoC_2019_Day19 {
     public func solvePart2(squareSize: Int) -> Int {
         guard squareSize > 0 else { return 0 }
         let span = squareSize - 1
-        var left = 0, bottom = span
+        // Expanding the survey lets us skip a row whose beam is still narrower than a single point.
+        var bound = squareSize
         while true {
-            while !isPulled(x: left, y: bottom) { left += 1 }
-            let top = bottom - span
-            if isPulled(x: left + span, y: top) { return 10_000 * left + top }
-            bottom += 1
+            var left = 0
+            for bottom in span...bound {
+                var x = left
+                while x <= bound && !isPulled(x: x, y: bottom) { x += 1 }
+                guard x <= bound else { continue }
+                left = x
+                let top = bottom - span
+                if isPulled(x: left + span, y: top) { return 10_000 * left + top }
+            }
+            bound *= 2
         }
     }
 }

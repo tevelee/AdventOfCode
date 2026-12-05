@@ -16,6 +16,13 @@ private struct Day19 {
     }
 
     @Test
+    func skipsRowsBeforeTheBeamCanCoverAnIntegerPoint() throws {
+        // Before y = 2 every integer point is outside. From y = 2 the beam covers x <= y.
+        let problem = try CurrentPuzzle("3,30,3,31,1007,31,2,32,7,31,30,33,1,32,33,34,1008,34,0,35,4,35,99")
+        #expect(problem.solvePart2(squareSize: 2) == 2)
+    }
+
+    @Test
     func firstSquareStartsAtRow99() throws {
         let problem = try CurrentPuzzle(triangularBeam)
         #expect(problem.solvePart2(squareSize: 100) == 99)
