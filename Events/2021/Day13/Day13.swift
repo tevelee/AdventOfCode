@@ -1,4 +1,3 @@
-import Algorithms
 import Utils
 
 public final class AoC_2021_Day13 {
@@ -7,10 +6,8 @@ public final class AoC_2021_Day13 {
         let y: Int
     }
 
-    let dots: Set<Point>
-    let folds: [(axis: String, value: Int)]
-    let width: Int
-    let height: Int
+    private let dots: Set<Point>
+    private let folds: [Fold]
 
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
@@ -22,19 +19,15 @@ public final class AoC_2021_Day13 {
 
     public init(_ contents: String) {
         let sections = contents.paragraphs
-        let points = sections[0]
-            .map { $0.split(separator: ",").map(String.init).compactMap(Int.init) }
-            .map { Point(x: $0[0], y: $0[1]) }
-        dots = Set(points)
-        folds = sections[1]
-            .compactMap { line -> (axis: String, value: Int)? in
-                guard let input = line.split(separator: " ").last else { return nil }
-                let segments = input.split(separator: "=").map(String.init)
-                guard let int = Int(segments[1]) else { return nil }
-                return (segments[0], int)
-            }
-        width = folds.first { $0.axis == "x" }!.value * 2 + 1
-        height = folds.first { $0.axis == "y" }!.value * 2 + 1
+        dots = Set(sections[0].map { line in
+            let coordinates = line.split(separator: ",")
+            return Point(x: Int(coordinates[0])!, y: Int(coordinates[1])!)
+        })
+        folds = sections.dropFirst().flatMap { $0 }.map { line in
+            let crease = line.split(separator: " ").last!.split(separator: "=")
+            let axis = Fold.Axis(rawValue: String(crease[0]))!
+            return Fold(axis: axis, position: Int(crease[1])!)
+        }
     }
 
     public func solvePart1() -> Int {
@@ -43,72 +36,57 @@ public final class AoC_2021_Day13 {
 
     public func solvePart2() -> String {
         let paper = paper(afterFolds: folds.count)
-        withPuzzleTrace { debugPrint(paper.dots, width: paper.width, height: paper.height) }
-        return String(pointsByCharacters(in: paper.dots).map(draw).map { characters4x6[$0] ?? "?" })
-    }
-
-    func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
-        var dots = dots
-        var width = self.width
-        var height = self.height
-        for instruction in folds.prefix(count) {
-            (width, height, dots) = fold(dots: dots, width: width, height: height, instruction: instruction)
-        }
-        return (width, height, dots)
-    }
-
-    private func fold(dots: Set<Point>,
-                      width: Int,
-                      height: Int,
-                      instruction fold: (axis: String, value: Int)) -> (width: Int, height: Int, dots: Set<Point>) {
-        if fold.axis == "x" {
-            return (fold.value, height, Set(dots.map { $0.x < fold.value ? $0 : Point(x: width - 1 - $0.x, y: $0.y) }))
-        } else {
-            return (width, fold.value, Set(dots.map { $0.y < fold.value ? $0 : Point(x: $0.x, y: height - 1 - $0.y) }))
-        }
-    }
-
-    private func pointsByCharacters(in dots: Set<Point>) -> [Set<Point>] {
-        (0 ..< 8).map { index -> Set<Point> in
-            let range = (index * 5) ..< (index + 1) * 5
-            return Set(dots.filter { range.contains($0.x) }.map { Point(x: $0.x - index * 5, y: $0.y) })
-        }
-    }
-
-    private func draw(pixels: Set<Point>) -> String {
-        (0 ..< 6).map { y in
-            (0 ..< 4)
-                .map { Point(x: $0, y: y) }
-                .map { pixels.contains($0) ? "#" : "." }
-                .joined(separator: "")
-                .trimTrailingWhitespaces()
-        }.joined(separator: "\n")
-    }
-
-    private func debugPrint(_ dots: Set<Point>, width: Int, height: Int, fold: (axis: String, value: Int)? = nil) {
-        for y in 0 ..< height {
-            for x in 0 ..< width {
-                if let fold = fold, fold.axis == "x", x == fold.value {
-                    print(" | ", terminator: "")
-                } else if let fold = fold, fold.axis == "y", y == fold.value {
-                    print("--", terminator: "")
-                } else {
-                    print(dots.contains(Point(x: x, y: y)) ? "##" : "  ", terminator: "")
-                }
+        withPuzzleTrace {
+            for y in 0..<paper.height {
+                print((0..<paper.width).map { x in paper.dots.contains(Point(x: x, y: y)) ? "##" : "  " }.joined())
             }
             print()
         }
-        print()
+        return String((0..<8).map { letter in
+            let glyph = (0..<6).map { y in
+                (0..<4).map { x in paper.dots.contains(Point(x: letter * 5 + x, y: y)) ? "#" : "." }.joined()
+            }.joined(separator: "\n")
+            return characters4x6[glyph] ?? "?"
+        })
     }
-}
 
-private extension String {
-    func trimTrailingWhitespaces() -> String {
-        var substring = self[...]
-        while substring.last?.isWhitespace == true {
-            substring = substring.dropLast()
+    func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
+        func extent(along axis: Fold.Axis, coordinate: KeyPath<Point, Int>) -> Range<Int> {
+            let lastDot = self.dots.map { $0[keyPath: coordinate] }.max() ?? -1
+            let lastCrease = folds.filter { $0.axis == axis }.map(\.position).max() ?? -1
+            return 0..<(max(lastDot, lastCrease) + 1)
         }
-        return String(substring)
+        var dots = dots
+        var columns = extent(along: .x, coordinate: \.x)
+        var rows = extent(along: .y, coordinate: \.y)
+        for fold in folds.prefix(count) {
+            switch fold.axis {
+            case .x:
+                columns = fold.extent(afterFolding: columns)
+                dots = Set(dots.map { Point(x: fold.reflect($0.x), y: $0.y) })
+            case .y:
+                rows = fold.extent(afterFolding: rows)
+                dots = Set(dots.map { Point(x: $0.x, y: fold.reflect($0.y)) })
+            }
+        }
+        // Keep all creases in the original coordinate system until the sheet is ready to display.
+        let visibleDots = Set(dots.map { Point(x: $0.x - columns.lowerBound, y: $0.y - rows.lowerBound) })
+        return (columns.count, rows.count, visibleDots)
     }
 
+    private struct Fold {
+        enum Axis: String { case x, y }
+
+        let axis: Axis
+        let position: Int
+
+        func reflect(_ coordinate: Int) -> Int {
+            coordinate <= position ? coordinate : position - (coordinate - position)
+        }
+
+        func extent(afterFolding extent: Range<Int>) -> Range<Int> {
+            guard extent.contains(position) else { return extent }
+            return min(extent.lowerBound, reflect(extent.upperBound - 1))..<position
+        }
+    }
 }
