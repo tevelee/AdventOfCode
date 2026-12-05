@@ -44,10 +44,11 @@ public final class AoC_2024_Day20 {
     private func countCheats(lastingAtMost duration: Int, saving qualifies: (Int) -> Bool) -> Int {
         guard duration >= 2, let raceTime = fromStart[end] else { return 0 }
         let grid = track.base
+        let elapsedTimes = fromStart
         let remainingTimes = toFinish
         var count = 0
-        for position in track.vertices() {
-            guard let elapsed = fromStart[position] else { continue }
+        for position in grid.vertices() {
+            guard let elapsed = elapsedTimes[position] else { continue }
             for y in max(0, position.y - duration)...min(grid.height - 1, position.y + duration) {
                 let vertical = abs(y - position.y)
                 let horizontal = duration - vertical
