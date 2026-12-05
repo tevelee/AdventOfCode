@@ -30,6 +30,12 @@ private struct Day18 {
         #expect(try await problem.solvePart2() == 3993)
     }
 
+    @Test
+    func equalNumbersOnDifferentLinesCanBeAdded() async throws {
+        let problem = CurrentPuzzle("[9,9]\n[9,9]\n[0,0]")
+        #expect(try await problem.solvePart2() == 225)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
