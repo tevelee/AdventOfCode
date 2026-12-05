@@ -26,6 +26,13 @@ private struct Day9 {
         #expect(problem.solvePart2() == 3_317)
     }
 
+    @Test
+    func emptyFileJoinsTwoGaps() throws {
+        let problem = try CurrentPuzzle("12023")
+        #expect(problem.solvePart1() == 12)
+        #expect(problem.solvePart2() == 12)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
