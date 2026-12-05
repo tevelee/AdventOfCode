@@ -87,8 +87,8 @@ private struct Bounds {
     let rows, columns: ClosedRange<Int>
 
     init?(enclosing elves: [Position]) {
-        guard let rows = elves.lazy.map(\.row).minAndMax(),
-              let columns = elves.lazy.map(\.column).minAndMax() else { return nil }
+        guard let rows = elves.minAndMaxValues(of: \.row),
+              let columns = elves.minAndMaxValues(of: \.column) else { return nil }
         self.rows = rows.min...rows.max
         self.columns = columns.min...columns.max
     }
