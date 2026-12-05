@@ -11,7 +11,8 @@ public final class AoC_2016_Day22 {
         let nodes: [Node] = try input.wholeInput.lines.filter { $0.hasPrefix("/dev/") }.map { line in
             let values = line.split(whereSeparator: \.isWhitespace)
             guard values.count >= 3, let capacity = Int(values[1].dropLast()), let used = Int(values[2].dropLast()) else { throw ParseError(line) }
-            let (x, y) = try values[0].integers.elements()
+            let coordinates = values[0].split(separator: "-").suffix(2)
+            let (x, y) = try coordinates.compactMap { Int($0.dropFirst()) }.elements()
             return Node(position: Position(x: x, y: y), capacity: capacity, used: used)
         }
         let indices = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($0.element.position, $0.offset) })
