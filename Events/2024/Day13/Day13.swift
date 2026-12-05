@@ -24,55 +24,70 @@ public final class AoC_2024_Day13 {
     }
 
     public func solvePart1() -> Int {
-        machines.sum {
-            $0.tokensToSolve ?? 0
-        }
+        machines.sum { $0.minimumTokens(pressLimit: 100) ?? 0 }
     }
 
     public func solvePart2() -> Int {
-        machines.sum {
-            $0.increasedPrize.tokensToSolve ?? 0
-        }
+        machines.sum { $0.minimumTokens(prizeOffset: 10_000_000_000_000) ?? 0 }
     }
 }
 
 private struct ClawMachine {
-    let buttonA: Position
-    let buttonB: Position
-    let prize: Position
+    let buttonA, buttonB, prize: Position
 
-    var tokensToSolve: Int? {
-        // prize.x = a * buttonA.x + b * buttonB.x
-        // prize.y = a * buttonA.y + b * buttonB.y
-        // a = (prize.y - b * buttonA.y) / buttonB.y
-        // b = (prize.y - a * buttonB.y) / buttonA.y
-        let a = (prize.x * buttonB.y - prize.y * buttonB.x) / (buttonA.x * buttonB.y - buttonA.y * buttonB.x)
-        let b = (prize.x * buttonA.y - prize.y * buttonA.x) / (buttonB.x * buttonA.y - buttonB.y * buttonA.x)
-        if prize == a * buttonA + b * buttonB {
-            return 3 * a + b
-        } else {
-            return nil
+    func minimumTokens(pressLimit: Int? = nil, prizeOffset: Int = 0) -> Int? {
+        let target = Position(x: prize.x + prizeOffset, y: prize.y + prizeOffset)
+        let determinant = buttonA.cross(buttonB)
+        if determinant == 0 {
+            return parallelButtonCost(to: target, pressLimit: pressLimit)
         }
+
+        let (a, aRemainder) = target.cross(buttonB).quotientAndRemainder(dividingBy: determinant)
+        let (b, bRemainder) = buttonA.cross(target).quotientAndRemainder(dividingBy: determinant)
+        guard aRemainder == 0, bRemainder == 0, a >= 0, b >= 0 else { return nil }
+        if let pressLimit, a > pressLimit || b > pressLimit { return nil }
+        return Int(exactly: 3 * a + b)
     }
 
-    var increasedPrize: Self {
-        let diff = 10_000_000_000_000
-        return ClawMachine(
-            buttonA: buttonA,
-            buttonB: buttonB,
-            prize: prize + Position(x: diff, y: diff)
-        )
+    private func parallelButtonCost(to target: Position, pressLimit: Int?) -> Int? {
+        guard buttonA.cross(target) == 0, buttonB.cross(target) == 0 else { return nil }
+        let useX = buttonA.x != 0 || buttonB.x != 0
+        let a = useX ? buttonA.x : buttonA.y
+        let b = useX ? buttonB.x : buttonB.y
+        let distance = useX ? target.x : target.y
+
+        if a == 0 && b == 0 { return target.x == 0 && target.y == 0 ? 0 : nil }
+        if a == 0 || b == 0 {
+            let (presses, remainder) = distance.quotientAndRemainder(dividingBy: max(a, b))
+            guard remainder == 0, presses <= pressLimit ?? Int.max else { return nil }
+            return a == 0 ? presses : 3 * presses
+        }
+
+        let mostA = min(distance / a, pressLimit ?? Int.max)
+        var leastA = 0
+        if let pressLimit, distance / b >= pressLimit {
+            let remaining = distance - pressLimit * b
+            leastA = remaining / a + (remaining.isMultiple(of: a) ? 0 : 1)
+        }
+        guard leastA <= mostA else { return nil }
+
+        // Exchanging b/g A presses for a/g B presses covers the same distance.
+        // Look for a divisible remainder from the cheaper end of one such period.
+        let period = b / greatestCommonDivisor(a, b)
+        let favorA = Int128(a) > 3 * Int128(b)
+        for offset in 0..<min(period, mostA - leastA + 1) {
+            let pressesA = favorA ? mostA - offset : leastA + offset
+            let (pressesB, remainder) = (distance - a * pressesA).quotientAndRemainder(dividingBy: b)
+            if remainder == 0 { return 3 * pressesA + pressesB }
+        }
+        return nil
     }
 }
 
-private struct Position: Equatable {
+private struct Position {
     let x, y: Int
-}
 
-private func + (lhs: Position, rhs: Position) -> Position {
-    Position(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
-}
-
-private func * (lhs: Int, rhs: Position) -> Position {
-    Position(x: lhs * rhs.x, y: lhs * rhs.y)
+    func cross(_ other: Self) -> Int128 {
+        Int128(x) * Int128(other.y) - Int128(y) * Int128(other.x)
+    }
 }
