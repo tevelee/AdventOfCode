@@ -36,4 +36,4 @@ swift run FetchEvents . --start 2026 --end 2026 --download-inputs --session "$AO
 
 Set `AOC_SESSION` to your Advent of Code session cookie. The fetcher refreshes the available statements, preserves existing Swift files and nonempty inputs, and creates a disabled test suite for each new puzzle. On the final day it scaffolds a single scored part and saves the closing statement when available.
 
-The fetcher registers each new day in the puzzle-day inventory in [Package.swift](Package.swift) after writing the day's files. The next build includes its solution and tests. A year can also bundle live inputs for days whose solutions have yet to be added.
+SwiftPM discovers each year’s solutions, tests, statements, and inputs in its `Events/YYYY/DayNN` folders. An input can be bundled before its solution exists. When fetching adds files, the fetcher refreshes the manifest cache for the next build. If you add or rename files by hand, use `swift test --manifest-cache none` to rediscover them.

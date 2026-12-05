@@ -1,8 +1,8 @@
+import CryptoKit
 import Foundation
 
 struct PuzzleCheckout {
     let root: URL
-    private var manifest: URL { root.appending(component: "Package.swift") }
 
     func needsInput(for day: PuzzleDay) throws -> Bool {
         let url = day.dayDirectory(in: root).appending(component: day.inputFileName)
@@ -20,7 +20,7 @@ struct PuzzleCheckout {
         defer { close(directory) }
         guard flock(directory, LOCK_EX) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
 
-        let updatedManifest = try manifestRegistering(day)
+        let manifest = try PackageManifest(at: root.appending(component: "Package.swift"))
         let folder = day.dayDirectory(in: root)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         func createIfMissing(_ name: String, text: String) throws {
@@ -38,45 +38,36 @@ struct PuzzleCheckout {
         }
         try statements.part1.write(to: folder.appending(component: day.statementFileName(part: 1)), atomically: true, encoding: .utf8)
         try statements.part2?.write(to: folder.appending(component: day.statementFileName(part: 2)), atomically: true, encoding: .utf8)
-        // Publish the new target membership after all of its files exist.
-        try updatedManifest?.write(to: manifest, atomically: true, encoding: .utf8)
+        try manifest?.refresh(for: root.appending(component: "Events"))
+    }
+}
+
+private struct PackageManifest {
+    let url: URL
+    let contents: String
+    let fingerprint: Substring
+
+    init?(at url: URL) throws {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil } // Standalone archive.
+        self.url = url
+        contents = try String(contentsOf: url, encoding: .utf8)
+        guard let match = contents.firstMatch(of: #/^// Puzzle file fingerprint: ([0-9a-f]{64})$/#.anchorsMatchLineEndings()) else {
+            throw CocoaError(.fileReadCorruptFile, userInfo: [
+                NSFilePathErrorKey: url.path,
+                NSLocalizedDescriptionKey: "Missing puzzle file fingerprint in \(url.path).",
+            ])
+        }
+        fingerprint = match.1
     }
 
-    private func manifestRegistering(_ day: PuzzleDay) throws -> String? {
-        guard FileManager.default.fileExists(atPath: manifest.path) else { return nil } // Standalone archive.
-        var text = try String(contentsOf: manifest, encoding: .utf8)
-        let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-        guard let begin = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "// Begin puzzle days" }),
-              let end = lines.lastIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "// End puzzle days" }),
-              begin < end else { throw RegistrationError.invalidInventory }
-
-        var inventory: [Int: Int] = [:]
-        for line in lines[(begin + 1)..<end] {
-            guard let match = line.wholeMatch(of: /\h*(\d{4})\h*:\h*(\d+)\h*,\h*/),
-                  let year = Int(match.1), let last = Int(match.2), PuzzleDay.days(in: year).contains(last),
-                  inventory[year] == nil else { throw RegistrationError.invalidInventory }
-            inventory[year] = last
-        }
-        let previous = inventory[day.year, default: 0]
-        if day.day <= previous { return nil }
-        guard day.day == previous + 1 else { throw RegistrationError.missingDay(year: day.year, day: previous + 1) }
-        inventory[day.year] = day.day
-        let newline = text.contains("\r\n") ? "\r\n" : "\n"
-        let entries = inventory.sorted { $0.key < $1.key }.map { "    \($0.key): \($0.value)," }
-        text.replaceSubrange(lines[begin].endIndex..<lines[end].startIndex,
-                             with: newline + entries.joined(separator: newline) + newline)
-        return text
-    }
-
-    enum RegistrationError: Error, Equatable, CustomStringConvertible {
-        case invalidInventory
-        case missingDay(year: Int, day: Int)
-
-        var description: String {
-            switch self {
-            case .invalidInventory: "Expected a puzzle-day inventory in Package.swift between the Begin and End puzzle days comments."
-            case let .missingDay(year, day): "Register \(year) day \(day) before adding a later day."
-            }
-        }
+    func refresh(for eventsDirectory: URL) throws {
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: eventsDirectory.path)
+            .filter { $0.hasSuffix(".swift") || $0.hasSuffix(".md") || $0.hasSuffix(".txt") }
+            .sorted()
+        let digest = SHA256.hash(data: Data(paths.joined(separator: "\n").utf8))
+            .map { String(format: "%02x", $0) }.joined()
+        guard fingerprint != digest else { return }
+        let updated = contents.replacingCharacters(in: fingerprint.startIndex..<fingerprint.endIndex, with: digest)
+        try updated.write(to: url, atomically: true, encoding: .utf8)
     }
 }
