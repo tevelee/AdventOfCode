@@ -1,8 +1,8 @@
 import AoC_2021
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2021_Day11
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day11 {
     private let example: Input = """
@@ -106,7 +106,7 @@ private struct Day11 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle()
+        let problem = try CurrentPuzzle(.live(in: .module))
         #expect(problem.solvePart1() == 1683)
         #expect(problem.solvePart2() == 788)
     }
