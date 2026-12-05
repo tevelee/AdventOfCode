@@ -1,119 +1,79 @@
 import Algorithms
 
 public final class AoC_2022_Day14 {
-    private let paths: [[Point]]
-    private let spawnPosition = Point(x: 500, y: 0)
+    private let rocks: Set<Point>
+    private let deepestRock: Int
+    private let source = Point(x: 500, y: 0)
 
     public init(_ input: Input) throws {
-        paths = try input.wholeInput.lines.map(parsePath)
+        var rocks: Set<Point> = []
+        for line in try input.wholeInput.lines {
+            let path = try line.split(separator: " -> ").map(Point.init)
+            if let first = path.first { rocks.insert(first) }
+            for (start, end) in path.adjacentPairs() {
+                if start.x == end.x {
+                    for y in min(start.y, end.y)...max(start.y, end.y) {
+                        rocks.insert(Point(x: start.x, y: y))
+                    }
+                } else if start.y == end.y {
+                    for x in min(start.x, end.x)...max(start.x, end.x) {
+                        rocks.insert(Point(x: x, y: start.y))
+                    }
+                } else {
+                    throw ParseError()
+                }
+            }
+        }
+        self.rocks = rocks
+        deepestRock = rocks.map(\.y).max() ?? source.y
     }
 
     public func solvePart1() -> Int {
-        var sandPoints: Set<Point> = []
-        while let point = simulateFallOfNewPoint(sandPoints, shouldDiscard: { $0.y >= self.lowestPosition }) {
-            sandPoints.insert(point)
-        }
-        //visualize(sandPoints)
-        return sandPoints.count
+        settledSand(floor: nil)
     }
 
     public func solvePart2() -> Int {
-        var sandPoints: Set<Point> = []
-        while let point = simulateFallOfNewPoint(sandPoints, shouldStop: { $0.y == self.lowestPosition + 1 }) {
-            sandPoints.insert(point)
-            if point == spawnPosition {
-                //visualize(sandPoints)
-                return sandPoints.count
-            }
-        }
-        fatalError()
+        settledSand(floor: deepestRock + 2)
     }
 
-    private lazy var lowestPosition: Int = paths.flatMap { $0 }.map(\.y).max()!
-    private lazy var wallPoints: Set<Point> = paths.map { $0.adjacentPairs().map(pointsBetween).union() }.union()
-
-    private func simulateFallOfNewPoint(_ sandPoints: Set<Point>,
-                                        shouldStop: (Point) -> Bool = { _ in false },
-                                        shouldDiscard: (Point) -> Bool = { _ in false }) -> Point? {
-        var sand = spawnPosition
-        while !shouldDiscard(sand) {
-            let nextPoint = sand.apply { $0.y += 1 }
-            let nextPointToTheLeft = nextPoint.apply { $0.x -= 1 }
-            let nextPointToTheRight = nextPoint.apply { $0.x += 1 }
-            let points = [nextPoint, nextPointToTheLeft, nextPointToTheRight]
-            if !shouldStop(sand), let point = points.first(where: { !sandPoints.contains($0) && !wallPoints.contains($0) }) {
-                sand = point
+    private func settledSand(floor: Int?) -> Int {
+        guard !rocks.contains(source) else { return 0 }
+        var occupied = rocks
+        var descent = [source]
+        var settled = 0
+        while let grain = descent.last {
+            let nextRow = grain.y + 1
+            if floor == nil && nextRow > deepestRock { break }
+            if nextRow != floor, let next = grain.fallOptions.first(where: { !occupied.contains($0) }) {
+                descent.append(next)
             } else {
-                return sand
+                occupied.insert(grain)
+                settled += 1
+                // The next grain follows the same path up to the last open position.
+                descent.removeLast()
             }
         }
-        return nil
+        return settled
     }
 
-    private func pointsBetween(a: Point, b: Point) -> Set<Point> {
-        if a.x == b.x {
-            return Set(range(from: a.y, to: b.y).map { Point(x: a.x, y: $0) })
-        } else if a.y == b.y {
-            return Set(range(from: a.x, to: b.x).map { Point(x: $0, y: a.y) })
-        } else {
-            fatalError()
+    private struct Point: Hashable {
+        let x, y: Int
+
+        var fallOptions: [Point] {
+            [Point(x: x, y: y + 1), Point(x: x - 1, y: y + 1), Point(x: x + 1, y: y + 1)]
+        }
+
+        init(x: Int, y: Int) {
+            self.x = x
+            self.y = y
+        }
+
+        init(_ coordinates: Substring) throws {
+            let (x, y) = try coordinates.split(separator: ",").elements()
+            guard let x = Int(x), let y = Int(y) else { throw ParseError() }
+            self.init(x: x, y: y)
         }
     }
 
-    private func visualize(_ points: Set<Point>) {
-        let width = points.union(wallPoints).map(\.x).minAndMax()!
-        for y in spawnPosition.y...lowestPosition {
-            for x in width.min...width.max {
-                let point = Point(x: x, y: y)
-                if wallPoints.contains(point) {
-                    print("#", terminator: "")
-                } else if points.contains(point) {
-                    print("o", terminator: "")
-                } else if point == spawnPosition {
-                    print("+", terminator: "")
-                } else {
-                    print(".", terminator: "")
-                }
-            }
-            print("")
-        }
-    }
-}
-
-private struct Point: Hashable, CustomStringConvertible {
-    var x: Int
-    var y: Int
-
-    var description: String { "(\(x),\(y))" }
-
-    func apply(block: (inout Point) -> Void) -> Point {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-}
-
-private func parsePath(from string: String) throws -> [Point] {
-    try Array(string.split(separator: " -> ").compactMap(parsePoint))
-}
-
-private func parsePoint(from string: Substring) throws -> Point? {
-    try string.wholeMatch(of: /(\d+),(\d+)/).map { match -> Point in
-        guard let x = Int(match.output.1), let y = Int(match.output.2) else {
-            throw ParseError()
-        }
-        return Point(x: x, y: y)
-    }
-}
-
-private func range(from: Int, to: Int) -> ClosedRange<Int> {
-    min(from, to) ... max(from, to)
-}
-
-private struct ParseError: Error {}
-
-private extension Collection where Element == Set<Point> {
-    func union() -> Set<Point> {
-        reduce(into: []) { $0.formUnion($1) }
-    }
+    private struct ParseError: Error {}
 }
