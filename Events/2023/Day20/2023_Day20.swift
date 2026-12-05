@@ -175,7 +175,7 @@ private struct PulseNetwork {
         var claimedModules: Set<String> = []
         var cycles: [CounterCycle] = []
         for sender in conjunction.inputs {
-            let counterModules = Set(upstream.traverse(from: sender, using: .bfs()).vertices)
+            let counterModules = upstream.reachableVertices(from: sender)
             guard !counterModules.contains(gate), claimedModules.isDisjoint(with: counterModules) else { return nil }
             claimedModules.formUnion(counterModules)
             let branch = PulseNetwork(modules: modules.filter { $0.key == "broadcaster" || counterModules.contains($0.key) })
