@@ -7,7 +7,7 @@ public final class AoC_2023_Day10 {
 
     public init(_ input: Input) throws {
         let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        let grid = GridGraph(width: tiles.map(\.count).max() ?? 0, height: tiles.count)
+        let grid = GridGraph(covering: tiles)
 
         func tile(at position: Position) -> Character {
             tiles[position.y][safe: position.x] ?? "."
@@ -18,10 +18,7 @@ public final class AoC_2023_Day10 {
         }
 
         func opens(from pipe: Position, toward neighbor: Position) -> Bool {
-            tile(at: pipe).pipeOpenings.contains { direction in
-                let (dx, dy) = GridGraph.delta(for: direction)
-                return pipe.x + dx == neighbor.x && pipe.y + dy == neighbor.y
-            }
+            tile(at: pipe).pipeOpenings.contains { pipe.moved($0) == neighbor }
         }
 
         let pipes = grid.filterEdges { edge in
