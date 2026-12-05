@@ -33,6 +33,18 @@ private struct Day18 {
         #expect(try await problem.solvePart2() == 58)
     }
 
+    @Test
+    func overlappingScanCoordinatesDescribeOneCube() async throws {
+        let scan: Input = """
+        0,0,0
+        1,0,0
+        1,0,0
+        """
+        let problem = CurrentPuzzle(scan)
+        #expect(try await problem.solvePart1() == 10)
+        #expect(try await problem.solvePart2() == 10)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
