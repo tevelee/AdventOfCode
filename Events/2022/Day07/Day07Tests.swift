@@ -43,6 +43,23 @@ private struct Day7 {
         #expect(problem.solvePart2() == 24_933_642)
     }
 
+    @Test
+    func directoryFreesExactlyEnoughSpace() throws {
+        let problem = try CurrentPuzzle("""
+        $ cd /
+        $ ls
+        40000000 disk image
+        dir backup
+        $ cd backup
+        $ ls
+        50 archive
+        $ ls
+        50 archive
+        """)
+        #expect(problem.solvePart1() == 50)
+        #expect(problem.solvePart2() == 50)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
