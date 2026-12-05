@@ -30,6 +30,15 @@ private struct Day16 {
         #expect(problem.solvePart2() == 51)
     }
 
+    @Test
+    func part1_mirrorAtEntry() throws {
+        let problem = try CurrentPuzzle("""
+        /.
+        ..
+        """)
+        #expect(problem.solvePart1() == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
