@@ -13,7 +13,7 @@ public final class AoC_2016_Day20 {
     }
 
     private func allowed(through maximumAddress: Int) -> RangeSet<Int> {
-        guard maximumAddress >= 0 else { return [] }
+        guard maximumAddress >= 0 else { return RangeSet() }
         return RangeSet(0..<min(maximumAddress, 4_294_967_295) + 1).subtracting(blocked)
     }
 
