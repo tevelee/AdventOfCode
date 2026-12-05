@@ -24,7 +24,7 @@ AOC_TRACE=1 swift test -c release --filter 'AoC_2022_Tests.Day22/part2_intro'
 
 For a concise Swift Testing summary with assertion failures, run `swift test -q -c release --disable-xctest`. All current suites use Swift Testing.
 
-The full suite takes about 5.8 seconds in Debug and 0.8 seconds in Release on an M4 Pro. The [runtime report](Benchmarks/README.md) includes all implemented live parts, serial and parallel package timings, and comparisons with the original solvers.
+Measure a live puzzle with `swift package benchmark run --filter '2021 Day 6 .*'`. The [benchmark guide](Benchmarks/README.md) covers per-part timings and baseline comparisons.
 
 ## Fetch puzzles
 
