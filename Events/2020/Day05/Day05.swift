@@ -1,4 +1,3 @@
-
 public final class AoC_2020_Day5 {
     let input: Input
 
@@ -11,19 +10,13 @@ public final class AoC_2020_Day5 {
     }
 
     public func solvePart1() async throws -> Int {
-        var highest = 0
-        for try await seatID in seats().map({ $0.row * 8 + $0.column }) {
-            if seatID > highest {
-                highest = seatID
-            }
-        }
-        return highest
+        try await seats().map { $0.row * 8 + $0.column }.max() ?? 0
     }
 
     public func solvePart2() async throws -> Int {
         let seats = try await seats().collect().map { $0.row * 8 + $0.column }.sorted()
         for (one, two) in seats.adjacentPairs() {
-            if two - one > 1 {
+            if two - one == 2 {
                 return one + 1
             }
         }
@@ -32,22 +25,15 @@ public final class AoC_2020_Day5 {
 
     public func seats() -> some AsyncSequence<(row: Int, column: Int), any Error> {
         input.lines.filter { !$0.isEmpty }.map { line -> (row: Int, column: Int) in
-            let index = (line.index(line.startIndex, offsetBy: 6))
-            let rowSelector = line[...index]
-            let row = Self.select(rowSelector, lower: "F", upper: "B")
-            let columnSelector = line[index...].dropFirst(1)
-            let column = Self.select(columnSelector, lower: "L", upper: "R")
+            let row = Self.partition(line.prefix(7), upperHalf: "B")
+            let column = Self.partition(line.dropFirst(7), upperHalf: "R")
             return (row, column)
         }
     }
 
-    private static func select(_ rowSelector: Substring, lower: Character, upper: Character) -> Int {
-        let bound = pow(rowSelector.count) - 1
-        var range = 0 ... bound
-        for character in rowSelector {
-            let half = range.lowerBound + Int((range.upperBound - range.lowerBound) / 2)
-            range = character == lower ? range.lowerBound ... half : half ... range.upperBound
+    private static func partition(_ directions: Substring, upperHalf: Character) -> Int {
+        directions.reduce(0) { prefix, step in
+            2 * prefix + (step == upperHalf ? 1 : 0)
         }
-        return range.upperBound
     }
 }
