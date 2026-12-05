@@ -36,7 +36,7 @@ public final class AoC_2021_Day18 {
     }
 
     private static func parse(line: String) -> Node? {
-        return parseNode(from: line[...])
+        parseNode(from: line[...])
     }
 
     private static func parseNode(from input: Substring) -> Node? {
@@ -75,40 +75,33 @@ public final class AoC_2021_Day18 {
 extension AoC_2021_Day18.Node: CustomStringConvertible {
     var magnitude: Int {
         switch self {
-            case let .number(value):
-                return value
-            case let .pair(left: left, right: right):
-                return left.magnitude * 3 + right.magnitude * 2
+        case let .number(value): value
+        case let .pair(left, right): left.magnitude * 3 + right.magnitude * 2
         }
     }
 
     var description: String {
         switch self {
-            case let .number(value):
-                return String(value)
-            case let .pair(left: left, right: right):
-                return "(\(left),\(right))"
+        case let .number(value): String(value)
+        case let .pair(left, right): "(\(left),\(right))"
         }
     }
 
     func split() -> Self? {
         switch self {
-            case let .number(value):
-                if value >= 10 {
-                    let floor = Int(floor(Double(value) / 2.0))
-                    let ceil = Int(ceil(Double(value) / 2.0))
-                    return .pair(left: .number(floor), right: .number(ceil))
-                } else {
-                    return nil
-                }
-            case let .pair(left: left, right: right):
-                if let leftSplit = left.split() {
-                    return .pair(left: leftSplit, right: right)
-                } else if let rightSplit = right.split() {
-                    return .pair(left: left, right: rightSplit)
-                } else {
-                    return nil
-                }
+        case let .number(value) where value >= 10:
+            .pair(left: .number(Int(floor(Double(value) / 2.0))),
+                  right: .number(Int(ceil(Double(value) / 2.0))))
+        case .number:
+            nil
+        case let .pair(left, right):
+            if let leftSplit = left.split() {
+                .pair(left: leftSplit, right: right)
+            } else if let rightSplit = right.split() {
+                .pair(left: left, right: rightSplit)
+            } else {
+                nil
+            }
         }
     }
 
@@ -117,52 +110,35 @@ extension AoC_2021_Day18.Node: CustomStringConvertible {
     }
 
     private func explode(depth: Int) -> (value: Self, left: Int, right: Int)? {
-        if depth >= 4, case let .pair(.number(left), .number(right)) = self {
-            return (.number(0), left, right)
-        }
         switch self {
-            case .number:
-                return nil
-            case let .pair(left: left, right: right):
-                if let explodeLeft = left.explode(depth: depth + 1) {
-                    if explodeLeft.right != 0, let rightValue = right.addToLeftMostNumber(explodeLeft.right) {
-                        return (.pair(left: explodeLeft.value, right: rightValue), explodeLeft.left, 0)
-                    } else {
-                        return (.pair(left: explodeLeft.value, right: right), explodeLeft.left, explodeLeft.right)
-                    }
-                } else if let explodeRight = right.explode(depth: depth + 1) {
-                    if explodeRight.left != 0, let leftValue = left.addToRightMostNumber(explodeRight.left) {
-                        return (.pair(left: leftValue, right: explodeRight.value), 0, explodeRight.right)
-                    } else {
-                        return (.pair(left: left, right: explodeRight.value), explodeRight.left, explodeRight.right)
-                    }
-                } else {
-                    return nil
-                }
+        case .number:
+            nil
+        case let .pair(.number(left), .number(right)) where depth >= 4:
+            (.number(0), left, right)
+        case let .pair(left, right):
+            if let explosion = left.explode(depth: depth + 1) {
+                (.pair(left: explosion.value, right: right.addToLeftMostNumber(explosion.right)), explosion.left, 0)
+            } else if let explosion = right.explode(depth: depth + 1) {
+                (.pair(left: left.addToRightMostNumber(explosion.left), right: explosion.value), 0, explosion.right)
+            } else {
+                nil
+            }
         }
     }
 
-    private func addToLeftMostNumber(_ value: Int) -> Self? {
-        switch self {
-            case let .pair(left: left, right: right):
-                if let result = left.addToLeftMostNumber(value) {
-                    return .pair(left: result, right: right)
-                }
-                return nil
-            case let .number(number):
-                return .number(number + value)
+    private func addToLeftMostNumber(_ value: Int) -> Self {
+        guard value != 0 else { return self }
+        return switch self {
+        case let .pair(left, right): .pair(left: left.addToLeftMostNumber(value), right: right)
+        case let .number(number): .number(number + value)
         }
     }
 
-    private func addToRightMostNumber(_ value: Int) -> Self? {
-        switch self {
-            case let .pair(left: left, right: right):
-                if let result = right.addToRightMostNumber(value) {
-                    return .pair(left: left, right: result)
-                }
-                return nil
-            case let .number(number):
-                return .number(number + value)
+    private func addToRightMostNumber(_ value: Int) -> Self {
+        guard value != 0 else { return self }
+        return switch self {
+        case let .pair(left, right): .pair(left: left, right: right.addToRightMostNumber(value))
+        case let .number(number): .number(number + value)
         }
     }
 }
