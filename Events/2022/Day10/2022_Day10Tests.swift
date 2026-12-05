@@ -1,4 +1,4 @@
-import AoC_2022
+@testable import AoC_2022
 import PuzzleTestSupport
 import Testing
 
@@ -164,6 +164,25 @@ private struct Day10 {
     func part2_intro() async throws {
         let problem = CurrentPuzzle(example)
         #expect(try await problem.solvePart2() == "????????")
+    }
+
+    @Test
+    func screenDisplaysTheExampleImage() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.renderScreen() == """
+        ##..##..##..##..##..##..##..##..##..##..
+        ###...###...###...###...###...###...###.
+        ####....####....####....####....####....
+        #####.....#####.....#####.....#####.....
+        ######......######......######......####
+        #######.......#######.......#######.....
+        """)
+    }
+
+    @Test
+    func unknownInstruction() async {
+        let problem = CurrentPuzzle("addx three")
+        await #expect(throws: ParseError.self) { try await problem.solvePart1() }
     }
 
     @Test(.tags(.live))
