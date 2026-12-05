@@ -20,17 +20,11 @@ public final class AoC_2024_Day10 {
             return nextHeight == currentHeight + 1
         }
         let positionsByHeight = Dictionary(grouping: grid.vertices(), by: height(at:))
-        var trails = grid.vertexMap(repeating: Trails())
-        for summit in positionsByHeight[9, default: []] {
-            trails[summit] = Trails(reachableSummits: [summit], trailCount: 1)
-        }
-
-        // Work down from the summits so the trails from each uphill neighbor are already known.
-        for height in (0..<9).reversed() {
-            for position in positionsByHeight[height, default: []] {
-                trails[position] = ascents.successors(of: position).reduce(into: Trails()) { summary, uphill in
-                    summary.include(trails[uphill])
-                }
+        let downhill = (0...9).reversed().flatMap { positionsByHeight[$0, default: []] }
+        let trails = tabulatedValues(in: downhill, storingIn: grid.vertexMap(repeating: Trails())) { position, trailsFrom in
+            if height(at: position) == 9 { return Trails(reachableSummits: [position], trailCount: 1) }
+            return ascents.successors(of: position).reduce(into: Trails()) { summary, uphill in
+                summary.include(trailsFrom(uphill))
             }
         }
         trailsFromTrailheads = positionsByHeight[0, default: []].map { trails[$0] }
