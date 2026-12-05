@@ -62,24 +62,21 @@ private struct ButtonPanel {
     }
 
     func minimumPresses(for target: [Int]) -> Int? {
-        var minimum: [[Int]: Int] = [:]
-        func solve(_ target: [Int]) -> Int {
+        memoizedValue(for: target) { target, minimumPresses -> Int? in
             if target.allSatisfy({ $0 == 0 }) { return 0 }
-            if let cached = minimum[target] { return cached }
 
             // Press the buttons used an odd number of times once each. The rest
             // of the presses come in pairs, so the remaining target can be halved.
-            var best = Int.max
-            for presses in byParity[target.map { $0 % 2 }] ?? [] {
+            var best: Int?
+            for presses in byParity[target.map { $0 % 2 }, default: []] {
                 let remainder = zip(target, presses.increments).map(-)
-                guard remainder.allSatisfy({ $0 >= 0 }) else { continue }
-                let pairs = solve(remainder.map { $0 / 2 })
-                if pairs != .max { best = min(best, presses.count + 2 * pairs) }
+                guard remainder.allSatisfy({ $0 >= 0 }),
+                    let pairs = minimumPresses(remainder.map { $0 / 2 })
+                else { continue }
+                let count = presses.count + 2 * pairs
+                best = min(best ?? count, count)
             }
-            minimum[target] = best
             return best
         }
-        let presses = solve(target)
-        return presses == .max ? nil : presses
     }
 }
