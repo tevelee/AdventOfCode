@@ -18,11 +18,8 @@ public final class AoC_2022_Day10 {
     }
 
     public func solvePart2() async throws -> String {
-        let rows = try await renderScreen().lines
-        return String((0..<8).map { letter in
-            let glyph = rows.map { $0.dropFirst(letter * 5).prefix(4) }.joined(separator: "\n")
-            return characters4x6[glyph] ?? "?"
-        })
+        let screen = try await renderScreen()
+        return BlockLetters4x6.read(8, from: Array(screen.lines))
     }
 
     func renderScreen() async throws -> String {
