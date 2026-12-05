@@ -30,6 +30,16 @@ private struct Day14 {
         #expect(problem.solvePart2() == 64)
     }
 
+    @Test
+    func part2_sameLoadFromDifferentRockPositions() throws {
+        let problem = try CurrentPuzzle("""
+        ....
+        .#OO
+        ..#O
+        """)
+        #expect(problem.solvePart2() == 6)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

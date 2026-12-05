@@ -1,74 +1,93 @@
-private import Algorithms
 import Utils
 
 public final class AoC_2023_Day14 {
-    private let items: [[Character]]
-    private lazy var height = items.count
+    private let platform: Platform
 
     public init(_ input: Input) throws {
-        items = try Array(input.wholeInput.lines.map(Array.init))
+        let rows: [[Tile]] = try input.wholeInput.lines.map { line in
+            try line.map { character in
+                guard let tile = Tile(rawValue: character) else { throw ParseError() }
+                return tile
+            }
+        }
+        let width = rows.first?.count ?? 0
+        guard rows.allSatisfy({ $0.count == width }) else { throw ParseError() }
+        platform = Platform(tiles: rows.flatMap { $0 }, width: width, height: rows.count)
     }
-    
+
     public func solvePart1() -> Int {
-        calculateLoad(of: tiltNorth(items))
+        var platform = platform
+        platform.tilt(.north)
+        return platform.northLoad
     }
 
     public func solvePart2() -> Int {
-        var items = self.items
-        var results: [Int] = []
-        repeat {
-            results.append(calculateLoad(of: items))
-            if let sizeOfRepetition = findRepetitionPattern(in: results) {
-                return valueOfRepeatingCollection(at: 1_000_000_000, in: results, sizeOfRepeatingSuffix: sizeOfRepetition)
+        var platform = platform
+        let cycleCount = 1_000_000_000
+        var firstSeen: [[Tile]: Int] = [:]
+        for cycle in 0..<cycleCount {
+            if let previous = firstSeen[platform.tiles] {
+                let remaining = (cycleCount - cycle) % (cycle - previous)
+                for _ in 0..<remaining { platform.spin() }
+                break
             }
-            items = runCycle(items)
-        } while true
+            firstSeen[platform.tiles] = cycle
+            platform.spin()
+        }
+        return platform.northLoad
     }
+}
 
-    private func calculateLoad(of items: [[Character]]) -> Int {
-        items.enumerated().sum { offset, column in
-            column.count { $0 == "O" } * (height - offset)
+private enum Tile: Character {
+    case empty = ".", cube = "#", round = "O"
+}
+
+private enum Direction {
+    case north, west, south, east
+}
+
+private struct Platform {
+    var tiles: [Tile]
+    let width, height: Int
+
+    var northLoad: Int {
+        tiles.indices.reduce(0) { load, index in
+            load + (tiles[index] == .round ? height - index / width : 0)
         }
     }
 
-    private func runCycle(_ items: [[Character]]) -> [[Character]] {
-        (1...4).reduce(items) { result, _ in
-            tiltNorth(result).rotatedClockwise()
+    mutating func spin() {
+        tilt(.north)
+        tilt(.west)
+        tilt(.south)
+        tilt(.east)
+    }
+
+    mutating func tilt(_ direction: Direction) {
+        switch direction {
+        case .north:
+            for x in 0..<width { rollLine(from: x, step: width, count: height) }
+        case .west:
+            for y in 0..<height { rollLine(from: y * width, step: 1, count: width) }
+        case .south:
+            for x in 0..<width { rollLine(from: (height - 1) * width + x, step: -width, count: height) }
+        case .east:
+            for y in 0..<height { rollLine(from: (y + 1) * width - 1, step: -1, count: width) }
         }
     }
 
-    private func tiltNorth(_ items: [[Character]]) -> [[Character]] {
-        var items = items
-        for x in items[0].indices {
-            var lastFixY = -1
-            for y in items.indices {
-                if items[y][x] == "#" {
-                    lastFixY = y
-                } else if items[y][x] == "O" {
-                    lastFixY += 1
-                    let temp = items[y][x]
-                    items[y][x] = items[lastFixY][x]
-                    items[lastFixY][x] = temp
-                }
+    private mutating func rollLine(from start: Int, step: Int, count: Int) {
+        var nextOpen = start
+        var index = start
+        for _ in 0..<count {
+            switch tiles[index] {
+            case .cube: nextOpen = index + step
+            case .round:
+                if index != nextOpen { tiles.swapAt(index, nextOpen) }
+                nextOpen += step
+            case .empty: break
             }
+            index += step
         }
-        return items
-    }
-
-    private func findRepetitionPattern(in results: [Int], min: Int = 2) -> Int? {
-        for sizeOfRepetition in min ... max(min, results.count / 2) {
-            let lastTwoOfSize = results.reversed().chunks(ofCount: sizeOfRepetition).prefix(2).map(Array.init)
-            let isRepetition = lastTwoOfSize.count == 2 && lastTwoOfSize[0] == lastTwoOfSize[1]
-            if isRepetition {
-                return sizeOfRepetition
-            }
-        }
-        return nil
-    }
-
-    private func valueOfRepeatingCollection(at projectedIndex: Int, in results: [Int], sizeOfRepeatingSuffix: Int) -> Int {
-        let prefixBeforeRepetition = results.count - 2 * sizeOfRepeatingSuffix
-        let offsetInRepetition = (projectedIndex - prefixBeforeRepetition) % sizeOfRepeatingSuffix
-        return results[prefixBeforeRepetition + offsetInRepetition]
     }
 }
