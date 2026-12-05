@@ -1,8 +1,11 @@
+import Graphs
 import Utils
+
+private typealias Position = GridGraph.Vertex
 
 public final class AoC_2024_Day15 {
     private let warehouse: Warehouse
-    private let instructions: [Direction]
+    private let instructions: [GridDirection]
 
     public init(_ input: Input) throws {
         let (map, moves) = try input.wholeInput.paragraphs.elements()
@@ -22,7 +25,7 @@ public final class AoC_2024_Day15 {
         }
         guard let robot else { throw ParseError("Missing warehouse robot") }
         warehouse = Warehouse(walls: walls, boxes: boxes, robot: robot, boxWidth: .single)
-        instructions = moves.flatMap { $0.compactMap(Direction.init) }
+        instructions = moves.flatMap { $0.compactMap(GridDirection.init(instruction:)) }
     }
 
     public func solvePart1() -> Int {
@@ -67,7 +70,7 @@ private struct Warehouse {
         return boxWidth == .wide && boxes.contains(left) ? left : nil
     }
 
-    mutating func moveRobot(_ direction: Direction) {
+    mutating func moveRobot(_ direction: GridDirection) {
         let destination = robot.moved(direction)
         var cellsToCheck = [destination]
         var pushedBoxes: Set<Position> = []
@@ -96,24 +99,18 @@ private enum BoxWidth {
     }
 }
 
-private enum Direction: Character {
-    case up = "^"
-    case left = "<"
-    case down = "v"
-    case right = ">"
-}
-
-private struct Position: Hashable {
-    let x, y: Int
-
-    var doubledX: Position { Position(x: 2 * x, y: y) }
-
-    func moved(_ direction: Direction) -> Position {
-        switch direction {
-        case .up: Position(x: x, y: y - 1)
-        case .left: Position(x: x - 1, y: y)
-        case .down: Position(x: x, y: y + 1)
-        case .right: Position(x: x + 1, y: y)
+private extension GridDirection {
+    init?(instruction: Character) {
+        switch instruction {
+        case "^": self = .up
+        case "<": self = .left
+        case "v": self = .down
+        case ">": self = .right
+        default: return nil
         }
     }
+}
+
+private extension Position {
+    var doubledX: Position { Position(x: 2 * x, y: y) }
 }
