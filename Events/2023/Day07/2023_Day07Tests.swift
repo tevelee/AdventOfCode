@@ -25,6 +25,18 @@ private struct Day7 {
         #expect(problem.solvePart2() == 5905)
     }
 
+    @Test
+    func jokersImproveTheCategoryButStayLowInTieBreaks() throws {
+        let problem = try CurrentPuzzle("""
+        J2233 10
+        22234 1
+        22333 100
+        22222 10000
+        JJJJJ 1000
+        """)
+        #expect(problem.solvePart2() == 54_321)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
