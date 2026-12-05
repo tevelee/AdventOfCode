@@ -25,4 +25,8 @@ func register2020() {
         part1: { $0.solvePart1() },
         part2: { $0.solvePart2() }
     )
+    PuzzleBenchmark(2020, day: 10, AoC_2020_Day10.init).measure(
+        part1: { $0.solvePart1() },
+        part2: { $0.solvePart2() }
+    )
 }
