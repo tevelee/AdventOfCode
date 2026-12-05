@@ -190,6 +190,12 @@ private struct Day4 {
     }
 
     @Test
+    func heightWithExtraUnitCharacter() {
+        let problem = CurrentPuzzle(passport(hgt: "160ccm"))
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
     func hexadecimalHairColor() {
         let problem = CurrentPuzzle(passport(hcl: "#123abc"))
         #expect(problem.solvePart2() == 1)
