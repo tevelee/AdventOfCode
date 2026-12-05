@@ -48,16 +48,16 @@ private struct DisplayEntry {
 
         func digit(for pattern: Set<Character>) throws -> Int {
             switch pattern.count {
-            case 2: return 1
-            case 3: return 7
-            case 4: return 4
-            case 7: return 8
-            case 5:
-                if one.isSubset(of: pattern) { return 3 }
-                return pattern.isSubset(of: six) ? 5 : 2
-            case 6:
-                if pattern == six { return 6 }
-                return four.isSubset(of: pattern) ? 9 : 0
+            case 2: 1
+            case 3: 7
+            case 4: 4
+            case 7: 8
+            case 5 where one.isSubset(of: pattern): 3
+            case 5 where pattern.isSubset(of: six): 5
+            case 5: 2
+            case 6 where pattern == six: 6
+            case 6 where four.isSubset(of: pattern): 9
+            case 6: 0
             default: throw ParseError()
             }
         }
