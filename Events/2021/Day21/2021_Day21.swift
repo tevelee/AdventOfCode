@@ -29,29 +29,43 @@ public final class AoC_2021_Day21 {
     }
 
     public func solvePart2() -> Int {
-        typealias Wins = (active: Int, waiting: Int)
-        var memo: [Turn: Wins] = [:]
-        func wins(from turn: Turn) -> Wins {
-            if turn.waiting.score >= 21 { return (0, 1) }
-            if let cached = memo[turn] { return cached }
-
-            var totals: Wins = (0, 0)
-            for (steps, frequency) in Self.quantumRolls {
-                let next = wins(from: turn.advancing(by: steps))
-                totals.active += frequency * next.waiting
-                totals.waiting += frequency * next.active
-            }
-            memo[turn] = totals
-            return totals
+        let outcomes = memoize(recursive: Self.outcomes)
+        var firstWins = 0, secondWins = 0
+        var secondStillPlaying = 1
+        for turn in 1... {
+            let first = outcomes(SoloGame(player: startingTurn.active, turns: turn))
+            let second = outcomes(SoloGame(player: startingTurn.waiting, turns: turn))
+            // The first player can win before the second player takes this turn.
+            firstWins += first.wins * secondStillPlaying
+            secondWins += second.wins * first.stillPlaying
+            if first.stillPlaying == 0 || second.stillPlaying == 0 { break }
+            secondStillPlaying = second.stillPlaying
         }
-
-        let result = wins(from: startingTurn)
-        return max(result.active, result.waiting)
+        return max(firstWins, secondWins)
     }
 
     private static let quantumRolls = product3(1...3, 1...3, 1...3)
         .map { $0 + $1 + $2 }
         .frequencies()
+
+    private struct SoloGame: Hashable {
+        let player: Player
+        let turns: Int
+    }
+
+    private typealias Outcomes = (wins: Int, stillPlaying: Int)
+
+    /// Counts games won on exactly the last turn and games still playing after it.
+    private static func outcomes(for game: SoloGame, using outcomes: (SoloGame) -> Outcomes) -> Outcomes {
+        if game.turns == 0 { return game.player.score >= 21 ? (1, 0) : (0, 1) }
+        if game.player.score >= 21 { return (0, 0) }
+        return quantumRolls.reduce(into: Outcomes(0, 0)) { totals, roll in
+            let next = SoloGame(player: game.player.advanced(by: roll.key), turns: game.turns - 1)
+            let result = outcomes(next)
+            totals.wins += roll.value * result.wins
+            totals.stillPlaying += roll.value * result.stillPlaying
+        }
+    }
 
     private struct DeterministicDie {
         var rollCount = 0
@@ -62,7 +76,7 @@ public final class AoC_2021_Day21 {
         }
     }
 
-    private struct Turn: Hashable {
+    private struct Turn {
         let active: Player
         let waiting: Player
 
