@@ -1,4 +1,7 @@
+import Graphs
 import Utils
+
+private typealias Position = GridGraph.Vertex
 
 public final class AoC_2024_Day6 {
     private let obstacles: Set<Position>
@@ -35,7 +38,7 @@ public final class AoC_2024_Day6 {
             guard visited.insert(guardOnPatrol).inserted else { return nil }
             let ahead = guardOnPatrol.position.moved(guardOnPatrol.heading)
             if obstacles.contains(ahead) {
-                guardOnPatrol.heading = guardOnPatrol.heading.turnedRight
+                guardOnPatrol.heading = guardOnPatrol.heading.quarterTurns.right
             } else {
                 if ahead != start, contains(ahead), approaches[ahead] == nil {
                     approaches[ahead] = guardOnPatrol
@@ -54,7 +57,7 @@ public final class AoC_2024_Day6 {
         guard let firstApproaches else { return 0 }
         var straightRuns: [Guard: Int] = [:]
         return firstApproaches.count { obstruction, approach in
-            var patrol = Guard(position: approach.position, heading: approach.heading.turnedRight)
+            var patrol = Guard(position: approach.position, heading: approach.heading.quarterTurns.right)
             var turns: Set<Guard> = []
             while turns.insert(patrol).inserted {
                 let distance: Int
@@ -70,7 +73,7 @@ public final class AoC_2024_Day6 {
                     patrol.position = patrol.position.moved(patrol.heading, by: distance)
                     if !contains(patrol.position) { return false }
                 }
-                patrol.heading = patrol.heading.turnedRight
+                patrol.heading = patrol.heading.quarterTurns.right
             }
             return true
         }
@@ -95,7 +98,7 @@ public final class AoC_2024_Day6 {
 
 private struct Guard: Hashable {
     var position: Position
-    var heading: Direction
+    var heading: GridDirection
 
     func distanceAhead(to obstruction: Position) -> Int? {
         let distance: Int
@@ -108,23 +111,4 @@ private struct Guard: Hashable {
         }
         return distance > 0 ? distance : nil
     }
-}
-
-private struct Position: Hashable {
-    let x, y: Int
-
-    func moved(_ direction: Direction, by steps: Int = 1) -> Position {
-        switch direction {
-        case .up: Position(x: x, y: y - steps)
-        case .down: Position(x: x, y: y + steps)
-        case .left: Position(x: x - steps, y: y)
-        case .right: Position(x: x + steps, y: y)
-        }
-    }
-}
-
-private enum Direction: Int {
-    case up, right, down, left
-
-    var turnedRight: Self { Self(rawValue: rawValue + 1) ?? .up }
 }
