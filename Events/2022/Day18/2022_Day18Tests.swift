@@ -45,6 +45,12 @@ private struct Day18 {
         #expect(try await problem.solvePart2() == 10)
     }
 
+    @Test
+    func invalidCubeCoordinateThrowsParseError() async {
+        let problem = CurrentPuzzle("0,unknown,2")
+        await #expect(throws: ParseError.self) { try await problem.solvePart1() }
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle(.live(in: .module))

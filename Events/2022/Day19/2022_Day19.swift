@@ -27,7 +27,7 @@ private struct Blueprint {
               let id = Int(output.id), let ore = Int(output.ore), let clay = Int(output.clay),
               let obsidianOre = Int(output.obsidianOre), let obsidianClay = Int(output.obsidianClay),
               let geodeOre = Int(output.geodeOre), let geodeObsidian = Int(output.geodeObsidian) else {
-            throw ParseError()
+            throw ParseError("Invalid robot blueprint: \(string)")
         }
         self.id = id
         costs = [
@@ -120,5 +120,3 @@ private struct Materials {
         Self(ore: lhs.ore * minutes, clay: lhs.clay * minutes, obsidian: lhs.obsidian * minutes)
     }
 }
-
-private struct ParseError: Error {}

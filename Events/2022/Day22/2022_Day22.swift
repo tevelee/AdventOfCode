@@ -8,7 +8,7 @@ public final class AoC_2022_Day22 {
     public init(_ input: Input) throws {
         let paragraphs = try input.wholeInput.paragraphs
         guard let mapInput = paragraphs.first, let instructionsInput = paragraphs.last?.first else {
-            throw ParseError()
+            throw ParseError("Missing map or movement instructions")
         }
         map = try .init(from: mapInput)
         instructions = try .init(from: instructionsInput)
@@ -245,13 +245,13 @@ private struct Map {
                     let tile = Tile(position: position, isWall: true)
                     tiles[position] = tile
                 } else {
-                    throw ParseError()
+                    throw ParseError("Unknown map tile: \(character)")
                 }
             }
         }
         self.tiles = tiles
         guard let startingTile, let firstTilePosition else {
-            throw ParseError()
+            throw ParseError("Missing open starting tile")
         }
         self.startingTile = startingTile
         self.firstTilePosition = firstTilePosition
@@ -290,13 +290,11 @@ private extension Array where Element == Instruction {
             } else if let rotation = value.first.flatMap(Rotation.init) {
                 return .turn(rotation: rotation)
             } else {
-                throw ParseError()
+                throw ParseError("Invalid map instruction: \(value)")
             }
         }
     }
 }
-
-private struct ParseError: Error {}
 
 private enum Instruction {
     case moveForward(amount: Int)

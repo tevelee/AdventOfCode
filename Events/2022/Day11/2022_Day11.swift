@@ -8,7 +8,7 @@ public final class AoC_2022_Day11 {
             .sorted { $0.number < $1.number }
         guard monkeys.enumerated().allSatisfy({ index, monkey in
             monkey.number == index && monkeys.indices.contains(monkey.ifDivisible) && monkeys.indices.contains(monkey.otherwise)
-        }) else { throw ParseError() }
+        }) else { throw ParseError("Invalid monkey number or throw destination") }
     }
 
     public func solvePart1() -> Int {
@@ -58,7 +58,9 @@ public final class AoC_2022_Day11 {
             /#
             guard let match = notes.wholeMatch(of: pattern), let number = Int(match.number),
                   let divisor = Int(match.divisor), divisor > 0,
-                  let ifDivisible = Int(match.true), let otherwise = Int(match.false) else { throw ParseError() }
+                  let ifDivisible = Int(match.true), let otherwise = Int(match.false) else {
+                throw ParseError("Invalid monkey notes: \(notes)")
+            }
             self.number = number
             self.divisor = divisor
             self.ifDivisible = ifDivisible
@@ -73,6 +75,4 @@ public final class AoC_2022_Day11 {
             }
         }
     }
-
-    private struct ParseError: Error {}
 }
