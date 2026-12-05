@@ -34,6 +34,12 @@ private struct Day15 {
         #expect(problem.solvePart2(range: 0...20) == 56_000_011)
     }
 
+    @Test
+    func part1_rowTouchesTipOfCoverage() throws {
+        let problem = try CurrentPuzzle("Sensor at x=2, y=2: closest beacon is at x=4, y=2")
+        #expect(problem.solvePart1(y: 4) == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
