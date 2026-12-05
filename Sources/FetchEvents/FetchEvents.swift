@@ -64,59 +64,65 @@ struct FetchEvents: AsyncParsableCommand {
             return ""
         }
         let text = try element.text(trimAndNormaliseWhitespace: false)
-        switch element.tagName() {
+        return switch element.tagName() {
         case "h1":
-            return "# \(text)"
+            "# \(text)"
         case "h2":
-            return "## \(text)"
+            "## \(text)"
         case "h3":
-            return "### \(text)"
+            "### \(text)"
         case "h4":
-            return "#### \(text)"
+            "#### \(text)"
         case "h5":
-            return "##### \(text)"
+            "##### \(text)"
         case "h6":
-            return "##### \(text)"
+            "##### \(text)"
         case "span" where element.hasAttr("title"):
-            return try "\(text)<!--- \(element.attr("title")) -->"
+            try "\(text)<!--- \(element.attr("title")) -->"
         case "p", "div", "span":
-            return try element.getChildNodes().map(convert).joined()
+            try element.getChildNodes().map(convert).joined()
         case "li":
-            let body = try element.getChildNodes().map(convert).joined()
-            if element.children().first()?.tagName() == "pre" {
-                return body
-            } else {
-                return "- " + body
-            }
+            try markdownListItem(element)
         case "em" where element.hasClass("star"):
-            return "***\(text)***"
+            "***\(text)***"
         case "em":
-            return "**\(text)**"
+            "**\(text)**"
         case "s":
-            return "~\(text)~"
+            "~\(text)~"
         case "a":
-            var url = try element.absUrl("href")
-            if let match = url.wholeMatch(of: #/https://adventofcode\.com/(?<year>\d{4})/day/(?<day>\d+)/#),
-               let year = Int(match.year), let day = Int(match.day) {
-                let destination = PuzzleDay(year: year, day: day)
-                url = "../../\(year)/\(destination.dayName)/\(destination.statementFileName(part: 1))"
-            }
-            return "[\(text)](\(url))"
+            try "[\(text)](\(linkDestination(for: element)))"
         case "code":
-            return "`\(text)`"
+            "`\(text)`"
         case "pre":
-            let prefix = text.hasPrefix("\n") ? "" : "\n"
-            let suffix = text.hasSuffix("\n") ? "" : "\n"
-            return "\n```\(prefix)\(text)\(suffix)```\n"
+            fencedCodeBlock(text)
         case "hr":
-            return "---"
+            "---"
         case "br":
-            return "\n"
+            "\n"
         case "ul":
-            return try element.getChildNodes().map(convert).joined(separator: "\n")
+            try element.getChildNodes().map(convert).joined(separator: "\n")
         default:
-            return text
+            text
         }
+    }
+
+    private func markdownListItem(_ element: Element) throws -> String {
+        let body = try element.getChildNodes().map(convert).joined()
+        return element.children().first()?.tagName() == "pre" ? body : "- " + body
+    }
+
+    private func linkDestination(for element: Element) throws -> String {
+        let url = try element.absUrl("href")
+        guard let match = url.wholeMatch(of: #/https://adventofcode\.com/(?<year>\d{4})/day/(?<day>\d+)/#),
+              let year = Int(match.year), let day = Int(match.day) else { return url }
+        let destination = PuzzleDay(year: year, day: day)
+        return "../../\(year)/\(destination.dayName)/\(destination.statementFileName(part: 1))"
+    }
+
+    private func fencedCodeBlock(_ text: String) -> String {
+        let prefix = text.hasPrefix("\n") ? "" : "\n"
+        let suffix = text.hasSuffix("\n") ? "" : "\n"
+        return "\n```\(prefix)\(text)\(suffix)```\n"
     }
 
     private func sourceFileTemplate(for id: PuzzleDay) -> String {
