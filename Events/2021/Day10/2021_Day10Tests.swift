@@ -30,6 +30,12 @@ private struct Day10 {
         #expect(try await problem.solvePart2() == 288_957)
     }
 
+    @Test
+    func unexpectedClosingBracketEndsTheLine() async throws {
+        let problem = CurrentPuzzle("]>")
+        #expect(try await problem.solvePart1() == 57)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle(.live(in: .module))
