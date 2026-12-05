@@ -8,9 +8,11 @@ public final class AoC_2020_Day21 {
         var ingredients: [String] = []
         var candidates: [String: Set<String>] = [:]
         for line in try input.wholeInput.lines {
-            let (list, label) = try line.split(separator: " (contains ").elements()
-            let food = list.split(separator: " ").map(String.init)
+            let parts = line.components(separatedBy: " (contains ")
+            let food = parts[0].split(separator: " ").map(String.init)
             ingredients.append(contentsOf: food)
+            guard parts.count > 1 else { continue }
+            guard parts.count == 2, let label = parts.last else { throw ParseError(line) }
             guard label.last == ")" else { throw ParseError(line) }
             for allergen in label.dropLast().split(separator: ", ").map(String.init) {
                 candidates[allergen] = candidates[allergen]?.intersection(food) ?? Set(food)

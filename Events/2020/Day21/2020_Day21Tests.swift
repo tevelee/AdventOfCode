@@ -24,6 +24,13 @@ private struct Day21 {
         #expect(problem.solvePart2() == "mxmxvkd,sqjhc,fvjkl")
     }
 
+    @Test
+    func foodCanHaveNoAllergenLabel() throws {
+        let problem = try CurrentPuzzle("bread (contains wheat)\napple")
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == "bread")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
