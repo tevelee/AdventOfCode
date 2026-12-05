@@ -27,6 +27,17 @@ private struct Day14 {
         #expect(try await problem.solvePart2() == 208)
     }
 
+    @Test
+    func overwritesOneAddressInAFullyFloatingRegion() async throws {
+        let problem = CurrentPuzzle("""
+        mask = XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+        mem[0] = 2
+        mask = 000000000000000000000000000000000000
+        mem[7] = 5
+        """)
+        #expect(try await problem.solvePart2() == 2 * (1 << 36) + 3)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle(.live(in: .module))
