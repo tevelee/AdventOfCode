@@ -43,6 +43,28 @@ private struct Day11 {
     }
 
     @Test
+    func pathsCanVisitTheDACBeforeTheFFT() throws {
+        let problem = try CurrentPuzzle("""
+        svr: left right out
+        left: dac
+        right: dac
+        dac: fft out
+        fft: out
+        """)
+        #expect(problem.solvePart2() == 2)
+    }
+
+    @Test
+    func separateBranchesCannotVisitBothDevices() throws {
+        let problem = try CurrentPuzzle("""
+        svr: fft dac
+        fft: out
+        dac: out
+        """)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
     func releasesPuzzleAfterSolving() throws {
         weak var solved: CurrentPuzzle?
         do {
