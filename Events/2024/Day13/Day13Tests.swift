@@ -36,6 +36,31 @@ private struct Day13 {
         #expect(problem.solvePart2() == 875_318_608_908)
     }
 
+    @Test
+    func parallelButtonsUseTheCheapestFeasibleCombination() throws {
+        let problem = try CurrentPuzzle("""
+        Button A: X+8, Y+8
+        Button B: X+2, Y+2
+        Prize: X=22, Y=22
+        """)
+        #expect(problem.solvePart1() == 9)
+        #expect(problem.solvePart2() == 3_750_000_000_009)
+    }
+
+    @Test
+    func boundedPressesCannotReachEveryIntegerSolution() throws {
+        let problem = try CurrentPuzzle("""
+        Button A: X+1, Y+0
+        Button B: X+0, Y+1
+        Prize: X=101, Y=1
+
+        Button A: X+1, Y+1
+        Button B: X+2, Y+1
+        Prize: X=1, Y=2
+        """)
+        #expect(problem.solvePart1() == 0)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
