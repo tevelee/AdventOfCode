@@ -12,9 +12,7 @@ public final class AoC_2022_Day16 {
 
         var routes: [String: [Route]] = [:]
         for source in Set(productive.map(\.name)).union(["AA"]) {
-            let distances = Dictionary(uniqueKeysWithValues: graph.search(from: source, using: .bfs()).map {
-                ($0.currentVertex, Int($0.depth()))
-            })
+            let distances = graph.unweightedDistances(from: source)
             routes[source] = productive.compactMap { valve in
                 distances[valve.name].map { Route(valve: valve, minutesToOpen: $0 + 1) }
             }

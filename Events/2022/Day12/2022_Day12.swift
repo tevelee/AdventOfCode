@@ -50,8 +50,6 @@ public final class AoC_2022_Day12 {
             guard let next = self.elevations[edge.destination.y][safe: edge.destination.x] else { return false }
             return self.elevation(at: edge.source) - next <= 1
         }
-        return Dictionary(uniqueKeysWithValues: descents.search(from: summit, using: .bfs()).map {
-            ($0.currentVertex, Int($0.depth()))
-        })
+        return descents.unweightedDistances(from: summit)
     }()
 }
