@@ -47,8 +47,12 @@ struct FetchEvents: AsyncParsableCommand {
             String(format: "Day%02d", day)
         }
 
+        var fileStem: String {
+            "\(year)_\(dayName)"
+        }
+
         var inputFileName: String {
-            "\(dayName).txt"
+            "\(fileStem).txt"
         }
 
         var puzzleAddress: String {
@@ -120,10 +124,9 @@ struct FetchEvents: AsyncParsableCommand {
         let root = URL(filePath: path)
         let day = id.dayDirectory(in: root)
         let support = id.eventDirectory(in: root).appending(component: "TestSupport")
-        let swiftFileStem = "\(id.year)_\(id.dayName)"
         let files = [
-            day.appending(component: "\(swiftFileStem).swift"): sourceFileTemplate(for: id),
-            day.appending(component: "\(swiftFileStem)Tests.swift"): testFileTemplate(for: id),
+            day.appending(component: "\(id.fileStem).swift"): sourceFileTemplate(for: id),
+            day.appending(component: "\(id.fileStem)Tests.swift"): testFileTemplate(for: id),
             day.appending(component: id.inputFileName): "",
             support.appending(component: "\(id.year)_Tests.swift"): tagsFileTemplate(),
             support.appending(component: "\(id.year)_Puzzle.swift"): puzzleFileTemplate(),
@@ -354,8 +357,8 @@ struct FetchEvents: AsyncParsableCommand {
 
         extension Puzzle {
             init() throws {
-                let day = try #require(String(describing: Self.self).integers.last)
-                let name = String(format: "Day%02d", day)
+                let (year, day) = try String(describing: Self.self).integers.elements()
+                let name = String(format: "%d_Day%02d", year, day)
                 let url = try #require(Bundle.module.url(forResource: name, withExtension: "txt"))
                 try self.init(.contentsOfFile(url))
             }

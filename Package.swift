@@ -10,17 +10,17 @@ private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
 private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
 
 private struct PuzzleDay {
-    let year: Int
     let name: String
+    let pathPrefix: String
 
     init(_ number: Int, in year: Int) {
-        self.year = year
         name = String(format: "Day%02d", number)
+        pathPrefix = "\(name)/\(year)_\(name)"
     }
 
-    var solution: String { "\(name)/\(year)_\(name).swift" }
-    var tests: String { "\(name)/\(year)_\(name)Tests.swift" }
-    var input: String { "\(name)/\(name).txt" }
+    var solution: String { "\(pathPrefix).swift" }
+    var tests: String { "\(pathPrefix)Tests.swift" }
+    var input: String { "\(pathPrefix).txt" }
     var statements: [String] { ["\(name)/Part1.md", "\(name)/Part2.md"] }
 }
 
