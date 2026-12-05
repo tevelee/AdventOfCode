@@ -1,4 +1,5 @@
 private import Algorithms
+private import Collections
 import Utils
 
 public final class AoC_2023_Day20 {
@@ -10,10 +11,11 @@ public final class AoC_2023_Day20 {
     
     public func solvePart1() -> Int {
         machine.reset()
+        var counts: [Pulse: Int] = [:]
         for _ in 1...1000 {
-            machine.pushButton()
+            machine.pushButton { counts[$0.pulse, default: 0] += 1 }
         }
-        return machine.pulsesSent.product(of: \.value)
+        return counts[.low, default: 0] * counts[.high, default: 0]
     }
 
     public func solvePart2() -> Int {
@@ -76,7 +78,6 @@ private final class Machine {
     private var inputs: [String: Set<String>] = [:]
     private var outputs: [String: [String]] = [:]
     private var types: [String: Character?] = [:]
-    var pulsesSent: [Pulse: Int] = [:]
 
     init(input: Input) throws {
         for entry in try input.wholeInput.lines {
@@ -118,20 +119,20 @@ private final class Machine {
     }
 
     func send(instructions: [Instruction], evaluate: ((Instruction) -> Void)? = nil) {
-        var instructions = instructions
-        while !instructions.isEmpty {
-            let instruction = instructions.removeFirst()
+        var pending = Deque(instructions)
+        while let instruction = pending.popFirst() {
             evaluate?(instruction)
-            pulsesSent[instruction.pulse, default: 0] += 1
             if let module = modules[instruction.destination],
                let pulse = module.handle(pulse: instruction.pulse, from: instruction.sender) {
-                instructions += module.outputs.map { Instruction(sender: instruction.destination, pulse: pulse, destination: $0) }
+                for output in module.outputs {
+                    pending.append(Instruction(sender: instruction.destination, pulse: pulse, destination: output))
+                }
             }
         }
     }
 
     func inputs(of module: String) -> some Collection<String> {
-        modules.filter { $0.value.outputs.contains(module) }.keys
+        inputs[module] ?? []
     }
 
     struct Instruction: CustomStringConvertible {
