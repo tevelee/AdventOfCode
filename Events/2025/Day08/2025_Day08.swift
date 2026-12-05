@@ -18,56 +18,23 @@ public final class AoC_2025_Day8 {
 
     public func solvePart1(until limit: Int) -> Int {
         var remaining = cables
-        var circuits = Circuits(boxCount: boxes.count)
+        var circuits = DisjointSets(boxes.indices)
         for _ in 0..<max(0, limit) {
             guard let cable = remaining.popMin() else { break }
-            circuits.connect(cable)
+            circuits.union(cable.first, cable.second)
         }
-        return circuits.graph.connectedComponents(using: .unionFind()).components.map(\.count).max(count: 3).product()
+        return circuits.componentSizes.max(count: 3).product()
     }
 
     public func solvePart2() -> Int {
-        guard boxes.count > 1 else { return 0 }
         var remaining = cables
-        var circuits = Circuits(boxCount: boxes.count)
-        // Once the nearest cables span all boxes, longer cables cannot affect
-        // the answer. Grow the prefix until it contains a spanning tree.
-        var prefixLength = boxes.count - 1
-        while !remaining.isEmpty {
-            while circuits.cables.count < prefixLength, let cable = remaining.popMin() {
-                circuits.connect(cable)
+        var circuits = DisjointSets(boxes.indices)
+        while let cable = remaining.popMin() {
+            if circuits.union(cable.first, cable.second), circuits.componentCount == 1 {
+                return boxes[cable.first].x * boxes[cable.second].x
             }
-            if let last = circuits.lastSpanningCable {
-                return boxes[last.first].x * boxes[last.second].x
-            }
-            prefixLength *= 2
         }
         return 0
-    }
-}
-
-private struct Circuits {
-    var graph = AdjacencyList()
-    private var vertices: [OrderedVertexStorage.Vertex] = []
-    private(set) var cables: [Cable] = []
-
-    init(boxCount: Int) {
-        for _ in 0..<boxCount { vertices.append(graph.addVertex()) }
-    }
-
-    mutating func connect(_ cable: Cable) {
-        graph.addEdge(from: vertices[cable.first], to: vertices[cable.second]) { $0[CableOrder.self] = cables.count }
-        cables.append(cable)
-    }
-
-    var lastSpanningCable: Cable? {
-        let tree = graph.minimumSpanningTree(using: .kruskal(weight: .init { edge, graph in graph[edge][CableOrder.self] }))
-        guard tree.edgeCount == vertices.count - 1 else { return nil }
-        return tree.edges.map { graph[$0][CableOrder.self] }.max().map { cables[$0] }
-    }
-
-    private enum CableOrder: EdgeProperty {
-        static let defaultValue = 0
     }
 }
 

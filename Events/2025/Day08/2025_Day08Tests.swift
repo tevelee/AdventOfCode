@@ -41,6 +41,13 @@ private struct Day8 {
         #expect(problem.solvePart2() == 25_272)
     }
 
+    @Test
+    func cableWithinAnExistingCircuitCountsTowardTheLimit() throws {
+        let problem = try CurrentPuzzle("1,0,0\n2,0,0\n3,0,0\n20,0,0")
+        #expect(problem.solvePart1(until: 3) == 3)
+        #expect(problem.solvePart2() == 60)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
