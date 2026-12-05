@@ -68,6 +68,30 @@ private struct Day16 {
         #expect(problem.solvePart2() == 64)
     }
 
+    @Test
+    func turnAroundInAClosedCorridor() throws {
+        let problem = try CurrentPuzzle("""
+        #####
+        #E.S#
+        #####
+        """)
+        #expect(problem.solvePart1() == 2_002)
+        #expect(problem.solvePart2() == 3)
+    }
+
+    @Test
+    func equallyShortDetoursShareTheirEntranceAndExit() throws {
+        let problem = try CurrentPuzzle("""
+        #########
+        #.......#
+        #S..#..E#
+        #.......#
+        #########
+        """)
+        #expect(problem.solvePart1() == 3_008)
+        #expect(problem.solvePart2() == 18)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
