@@ -17,6 +17,25 @@ private struct Day21 {
         #expect(problem.solvePart1() == 126_384)
     }
 
+    @Test
+    func robotChainForTheFirstDoorCode() throws {
+        let problem = try CurrentPuzzle("029A")
+        #expect(problem.solve(robots: 0) == 12 * 29)
+        #expect(problem.solve(robots: 1) == 28 * 29)
+        #expect(problem.solve(robots: 2) == 68 * 29)
+    }
+
+    @Test
+    func solvingReleasesThePuzzle() throws {
+        weak var retained: CurrentPuzzle?
+        do {
+            let problem = try CurrentPuzzle("029A")
+            _ = problem.solvePart2()
+            retained = problem
+        }
+        #expect(retained == nil)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
