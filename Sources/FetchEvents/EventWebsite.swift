@@ -28,7 +28,7 @@ struct EventWebsite {
     var session: String?
     var load: (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
 
-    func fetch(_ resource: Resource, for id: FetchEvents.ID) async throws -> Download {
+    func fetch(_ resource: Resource, for id: PuzzleDay) async throws -> Download {
         let day = URL(string: id.puzzleAddress)!
         let url = resource == .input ? day.appending(component: "input") : day
         var request = URLRequest(url: url)
