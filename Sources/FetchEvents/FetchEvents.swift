@@ -125,8 +125,8 @@ struct FetchEvents: AsyncParsableCommand {
             day.appending(component: "\(swiftFileStem).swift"): sourceFileTemplate(for: id),
             day.appending(component: "\(swiftFileStem)Tests.swift"): testFileTemplate(for: id),
             day.appending(component: id.inputFileName): "",
-            support.appending(component: "Tests.swift"): tagsFileTemplate(),
-            support.appending(component: "Puzzle.swift"): puzzleFileTemplate(),
+            support.appending(component: "\(id.year)_Tests.swift"): tagsFileTemplate(),
+            support.appending(component: "\(id.year)_Puzzle.swift"): puzzleFileTemplate(),
         ]
         for (file, template) in files {
             try write(file: file, content: Data(template.utf8))
