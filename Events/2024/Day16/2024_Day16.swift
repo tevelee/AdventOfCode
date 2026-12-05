@@ -26,52 +26,41 @@ public final class AoC_2024_Day16 {
         self.end = end
     }
 
-    private lazy var scores: [Reindeer: UInt] = {
+    private lazy var scores = {
         let graph = LazyIncidenceGraph { [tiles] (reindeer: Reindeer) in
             reindeer.moves.filter { tiles.contains($0.position) }
         }
         let start = Reindeer(position: start, heading: .right)
-        var scores: [Reindeer: UInt] = [:]
-        var finish: UInt?
-        for visit in graph.search(from: start, using: .dijkstra(edgeWeight: .init { edge, _ in
+        return graph.shortestDistances(from: start, maximumEdgeWeight: Reindeer.turnCost) { edge in
             edge.source.cost(to: edge.destination)
-        })) {
-            let score = visit.currentDistance()
-            if let finish, score > finish { break }
-            let reindeer = visit.currentVertex
-            scores[reindeer] = score
-            if reindeer.position == end { finish = score }
         }
-        return scores
     }()
 
     private var finishes: [Reindeer] {
         OrderedSet<GridDirection>.orthogonal.map { Reindeer(position: end, heading: $0) }
     }
 
-    public func solvePart1() -> UInt {
-        finishes.compactMap { scores[$0] }.min() ?? 0
-    }
+    private var bestScore: Int? { finishes.compactMap { scores[$0] }.min() }
+
+    public func solvePart1() -> UInt { UInt(bestScore ?? 0) }
 
     public func solvePart2() -> Int {
-        let best = solvePart1()
-        var pending = finishes.filter { scores[$0] == best }
-        var optimal = Set(pending)
-
-        // Trace only moves that could have earned the best score at the next tile.
-        while let reindeer = pending.popLast() {
-            for previous in reindeer.previousMoves {
-                if let score = scores[previous], score + previous.cost(to: reindeer) == scores[reindeer],
-                   optimal.insert(previous).inserted {
-                    pending.append(previous)
-                }
+        guard let best = bestScore else { return 0 }
+        let bestFinishes = finishes.filter { scores[$0] == best }
+        let optimalMoves = LazyIncidenceGraph { [scores] (reindeer: Reindeer) -> [Reindeer] in
+            guard let targetScore = scores[reindeer] else { return [] }
+            return reindeer.previousMoves.filter { previous in
+                guard let score = scores[previous] else { return false }
+                return score + previous.cost(to: reindeer) == targetScore
             }
         }
+        let optimal = optimalMoves.reachableVertices(fromAnyOf: bestFinishes)
         return Set(optimal.map(\.position)).count
     }
 }
 
 private struct Reindeer: Hashable {
+    static let turnCost = 1_000
     let position: Position
     let heading: GridDirection
 
@@ -88,7 +77,7 @@ private struct Reindeer: Hashable {
         return [left, right].map { Self(position: position, heading: $0) }
     }
 
-    func cost(to next: Self) -> UInt {
-        position == next.position ? 1000 : 1
+    func cost(to next: Self) -> Int {
+        position == next.position ? Self.turnCost : 1
     }
 }
