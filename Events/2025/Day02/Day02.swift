@@ -19,12 +19,11 @@ public final class AoC_2025_Day2 {
 
     public func solvePart2() -> Int {
         solve { number, bound in
-            (2 ... bound.digits.count)
-                .map { repetitions in
-                    Self.nextInvalid(after: number, repetitions: repetitions)
-                }
-                .sorted()
-                .first!
+            let digits = bound.digits.count
+            guard digits >= 2 else { return bound + 1 }
+            return (2...digits).map { repetitions in
+                Self.nextInvalid(after: number, repetitions: repetitions)
+            }.min()!
         }
     }
     
