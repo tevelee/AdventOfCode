@@ -6,7 +6,7 @@ public final class AoC_2016_Day24 {
     private let numbers: [Int], distances: [Int: [Int: Int]]
 
     public init(_ input: Input) throws {
-        let rows = try input.wholeInput.lines.map(Array.init)
+        let rows: [[Character]] = try input.wholeInput.lines.map(Array.init)
         let ducts = GridGraph(covering: rows).filterVertices { cell in
             rows[cell.y].indices.contains(cell.x) && rows[cell.y][cell.x] != "#"
         }
