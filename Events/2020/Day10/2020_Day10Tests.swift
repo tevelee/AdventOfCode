@@ -4,7 +4,6 @@ import Testing
 
 private typealias CurrentPuzzle = AoC_2020_Day10
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day10 {
     private let example: Input = """
     16
