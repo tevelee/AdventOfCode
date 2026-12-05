@@ -44,7 +44,7 @@ public final class AoC_2022_Day12 {
     }
 
     private lazy var distancesToSummit: [Position: Int] = {
-        let grid = GridGraph(width: elevations.map(\.count).max() ?? 0, height: elevations.count)
+        let grid = GridGraph(covering: elevations)
         // Trace the hikes downhill from the summit. Each step may descend at most one elevation.
         let descents = grid.filterEdges { edge in
             guard let next = self.elevations[edge.destination.y][safe: edge.destination.x] else { return false }
