@@ -12,13 +12,7 @@ public final class AoC_2024_Day11 {
         let blink = memoize(Self.blink)
 
         for _ in 0..<blinks {
-            var next: [Int: Int] = [:]
-            for (stone, count) in population {
-                for engraving in blink(stone) {
-                    next[engraving, default: 0] += count
-                }
-            }
-            population = next
+            population = population.distributingCounts(to: blink)
         }
         return population.values.sum()
     }
