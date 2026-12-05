@@ -1,4 +1,3 @@
-import Collections
 import Graphs
 import Utils
 
@@ -6,7 +5,6 @@ public final class AoC_2024_Day20 {
     private typealias Position = GridGraph.Vertex
     private let track: FilteredGraphView<GridGraph>
     private let start, end: Position
-    private let width, height: Int
 
     public init(_ input: Input) throws {
         let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
@@ -19,10 +17,7 @@ public final class AoC_2024_Day20 {
         guard let start = position(of: "S"), let end = position(of: "E") else { throw ParseError() }
         self.start = start
         self.end = end
-        let grid = GridGraph(covering: tiles)
-        width = grid.width
-        height = grid.height
-        track = grid.filterVertices {
+        track = GridGraph(covering: tiles).filterVertices {
             tiles[$0.y].indices.contains($0.x) && tiles[$0.y][$0.x] != "#"
         }
     }
@@ -30,20 +25,8 @@ public final class AoC_2024_Day20 {
     private lazy var fromStart = distances(from: start)
     private lazy var toFinish = distances(from: end)
 
-    private func distances(from origin: Position) -> [[Int?]] {
-        var times = Array(repeating: Array<Int?>(repeating: nil, count: width), count: height)
-        times[origin.y][origin.x] = 0
-        var queue: Deque = [origin]
-        while let position = queue.popFirst() {
-            let arrival = times[position.y][position.x]! + 1
-            for edge in track.outgoingEdges(of: position) {
-                let next = edge.destination
-                guard times[next.y][next.x] == nil else { continue }
-                times[next.y][next.x] = arrival
-                queue.append(next)
-            }
-        }
-        return times
+    private func distances(from origin: Position) -> GridGraph.VertexMap<Int?> {
+        track.unweightedDistances(from: origin, storingIn: track.base.vertexMap(repeating: nil))
     }
 
     public func solvePart1() -> Int {
@@ -59,17 +42,18 @@ public final class AoC_2024_Day20 {
     }
 
     private func countCheats(lastingAtMost duration: Int, saving qualifies: (Int) -> Bool) -> Int {
-        guard duration >= 2, let raceTime = fromStart[end.y][end.x] else { return 0 }
+        guard duration >= 2, let raceTime = fromStart[end] else { return 0 }
+        let grid = track.base
         let remainingTimes = toFinish
         var count = 0
         for position in track.vertices() {
-            guard let elapsed = fromStart[position.y][position.x] else { continue }
-            for y in max(0, position.y - duration)...min(height - 1, position.y + duration) {
+            guard let elapsed = fromStart[position] else { continue }
+            for y in max(0, position.y - duration)...min(grid.height - 1, position.y + duration) {
                 let vertical = abs(y - position.y)
                 let horizontal = duration - vertical
-                for x in max(0, position.x - horizontal)...min(width - 1, position.x + horizontal) {
+                for x in max(0, position.x - horizontal)...min(grid.width - 1, position.x + horizontal) {
                     let cheatTime = vertical + abs(x - position.x)
-                    guard cheatTime >= 2, let remaining = remainingTimes[y][x] else { continue }
+                    guard cheatTime >= 2, let remaining = remainingTimes[Position(x: x, y: y)] else { continue }
                     if qualifies(raceTime - elapsed - cheatTime - remaining) { count += 1 }
                 }
             }
