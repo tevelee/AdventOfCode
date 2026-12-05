@@ -56,14 +56,27 @@ public final class AoC_2022_Day17 {
 private struct Surface: Hashable {
     let nextShape: Int
     let nextJet: Int
-    let rows: [UInt8]
+    let rows: [ChamberRow]
+}
+
+private struct ChamberRow: Hashable {
+    static let columns = 0..<7
+    private var occupiedColumns: UInt8 = 0
+
+    func isOccupied(at column: Int) -> Bool {
+        occupiedColumns & (1 << column) != 0
+    }
+
+    mutating func occupy(_ column: Int) {
+        occupiedColumns |= 1 << column
+    }
 }
 
 private struct Chamber {
     private let jets: [Int]
     private var nextJet = 0
     private var nextShape = 0
-    private var rows: [UInt8] = []
+    private var rows: [ChamberRow] = []
 
     init(jets: [Int]) {
         self.jets = jets
@@ -88,8 +101,8 @@ private struct Chamber {
             } else {
                 for cell in shape {
                     let y = row + cell.y
-                    while y >= rows.count { rows.append(0) }
-                    rows[y] |= 1 << (column + cell.x)
+                    while y >= rows.count { rows.append(ChamberRow()) }
+                    rows[y].occupy(column + cell.x)
                 }
                 nextShape = (nextShape + 1) % Self.shapes.count
                 return row - 1 // The final downward move probes the lowest row of this drop.
@@ -102,8 +115,8 @@ private struct Chamber {
         for cell in shape {
             let x = column + cell.x
             let y = row + cell.y
-            if !(0..<7).contains(x) { return false }
-            if y < rows.count, rows[y] & (1 << x) != 0 { return false }
+            if !ChamberRow.columns.contains(x) { return false }
+            if y < rows.count, rows[y].isOccupied(at: x) { return false }
         }
         return true
     }
