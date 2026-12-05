@@ -85,6 +85,32 @@ private struct Day13 {
         """)
     }
 
+    @Test
+    func foldsHorizontallyWithoutAVerticalInstruction() {
+        let problem = CurrentPuzzle("""
+        0,1
+        0,5
+
+        fold along y=3
+        """)
+        #expect(problem.solvePart1() == 1)
+        #expect(diagram(of: problem, afterFolds: 1) == ".\n#\n.")
+    }
+
+    @Test
+    func offCenterFoldsKeepLaterCreasesInPlace() {
+        let problem = CurrentPuzzle("""
+        0,0
+        2,0
+        7,0
+
+        fold along x=3
+        fold along x=1
+        """)
+        #expect(diagram(of: problem, afterFolds: 1) == "##.#")
+        #expect(diagram(of: problem, afterFolds: 2) == "##")
+    }
+
     private func diagram(of problem: CurrentPuzzle, afterFolds count: Int) -> String {
         let paper = problem.paper(afterFolds: count)
         return (0..<paper.height).map { y in
