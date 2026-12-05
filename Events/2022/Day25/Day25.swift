@@ -2,42 +2,40 @@ import Utils
 
 public final class AoC_2022_Day25 {
     private let input: Input
-    private let snafuToDecimal: [Character: Int] = ["2": 2, "1": 1, "0": 0, "-": -1, "=": -2]
-    private let decimalToSnafu: [Int: Character] = [2: "2", 1: "1", 0: "0", -1: "-", -2: "="]
 
     public init(_ input: Input) {
         self.input = input
     }
 
     public func solve() async throws -> String {
-        let decimal = try await input.lines.sum(of: decimal)
-        return snafu(from: decimal)
-    }
-
-    private func snafu(from decimal: Int) -> String {
-        var result: [Character] = []
-        var value = decimal
-        while value > 0 {
-            let (quotient, remainder) = value.quotientAndRemainder(dividingBy: 5)
-            if remainder <= 2 {
-                result.append(decimalToSnafu[remainder]!)
-                value = quotient
-            } else {
-                result.append(decimalToSnafu[remainder - 5]!)
-                value = quotient + 1
+        var total = 0
+        for try await line in input.lines {
+            total += try line.reduce(0) { number, symbol in
+                guard let digit = Self.digits.firstIndex(of: symbol) else { throw ParseError() }
+                return number * 5 + (digit - 2)
             }
         }
-        return String(result.reversed())
+        return Self.snafu(from: total)
     }
 
-    private func decimal(from snafu: String) -> Int {
-        var result = 0
-        var number = snafu
-        var multiplier = 1
-        while let digit = number.popLast() {
-            result += snafuToDecimal[digit]! * multiplier
-            multiplier *= 5
-        }
-        return result
+    // Balanced base five uses digits from -2 through 2.
+    private static let digits: [Character] = ["=", "-", "0", "1", "2"]
+
+    private static func snafu(from number: Int) -> String {
+        var result: [Character] = []
+        var value = number
+        repeat {
+            var (quotient, digit) = value.quotientAndRemainder(dividingBy: 5)
+            if digit > 2 {
+                digit -= 5
+                quotient += 1
+            } else if digit < -2 {
+                digit += 5
+                quotient -= 1
+            }
+            result.append(digits[digit + 2])
+            value = quotient
+        } while value != 0
+        return String(result.reversed())
     }
 }
