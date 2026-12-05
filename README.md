@@ -8,7 +8,9 @@ Browse the puzzles by [event year](Events). Each day keeps its statements, solut
     Part1.md
     Part2.md
 
-Each year has a SwiftPM library and a test target. Its `TestSupport` folder contains the shared live-input loader and test tag. Use the suite name to run one day's examples and live test.
+The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and the year's `TestSupport` helpers, and bundles the `DayNN.txt` inputs. The Markdown stays alongside the code for browsing.
+
+Use the suite name to run one day's examples and live test.
 
 ```sh
 swift test -c release --filter 'AoC_2024_Tests.Day16/'

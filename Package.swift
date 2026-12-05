@@ -9,8 +9,17 @@ private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
 ]
 private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
 
-private func dayDirectory(_ day: Int) -> String {
-    String(format: "Day%02d", day)
+private struct PuzzleDay {
+    let name: String
+
+    init(_ number: Int) {
+        name = String(format: "Day%02d", number)
+    }
+
+    var solution: String { "\(name)/\(name).swift" }
+    var tests: String { "\(name)/\(name)Tests.swift" }
+    var input: String { "\(name)/\(name).txt" }
+    var statements: [String] { ["\(name)/Part1.md", "\(name)/Part2.md"] }
 }
 
 private func event(
@@ -23,11 +32,11 @@ private func event(
 ) -> [Target] {
     let path = "Events/\(year)"
     let eventDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent(path)
-    let days = (1...lastDay).map(dayDirectory)
-    let solutions = days.map { "\($0)/\($0).swift" } + additionalSources
-    let tests = days.map { "\($0)/\($0)Tests.swift" }
-    let inputs = (1...(lastInputDay ?? lastDay)).map(dayDirectory).map { "\($0)/\($0).txt" }
-    let statements = days.flatMap { ["\($0)/Part1.md", "\($0)/Part2.md"] }.filter {
+    let days = (1...lastDay).map(PuzzleDay.init)
+    let solutions = days.map(\.solution) + additionalSources
+    let tests = days.map(\.tests)
+    let inputs = (1...(lastInputDay ?? lastDay)).map { PuzzleDay($0).input }
+    let statements = days.flatMap(\.statements).filter {
         FileManager.default.fileExists(atPath: eventDirectory.appendingPathComponent($0).path)
     }
 
@@ -52,6 +61,19 @@ private func event(
     ]
 }
 
+private let eventTargets = [
+    event(2026, through: 6, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]),
+    event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil),
+    event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
+    event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"], swiftSettings: lapack),
+    (2020...2022).reversed().flatMap { year in
+        event(year, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"])
+    },
+    (2015...2019).reversed().flatMap { year in
+        event(year, through: 25)
+    },
+].flatMap { $0 }
+
 let package = Package(
     name: "AdventOfCode",
     platforms: [
@@ -70,20 +92,7 @@ let package = Package(
          .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
          .package(url: "https://github.com/tevelee/swift-graphs.git", from: "0.4.4")
     ],
-    targets: [
-        event(2026, through: 6, inputsThrough: 12, dependencies: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]),
-        event(2025, through: 12, dependencies: utilsAndAsyncAlgorithms, swiftSettings: nil),
-        event(2024, through: 25, dependencies: utilsAndAsyncAlgorithms, swiftSettings: lapack),
-        event(2023, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"], swiftSettings: lapack),
-        event(2022, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
-        event(2021, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
-        event(2020, through: 25, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["Imports.swift"]),
-        event(2019, through: 25),
-        event(2018, through: 25),
-        event(2017, through: 25),
-        event(2016, through: 25),
-        event(2015, through: 25),
-    ].flatMap { $0 } + [
+    targets: eventTargets + [
         .target(
             name: "Utils",
             dependencies: [
