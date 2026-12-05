@@ -28,21 +28,13 @@ public final class AoC_2021_Day12 {
     }
 
     private func pathsToEnd(canRevisitSmallCave: Bool) -> Int {
-        var counts: [Visit: Int] = [:]
-        func paths(from visit: Visit) -> Int {
-            if visit.cave == .end { return 1 }
-            if let count = counts[visit] { return count }
-
-            var count = 0
-            for neighbor in passages[visit.cave, default: []] {
-                if let next = visit.entering(neighbor) {
-                    count += paths(from: next)
-                }
+        let start = Visit(cave: .start, canRevisitSmallCave: canRevisitSmallCave)
+        return memoizedValue(for: start) { [passages] visit, pathsFrom in
+            passages[visit.cave, default: []].sum { neighbor in
+                if neighbor == .end { return 1 }
+                return visit.entering(neighbor).map(pathsFrom) ?? 0
             }
-            counts[visit] = count
-            return count
         }
-        return paths(from: Visit(cave: .start, canRevisitSmallCave: canRevisitSmallCave))
     }
 
     private enum Cave: Hashable {
