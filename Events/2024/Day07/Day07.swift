@@ -1,43 +1,56 @@
 import Utils
 
 public final class AoC_2024_Day7: Sendable {
-    private let entries: [(target: Int, components: [Int])]
+    private let equations: [Equation]
 
     public init(_ input: Input) throws {
-        entries = try input.wholeInput.lines.map { line in
-            guard let (target, others) = line.integers.headAndTail else { throw ParseError() }
-            return (target, Array(others))
+        equations = try input.wholeInput.lines.map { line in
+            guard let (target, operands) = line.integers.headAndTail else { throw ParseError() }
+            return Equation(target: target, operands: Array(operands))
         }
     }
 
     public func solvePart1() -> Int {
-        solve(operators: [.multiply, .add])
+        equations.filter { $0.canCalibrate(allowConcatenation: false) }.sum(of: \.target)
     }
 
     public func solvePart2() -> Int {
-        solve(operators: [.multiply, .add, .append])
-    }
-
-    private func solve(operators: [Operator]) -> Int {
-        entries.sum { entry in
-            canSolve(target: entry.target, components: entry.components, operators: operators) ? entry.target : 0
-        }
-    }
-
-    private func canSolve(target: Int, components: [Int], operators: [Operator]) -> Bool {
-        guard let (first, components) = components.headAndTail, first <= target else { return false }
-        guard let (second, components) = components.headAndTail else { return target == first }
-        for op in operators where canSolve(target: target, components: [op.perform(first, second)] + components, operators: operators) {
-            return true
-        }
-        return false
+        equations.filter { $0.canCalibrate(allowConcatenation: true) }.sum(of: \.target)
     }
 }
 
-private struct Operator {
-    let perform: @Sendable (Int, Int) -> Int
+private struct Equation: Sendable {
+    let target: Int
+    let operands: [Int]
 
-    static let add = Operator { $0 + $1 }
-    static let multiply = Operator { $0 * $1 }
-    static let append = Operator { Int("\($0)\($1)")! }
+    func canCalibrate(allowConcatenation: Bool) -> Bool {
+        guard !operands.isEmpty else { return false }
+        let nonnegative = operands.allSatisfy { $0 >= 0 }
+
+        func canReach(_ value: Int, through index: Int) -> Bool {
+            if index == 0 { return value == operands[0] }
+            if nonnegative && value < 0 { return false }
+            let last = operands[index]
+
+            if last == 0 {
+                if value == 0 { return true } // Any prefix times zero is zero.
+            } else if !(value == .min && last == -1) {
+                let (quotient, remainder) = value.quotientAndRemainder(dividingBy: last)
+                if remainder == 0 && canReach(quotient, through: index - 1) { return true }
+            }
+            if allowConcatenation, last >= 0 {
+                let digits = String(value)
+                let suffix = String(last)
+                if digits.hasSuffix(suffix) {
+                    let prefix = digits.dropLast(suffix.count)
+                    if let preceding = prefix.isEmpty ? 0 : Int(prefix),
+                       canReach(preceding, through: index - 1) { return true }
+                }
+            }
+            let (difference, overflow) = value.subtractingReportingOverflow(last)
+            return !overflow && canReach(difference, through: index - 1)
+        }
+
+        return canReach(target, through: operands.count - 1)
+    }
 }
