@@ -55,7 +55,9 @@ public final class AoC_2022_Day18 {
 
         init(_ coordinates: String) throws {
             let (x, y, z) = try coordinates.split(separator: ",").elements()
-            guard let x = Int(x), let y = Int(y), let z = Int(z) else { throw ParseError() }
+            guard let x = Int(x), let y = Int(y), let z = Int(z) else {
+                throw ParseError("Invalid lava cube coordinates: \(coordinates)")
+            }
             self.init(x: x, y: y, z: z)
         }
 
@@ -65,6 +67,4 @@ public final class AoC_2022_Day18 {
              Cube(x: x, y: y, z: z - 1), Cube(x: x, y: y, z: z + 1)]
         }
     }
-
-    private struct ParseError: Error {}
 }

@@ -20,7 +20,7 @@ public final class AoC_2022_Day14 {
                         rocks.insert(Point(x: x, y: start.y))
                     }
                 } else {
-                    throw ParseError()
+                    throw ParseError("Rock paths must be horizontal or vertical: \(line)")
                 }
             }
         }
@@ -70,10 +70,8 @@ public final class AoC_2022_Day14 {
 
         init(_ coordinates: Substring) throws {
             let (x, y) = try coordinates.split(separator: ",").elements()
-            guard let x = Int(x), let y = Int(y) else { throw ParseError() }
+            guard let x = Int(x), let y = Int(y) else { throw ParseError("Invalid rock coordinates: \(coordinates)") }
             self.init(x: x, y: y)
         }
     }
-
-    private struct ParseError: Error {}
 }

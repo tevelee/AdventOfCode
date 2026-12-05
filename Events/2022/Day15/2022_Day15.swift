@@ -8,7 +8,9 @@ public final class AoC_2022_Day15 {
         sensors = try input.wholeInput.lines.map { line in
             guard let match = line.wholeMatch(of: pattern),
                   let x = Int(match.1), let y = Int(match.2),
-                  let beaconX = Int(match.3), let beaconY = Int(match.4) else { throw ParseError() }
+                  let beaconX = Int(match.3), let beaconY = Int(match.4) else {
+                throw ParseError("Invalid sensor report: \(line)")
+            }
             return Sensor(position: Position(x: x, y: y), closestBeacon: Position(x: beaconX, y: beaconY))
         }
     }
@@ -92,5 +94,3 @@ private struct Position: Hashable {
 
     var tuningFrequency: Int { x * 4_000_000 + y }
 }
-
-private struct ParseError: Error {}
