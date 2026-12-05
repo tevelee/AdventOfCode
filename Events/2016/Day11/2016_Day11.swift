@@ -32,6 +32,16 @@ public final class AoC_2016_Day11 {
             self.pairs = pairs.sorted()
         }
 
+        func minimumTrips(to top: Int) -> Int {
+            // At a floor boundary the final ascent carries up to two items.
+            // Each earlier round trip can move at most one net item upward.
+            (0..<top).sum { floor in
+                let below = pairs.sum { ($0.chip <= floor ? 1 : 0) + ($0.generator <= floor ? 1 : 0) }
+                guard below > 0 else { return 0 }
+                return elevator <= floor ? max(1, 2 * below - 3) : 2 * below
+            }
+        }
+
         func nextFloors(upTo top: Int) -> [Facility] {
             var cargo: [(pair: Int, component: WritableKeyPath<Pair, Int>)] = []
             for (index, pair) in pairs.enumerated() {
@@ -65,7 +75,11 @@ public final class AoC_2016_Day11 {
         let building = LazyIncidenceGraph { [top] (state: Facility) in state.nextFloors(upTo: top) }
         let start = Facility(elevator: 0, pairs: pairs)
         let goal = Facility(elevator: top, pairs: Array(repeating: Pair(chip: top, generator: top), count: pairs.count))
-        return building.search(from: start, using: .bfs()).first { $0.currentVertex == goal }.map { Int($0.depth()) } ?? 0
+        let routes = building.search(from: start, using: .aStar(
+            edgeWeight: .init { _, _ in UInt(1) },
+            heuristic: .init { [top] state, _ in UInt(state.minimumTrips(to: top)) }
+        ))
+        return routes.first { $0.currentVertex == goal }.map { Int($0.currentDistance()) } ?? 0
     }
 
     public func solvePart1() -> Int { steps(with: pairs) }
