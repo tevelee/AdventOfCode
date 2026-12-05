@@ -22,6 +22,14 @@ private struct Day14 {
         #expect(problem.solvePart2() == 93)
     }
 
+    @Test
+    func sandStopsWhenRockShelfBlocksTheSource() throws {
+        let scan: Input = "499,1 -> 501,1"
+        let problem = try CurrentPuzzle(scan)
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
