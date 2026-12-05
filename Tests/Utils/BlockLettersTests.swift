@@ -24,6 +24,12 @@ private struct BlockLettersTests {
     }
 
     @Test
+    func spaceImageYUsesAllFiveColumns() {
+        let rows = ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#.."]
+        #expect(BlockLetters4x6.read(1, from: rows) == "Y")
+    }
+
+    @Test
     func aBlankGlyphIsASpaceAndAMissingGlyphIsUnknown() {
         let rows = Array(repeating: "....", count: 6)
         #expect(BlockLetters4x6.read(2, from: rows) == " ?")

@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day25
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day25 {
     // Echo each command, including its terminating newline.
     private let echo: Input = "3,100,4,100,1105,1,0"

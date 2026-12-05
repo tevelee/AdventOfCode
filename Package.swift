@@ -90,7 +90,7 @@ private let eventTargets = try years.flatMap { year -> [Target] in
     case 2020:
         try event(year, dependencies: utilsAndAsyncAlgorithms, additionalSources: ["2020_Imports.swift"])
     case 2019:
-        try event(year)
+        try event(year, additionalSources: ["2019_Intcode.swift"])
     case 2018:
         try event(year)
     case 2017:

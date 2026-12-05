@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day5
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day5 {
     private let positionLessThan: Input = "3,9,7,9,10,9,4,9,99,-1,8"
 

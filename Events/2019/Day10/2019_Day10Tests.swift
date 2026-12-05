@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2019_Day10
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day10 {
     private let example: Input = """
     .#..##.###...#######
