@@ -1,6 +1,14 @@
 import Testing
 import Utils
 
+private struct CollectionPairs {
+    @Test
+    func slicePairsPreserveOrderAndRepeatedElements() {
+        let letters = ["skip", "a", "b", "a"].dropFirst()
+        #expect(letters.allPairs().map(+) == ["ab", "aa", "ba"])
+    }
+}
+
 private struct IntegerArithmetic {
     @Test
     func integerPowers() {
