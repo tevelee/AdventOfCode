@@ -1,143 +1,76 @@
-import RegexBuilder
+import Foundation
 import Utils
 
 public final class AoC_2022_Day13 {
-    let input: Input
+    private let input: Input
 
     public init(_ input: Input) {
         self.input = input
     }
 
+    private var packets: some AsyncSequence<Packet, any Error> {
+        let decoder = JSONDecoder()
+        return input.lines.filter(!\.isEmpty).map { line in
+            try decoder.decode(Packet.self, from: Data(line.utf8))
+        }
+    }
+
     public func solvePart1() async throws -> Int {
-        try await input.lines
-            .nonEmpty()
-            .chunks(ofCount: 2)
-            .enumerated()
-            .filter { try Self.isInRightOrder(lhs: $1[0], rhs: $1[1]) }
-            .sum { $0.offset + 1 }
+        var sum = 0
+        for try await (index, pair) in packets.chunks(ofCount: 2).enumerated() {
+            let (left, right) = try pair.elements()
+            if left.compared(to: right) != .orderedDescending {
+                sum += index + 1
+            }
+        }
+        return sum
     }
 
     public func solvePart2() async throws -> Int {
-        var items = try await input.lines
-            .nonEmpty()
-            .collect()
-            .map(Self.parse)
-
-        let divider1: Node = .composite([.composite([.number(2)])])
-        let divider2: Node = .composite([.composite([.number(6)])])
-        items.append(divider1)
-        items.append(divider2)
-        items.sort(by: Self.isInRightOrder)
-
-        guard let index1 = items.firstIndex(of: divider1),
-              let index2 = items.firstIndex(of: divider2) else {
-            return 0
+        let first = Packet.list([.list([.integer(2)])])
+        let second = Packet.list([.list([.integer(6)])])
+        // The dividers are appended after the input. Count the packets that
+        // sort before each divider, including ties in their original order.
+        var firstPosition = 1
+        var secondPosition = 2
+        for try await packet in packets {
+            if packet.compared(to: first) != .orderedDescending { firstPosition += 1 }
+            if packet.compared(to: second) != .orderedDescending { secondPosition += 1 }
         }
-        return (index1 + 1) * (index2 + 1)
+        return firstPosition * secondPosition
     }
+}
 
-    private static func isInRightOrder(lhs: String, rhs: String) throws -> Bool {
-        try isInRightOrder(lhs: parse(lhs), rhs: parse(rhs))
-    }
+private enum Packet: Decodable {
+    case integer(Int)
+    case list([Packet])
 
-    private static func isInRightOrder(lhs: Node, rhs: Node) -> Bool {
-        Node.isInRightOrder(lhs: lhs, rhs: rhs) ?? true
-    }
-
-    private static func parse(_ string: String) throws -> Node {
-        try parse(string[...]).node
-    }
-
-    private static func parse(_ string: Substring) throws -> (node: Node, length: Int) {
-        if let int = Int(string) {
-            return (.number(int), string.count)
+    init(from decoder: Decoder) throws {
+        if var items = try? decoder.unkeyedContainer() {
+            var packets: [Packet] = []
+            while !items.isAtEnd { packets.append(try items.decode(Packet.self)) }
+            self = .list(packets)
+        } else {
+            self = .integer(try decoder.singleValueContainer().decode(Int.self))
         }
-        var scanner = Scanner(string)
-        guard scanner.scan("[") else {
-            throw ParseError()
-        }
-        var currentList: [Node] = []
-        while !scanner.isFinished {
-            if scanner.scan("]") {
-                return (.composite(currentList), scanner.scanned)
-            } else if let int = scanner.scanInt() {
-                currentList.append(.number(int))
-            } else {
-                let (node, scanned) = try parse(scanner.rest)
-                currentList.append(node)
-                scanner.consume(scanned)
+    }
+
+    func compared(to other: Packet) -> ComparisonResult {
+        switch (self, other) {
+        case let (.integer(left), .integer(right)):
+            if left == right { return .orderedSame }
+            return left < right ? .orderedAscending : .orderedDescending
+        case (.integer, .list):
+            return Packet.list([self]).compared(to: other)
+        case (.list, .integer):
+            return compared(to: .list([other]))
+        case let (.list(left), .list(right)):
+            for (a, b) in zip(left, right) {
+                let order = a.compared(to: b)
+                if order != .orderedSame { return order }
             }
-            scanner.scan(",")
+            if left.count == right.count { return .orderedSame }
+            return left.count < right.count ? .orderedAscending : .orderedDescending
         }
-        throw ParseError()
-    }
-}
-
-private struct ParseError: Error {}
-
-private enum Node: Equatable {
-    case number(Int)
-    indirect case composite([Node])
-
-    static func isInRightOrder(lhs: Node, rhs: Node) -> Bool? {
-        switch (lhs, rhs) {
-        case let (.number(lhsValue), .number(rhsValue)) where lhsValue == rhsValue:
-            return nil
-        case let (.number(lhsValue), .number(rhsValue)):
-            return lhsValue < rhsValue
-        case (.number, .composite):
-            return isInRightOrder(lhs: .composite([lhs]), rhs: rhs)
-        case (.composite, .number):
-            return isInRightOrder(lhs: lhs, rhs: .composite([rhs]))
-        case let (.composite(lhsList), .composite(rhsList)):
-            for (lhsChild, rhsChild) in zip(lhsList, rhsList) {
-                if let decision = isInRightOrder(lhs: lhsChild, rhs: rhsChild) {
-                    return decision
-                }
-            }
-            let lhsSize = lhsList.count
-            let rhsSize = rhsList.count
-            return lhsSize == rhsSize ? nil : lhsSize < rhsSize
-        }
-    }
-}
-
-private extension AsyncSequence where Element == String {
-    func nonEmpty() -> AsyncFilterSequence<Self> {
-        filter(!\.isEmpty)
-    }
-}
-
-private struct Scanner {
-    var rest: Substring
-    var scanned = 0
-
-    init(_ string: Substring) {
-        rest = string
-    }
-
-    var isFinished: Bool { rest.isEmpty }
-
-    @discardableResult
-    mutating func scanInt() -> Int? {
-        guard let match = rest.firstMatch(of: /^(\d+)/), let value = Int(match.output.1) else {
-            return nil
-        }
-        consume(match.output.1.count)
-        return value
-    }
-
-    @discardableResult
-    mutating func scan(_ character: Character) -> Bool {
-        guard rest.first == character else {
-            return false
-        }
-        consume(1)
-        return true
-    }
-
-    mutating func consume(_ count: Int) {
-        rest.removeFirst(count)
-        scanned += count
     }
 }
