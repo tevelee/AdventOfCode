@@ -39,18 +39,17 @@ private struct OrderingRules {
     }
 
     func corrected(_ update: [Int]) -> [Int]? {
-        var graph = AdjacencyList()
-        let vertices = update.map { _ in graph.addVertex() }
-        let pages = Dictionary(uniqueKeysWithValues: zip(vertices, update))
-        // Add vertices and applicable rules in update order for deterministic ties.
-        for (page, source) in zip(update, vertices) {
+        var graph = InlineGraph<Int, SimpleEdge<Int>>()
+        // Keep unconstrained pages and break ties in the original update order.
+        for page in update { graph.addVertex(page) }
+        for page in update {
             guard let following = followingPages[page] else { continue }
-            for (successor, destination) in zip(update, vertices) where following.contains(successor) {
-                graph.addEdge(from: source, to: destination)
+            for successor in update where following.contains(successor) {
+                graph.addEdge(from: page, to: successor)
             }
         }
         let order = graph.topologicalSort(using: .kahn())
-        return order.isValid ? order.sortedVertices.map { pages[$0]! } : nil
+        return order.isValid ? order.sortedVertices : nil
     }
 }
 

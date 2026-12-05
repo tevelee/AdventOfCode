@@ -62,6 +62,16 @@ private struct Day5 {
         #expect(problem.solvePart2() == 3)
     }
 
+    @Test
+    func repairKeepsPagesWithoutOrderingRules() throws {
+        let problem = try CurrentPuzzle("""
+        1|3
+
+        3,4,2,1,5
+        """)
+        #expect(problem.solvePart2() == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
