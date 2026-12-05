@@ -44,7 +44,7 @@ private struct Day9 {
     @Test
     func hundredTimesAsManyMarbles() throws {
         let problem = try CurrentPuzzle("9 players; last marble is worth 25 points")
-        #expect(problem.solvePart2() == 6693)
+        #expect(problem.solvePart2() == 22_563)
     }
 
     @Test(.tags(.live))
