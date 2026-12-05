@@ -4,7 +4,7 @@ import SwiftSoup
 
 @MainActor
 @main
-struct FetchEvents: AsyncParsableCommand {
+package struct FetchEvents: AsyncParsableCommand {
     @Argument(help: "Path")
     var path: String
 
@@ -20,11 +20,13 @@ struct FetchEvents: AsyncParsableCommand {
     @Flag
     var downloadInputs: Bool = false
 
-    mutating func run() async throws {
+    package nonisolated init() {}
+
+    package mutating func run() async throws {
         try await fetchEvents(from: EventWebsite(session: session), report: { print($0) })
     }
 
-    func fetchEvents(from website: EventWebsite, report: (String) -> Void = { _ in }) async throws {
+    package func fetchEvents(from website: EventWebsite, report: (String) -> Void = { _ in }) async throws {
         let checkout = PuzzleCheckout(root: URL(filePath: path))
         for year in start...end {
             for number in PuzzleDay.days(in: year) {
