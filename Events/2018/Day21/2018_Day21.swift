@@ -9,20 +9,22 @@ public final class AoC_2018_Day21 {
     public func solvePart2() -> Int { haltingValue(first: false) }
 
     private func haltingValue(first: Bool) -> Int {
-        var device = initial, seen: Set<Int> = [], previous = 0
+        var device = initial
+        var comparisonStates: Set<[Int]> = [], haltingValues: Set<Int> = []
+        var latestNewValue = 0
         let divisions = Dictionary(uniqueKeysWithValues: device.program.indices.compactMap { start in
             DivisionLoop(at: start, in: device).map { (start, $0) }
         })
         while device.program.indices.contains(device.pointer) {
             let instruction = device.program[device.pointer]
             if instruction.opcode == .eqrr && (instruction.a == 0 || instruction.b == 0) {
+                device.registers[device.ipRegister] = device.pointer
                 let other = instruction.a == 0 ? instruction.b : instruction.a
                 let value = device.registers[other]
                 if first { return value }
-                if !seen.insert(value).inserted { return previous }
-                previous = value
+                guard comparisonStates.insert(device.registers).inserted else { return latestNewValue }
+                if haltingValues.insert(value).inserted { latestNewValue = value }
                 // Follow the unequal branch to observe subsequent halting values.
-                device.registers[device.ipRegister] = device.pointer
                 device.registers[instruction.c] = 0
                 device.pointer = device.registers[device.ipRegister] + 1
             } else if let loop = divisions[device.pointer], device.registers[loop.dividend] >= 0 {
@@ -34,7 +36,7 @@ public final class AoC_2018_Day21 {
                 device.registers[device.ipRegister] = device.pointer - 1
             } else if !device.step() { break }
         }
-        return previous
+        return latestNewValue
     }
 }
 

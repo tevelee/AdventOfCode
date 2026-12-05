@@ -29,6 +29,25 @@ private struct Day17 {
         #expect(problem.solvePart2() == 29)
     }
 
+    @Test
+    func waterDropsPastADeepVein() throws {
+        let problem = try CurrentPuzzle("x=501, y=100000..100000")
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func settlingBelowASpillSupportsTheRowAbove() throws {
+        let problem = try CurrentPuzzle("""
+        x=498, y=1..5
+        x=502, y=1..5
+        y=5, x=498..502
+        x=500, y=3..3
+        """)
+        #expect(problem.solvePart1() == 21)
+        #expect(problem.solvePart2() == 11)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle(.live(in: .module))
