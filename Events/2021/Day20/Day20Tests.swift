@@ -28,6 +28,14 @@ private struct Day20 {
     }
 
     @Test
+    func litCornerOfImageMovesAcrossDarkBackground() {
+        let copyBottomRightPixel = String(repeating: ".#", count: 256)
+        let problem = CurrentPuzzle(copyBottomRightPixel + "\n\n#")
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 1)
+    }
+
+    @Test
     func part2_intro() throws {
         let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 3351)
