@@ -54,17 +54,51 @@ private struct Day17 {
         #expect(problem.coversScaffold(main: "A,B,C,B,A,C", a: "R,8,R,8", b: "R,4,R,4,R,8", c: "L,6,L,2"))
     }
 
-    @Test
-    func wakesRobotAndReadsDust() {
+    private func vacuumRobot(view: String) -> CurrentPuzzle {
         // Both modes show the scaffold. Camera mode halts. The awake robot reads five lines before reporting dust.
-        var program = [1, 1, 1, 10_000] + cameraProgram(movementExample).dropLast()
+        var program = [1, 1, 1, 10_000] + cameraProgram(view).dropLast()
         let readLine = program.count + 7
         let halt = readLine + 20
         program += [1008, 10_000, 2, 10_001, 1005, 10_001, halt]
         program += [3, 10_001, 1008, 10_001, 10, 10_001, 1, 10_002, 10_001, 10_002]
         program += [1008, 10_002, 5, 10_001, 1006, 10_001, readLine, 104, 400, 99, 99]
-        let problem = CurrentPuzzle(program: Array(program))
+        return CurrentPuzzle(program: Array(program))
+    }
+
+    @Test
+    func wakesRobotAndReadsDust() {
+        let problem = vacuumRobot(view: movementExample)
         #expect(problem.solvePart2() == 400)
+    }
+
+    @Test
+    func finishesAfterCoveringClosedScaffold() {
+        let problem = vacuumRobot(view: """
+        ^##
+        #.#
+        ###
+        """)
+        #expect(problem.solvePart2() == 400)
+    }
+
+    @Test
+    func rejectsRouteThatLoopsPastUnvisitedScaffold() {
+        let problem = vacuumRobot(view: """
+        .#.
+        ^##
+        #.#
+        ###
+        """)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func rejectsRouteThatEndsBeforeCoveringScaffold() {
+        let problem = vacuumRobot(view: """
+        .#.
+        ^##
+        """)
+        #expect(problem.solvePart2() == 0)
     }
 
     @Test
