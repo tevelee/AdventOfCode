@@ -55,6 +55,10 @@ struct FetchEvents: AsyncParsableCommand {
             "\(fileStem).txt"
         }
 
+        func statementFileName(part: Int) -> String {
+            "\(fileStem)_Part\(part).md"
+        }
+
         var puzzleAddress: String {
             "https://adventofcode.com/\(year)/day/\(day)"
         }
@@ -185,12 +189,12 @@ struct FetchEvents: AsyncParsableCommand {
             withIntermediateDirectories: true
         )
         try part1.write(
-            to: directoryURL.appending(component: "Part1.md"),
+            to: directoryURL.appending(component: id.statementFileName(part: 1)),
             atomically: true,
             encoding: .utf8
         )
         try part2?.write(
-            to: directoryURL.appending(component: "Part2.md"),
+            to: directoryURL.appending(component: id.statementFileName(part: 2)),
             atomically: true,
             encoding: .utf8
         )
@@ -251,7 +255,7 @@ struct FetchEvents: AsyncParsableCommand {
             if let match = url.wholeMatch(of: #/https://adventofcode\.com/(?<year>\d{4})/day/(?<day>\d+)/#),
                let year = Int(match.year), let day = Int(match.day) {
                 let destination = ID(year: year, day: day)
-                url = "../../\(year)/\(destination.dayName)/Part1.md"
+                url = "../../\(year)/\(destination.dayName)/\(destination.statementFileName(part: 1))"
             }
             return "[\(text)](\(url))"
         case "code":

@@ -5,8 +5,8 @@ Browse the puzzles by [event year](Events). Each day keeps its statements, solut
     2024_Day16.swift
     2024_Day16Tests.swift
     2024_Day16.txt
-    Part1.md
-    Part2.md
+    2024_Day16_Part1.md
+    2024_Day16_Part2.md
 
 The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and the year's `TestSupport` helpers, and bundles the live inputs. The Markdown stays alongside the code for browsing.
 
