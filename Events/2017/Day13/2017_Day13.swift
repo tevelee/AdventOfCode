@@ -25,7 +25,7 @@ public final class AoC_2017_Day13 {
         for start in stride(from: 0, to: Int.max, by: batchSize) {
             var safe = Array(repeating: true, count: batchSize)
             for layer in layers {
-                let first = nonNegativeModulo(-start - layer.depth, layer.period)
+                let first = nonNegativeModulo(of: -start - layer.depth, by: layer.period)
                 for offset in stride(from: first, to: batchSize, by: layer.period) {
                     safe[offset] = false
                 }
