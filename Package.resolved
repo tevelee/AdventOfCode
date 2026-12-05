@@ -1,5 +1,5 @@
 {
-  "originHash" : "43a500795ef05b4f6252242276aa8694619984805af1581a79d84be449e94d0e",
+  "originHash" : "ac668788187d7f2eb0718e789913bb7a4404102ef5e510c59b26f5f97e3a1a1e",
   "pins" : [
     {
       "identity" : "benchmark",
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tevelee/swift-graphs.git",
       "state" : {
-        "branch" : "feature/bfs-performance-0.4",
-        "revision" : "dc3e59a9deb2c1f720a6ffb0c228ce1e7b56c86a"
+        "revision" : "8f07a7a3887719028c5bf63ccefdbbcd31ddee9d",
+        "version" : "0.6.0"
       }
     },
     {

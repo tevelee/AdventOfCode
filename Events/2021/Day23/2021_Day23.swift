@@ -66,7 +66,7 @@ public final class AoC_2021_Day23 {
         }
     }
 
-    private struct Move: LazyEdge {
+    private struct Move: EdgeProtocol {
         let source: Burrow
         let destination: Burrow
         let energy: Int

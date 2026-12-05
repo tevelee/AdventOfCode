@@ -56,7 +56,7 @@ public final class AoC_2023_Day17 {
     }
 }
 
-private struct Run: LazyEdge {
+private struct Run: EdgeProtocol {
     let source, destination: Turn
     let heatLoss: Int
 }
