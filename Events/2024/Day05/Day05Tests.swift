@@ -49,6 +49,19 @@ private struct Day5 {
         #expect(problem.solvePart2() == 123)
     }
 
+    @Test
+    func repairFollowsIndirectPrecedence() throws {
+        let problem = try CurrentPuzzle("""
+        1|2
+        2|3
+        3|4
+        4|5
+
+        3,1,5,4,2
+        """)
+        #expect(problem.solvePart2() == 3)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
