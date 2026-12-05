@@ -1,130 +1,71 @@
-private import Algorithms
-private import Collections
+import Graphs
 import Utils
 
 public final class AoC_2023_Day10 {
-    private let grid: PipeGrid
-    private lazy var loop = grid.findLoopFromStartPosition()
+    private typealias Position = GridGraph.Vertex
+    private let loop: [Position]
 
     public init(_ input: Input) throws {
-        grid = try PipeGrid(rawString: input.wholeInput)
+        let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        let grid = GridGraph(width: tiles.map(\.count).max() ?? 0, height: tiles.count)
+
+        func tile(at position: Position) -> Character {
+            tiles[position.y][safe: position.x] ?? "."
+        }
+
+        guard let start = grid.vertices().first(where: { tile(at: $0) == "S" }) else {
+            throw ParseError()
+        }
+
+        func opens(from pipe: Position, toward neighbor: Position) -> Bool {
+            tile(at: pipe).pipeOpenings.contains { direction in
+                let (dx, dy) = GridGraph.delta(for: direction)
+                return pipe.x + dx == neighbor.x && pipe.y + dy == neighbor.y
+            }
+        }
+
+        let pipes = grid.filterEdges { edge in
+            opens(from: edge.source, toward: edge.destination)
+                && opens(from: edge.destination, toward: edge.source)
+        }
+        loop = try Self.traceLoop(from: start, in: pipes)
     }
 
     public func solvePart1() -> Int {
-        let (quotient, remainder) = loop.count.quotientAndRemainder(dividingBy: 2)
-        return quotient + remainder
+        loop.count / 2
     }
 
     public func solvePart2() -> Int {
         numberOfPoints(inside: loop.map { ($0.x, $0.y) })
     }
-}
 
-private struct Grid<T> {
-    private let values: [[T]]
-    private let width, height: Int
-
-    struct Position: Hashable {
-        var x, y: Int
-
-        func apply(_ block: (inout Position) -> Void) -> Position {
-            var copy = self
-            block(&copy)
-            return copy
-        }
-    }
-
-    enum Direction: CaseIterable {
-        case up, left, down, right
-    }
-
-    init(values: [[T]]) {
-        self.values = values
-        self.height = values.count
-        self.width = values[0].count
-    }
-
-    var positions: [Position] {
-        (0..<height).flatMap { y in
-            (0..<width).map { x in
-                Position(x: x, y: y)
+    private static func traceLoop(from start: Position, in pipes: FilteredGraphView<GridGraph>) throws -> [Position] {
+        var loop: [Position] = []
+        var previous: Position?
+        var current = start
+        repeat {
+            loop.append(current)
+            guard let next = pipes.outgoingEdges(of: current).first(where: { $0.destination != previous }) else {
+                throw ParseError()
             }
-        }
-    }
-
-    func isValid(position: Position) -> Bool {
-        (0..<width).contains(position.x) && (0..<height).contains(position.y)
-    }
-
-    func nextPosition(from position: Position, in direction: Direction) -> Position {
-        switch direction {
-        case .up: position.apply { $0.y -= 1 }
-        case .down: position.apply { $0.y += 1 }
-        case .left: position.apply { $0.x -= 1 }
-        case .right: position.apply { $0.x += 1 }
-        }
-    }
-
-    subscript(position: Position) -> T {
-        values[position.y][position.x]
+            previous = current
+            current = next.destination
+        } while current != start
+        return loop
     }
 }
 
-private struct PipeGrid {
-    typealias Position = Grid<Character>.Position
-    typealias Direction = Grid<Character>.Direction
-
-    private let grid: Grid<Character>
-    private let startPosition: Position
-    private var connections: [Position: Set<Position>] = [:]
-
-    init(rawString: String) throws {
-        let grid = Grid(values: Array(rawString.lines.map(Array.init)))
-        guard let startPosition = grid.positions.first(where: { grid[$0] == "S" }) else { throw ParseError() }
-
-        self.grid = grid
-        self.startPosition = startPosition
-
-        for position in grid.positions {
-            for connectingPosition in availablePositions(from: position) where availablePositions(from: connectingPosition).contains(position) {
-                connections[position, default: []].insert(connectingPosition)
-            }
-        }
-    }
-
-    func findLoopFromStartPosition() -> OrderedSet<Position> {
-        var position = startPosition
-        var visited: OrderedSet<Position> = []
-        while let next = connections[position, default: []].first(where: { !visited.contains($0) }) {
-            visited.append(next)
-            position = next
-        }
-        return visited
-    }
-
-    private func availablePositions(from position: Position) -> Set<Position> {
-        Set(
-            directions(from: position)
-                .map { grid.nextPosition(from: position, in: $0) }
-                .filter(grid.isValid)
-        )
-    }
-
-    private func directions(from position: Position) -> [Direction] {
-        guard grid.isValid(position: position) else { return [] }
-        return switch grid[position] {
+private extension Character {
+    var pipeOpenings: [GridDirection] {
+        switch self {
         case "|": [.up, .down]
         case "-": [.left, .right]
         case "L": [.up, .right]
         case "J": [.up, .left]
-        case "F": [.down, .right]
         case "7": [.down, .left]
-        case "S": Direction.allCases
+        case "F": [.down, .right]
+        case "S": [.up, .down, .left, .right]
         default: []
         }
     }
-}
-
-private extension Int {
-    var isOdd: Bool { !isMultiple(of: 2) }
 }
