@@ -120,9 +120,10 @@ struct FetchEvents: AsyncParsableCommand {
         let root = URL(filePath: path)
         let day = id.dayDirectory(in: root)
         let support = id.eventDirectory(in: root).appending(component: "TestSupport")
+        let swiftFileStem = "\(id.year)_\(id.dayName)"
         let files = [
-            day.appending(component: "\(id.dayName).swift"): sourceFileTemplate(for: id),
-            day.appending(component: "\(id.dayName)Tests.swift"): testFileTemplate(for: id),
+            day.appending(component: "\(swiftFileStem).swift"): sourceFileTemplate(for: id),
+            day.appending(component: "\(swiftFileStem)Tests.swift"): testFileTemplate(for: id),
             day.appending(component: id.inputFileName): "",
             support.appending(component: "Tests.swift"): tagsFileTemplate(),
             support.appending(component: "Puzzle.swift"): puzzleFileTemplate(),

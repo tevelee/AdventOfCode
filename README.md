@@ -2,8 +2,8 @@
 
 Browse the puzzles by [event year](Events). Each day keeps its statements, solution, tests, and live input together. For example, [2024 Day 16](Events/2024/Day16) contains these files.
 
-    Day16.swift
-    Day16Tests.swift
+    2024_Day16.swift
+    2024_Day16Tests.swift
     Day16.txt
     Part1.md
     Part2.md
