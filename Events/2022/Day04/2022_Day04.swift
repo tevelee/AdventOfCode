@@ -2,43 +2,36 @@ import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day4 {
-    let input: Input
+    private let input: Input
 
     public init(_ input: Input) {
         self.input = input
     }
 
     public func solvePart1() async throws -> Int {
-        try await ranges()
-            .count { range1, range2 in
-                range1.contains(range2) || range2.contains(range1)
-            }
+        try await assignmentPairs.count { first, second in
+            first.contains(second) || second.contains(first)
+        }
     }
 
     public func solvePart2() async throws -> Int {
-        try await ranges()
-            .count { range1, range2 in
-                range1.overlaps(range2)
-            }
+        try await assignmentPairs.count { first, second in first.overlaps(second) }
     }
 
-    private func ranges() -> AnyAsyncSequence<(ClosedRange<Int>, ClosedRange<Int>)> {
-        input.lines
-            .compactMap { line -> (ClosedRange<Int>, ClosedRange<Int>)? in
-                let ranges = Regex {
-                    Capture(.integer)
-                    "-"
-                    Capture(.integer)
-                    ","
-                    Capture(.integer)
-                    "-"
-                    Capture(.integer)
-                }
-                guard let values = line.wholeMatch(of: ranges)?.output else {
-                    return nil
-                }
-                return (values.1...values.2, values.3...values.4)
+    private var assignmentPairs: some AsyncSequence<(ClosedRange<Int>, ClosedRange<Int>), any Error> {
+        input.lines.compactMap { line in
+            let pair = Regex {
+                Capture(.integer)
+                "-"
+                Capture(.integer)
+                ","
+                Capture(.integer)
+                "-"
+                Capture(.integer)
             }
-            .eraseToAnyAsyncSequence()
+            guard let (_, firstStart, firstEnd, secondStart, secondEnd) = line.wholeMatch(of: pair)?.output,
+                  firstStart <= firstEnd, secondStart <= secondEnd else { return nil }
+            return (firstStart...firstEnd, secondStart...secondEnd)
+        }
     }
 }
