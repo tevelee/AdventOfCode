@@ -37,7 +37,11 @@ struct IntcodeComputer {
     }
 
     mutating func nextEvent() -> Event {
-        while true {
+        nextEvent(while: { true })!
+    }
+
+    private mutating func nextEvent(while canExecute: () -> Bool) -> Event? {
+        while canExecute() {
             let instruction = self[pointer]
             let first = address(1, mode: instruction / 100 % 10)
             switch instruction % 100 {
@@ -71,6 +75,7 @@ struct IntcodeComputer {
             default: preconditionFailure("Invalid Intcode instruction \(instruction) at \(pointer)")
             }
         }
+        return nil
     }
 
     mutating func run() -> [Int] {
@@ -82,5 +87,24 @@ struct IntcodeComputer {
     mutating func send(_ text: String) -> [Int] {
         input.append(contentsOf: text.utf8.map(Int.init))
         return run()
+    }
+
+    /// Explore an unknown interaction on a snapshot, including programs that never yield.
+    mutating func tryCommand(_ command: String, instructionLimit: Int) -> String? {
+        input.append(contentsOf: (command + "\n").utf8.map(Int.init))
+        var remaining = instructionLimit
+        var bytes: [UInt8] = []
+        while let event = nextEvent(while: {
+            guard remaining > 0 else { return false }
+            remaining -= 1
+            return true
+        }) {
+            switch event {
+            case .output(let value):
+                if let byte = UInt8(exactly: value) { bytes.append(byte) }
+            case .halted, .needsInput: return String(decoding: bytes, as: UTF8.self)
+            }
+        }
+        return nil
     }
 }
