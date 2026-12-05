@@ -19,6 +19,12 @@ private struct Day6 {
         #expect(problem.solvePart2() == 26_984_457_539)
     }
 
+    @Test
+    func fishWithTimerZeroSpawnsOnFirstDay() {
+        let problem = CurrentPuzzle("0")
+        #expect(problem.solvePart1() == 1_421)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
