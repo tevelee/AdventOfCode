@@ -124,6 +124,19 @@ private struct Day22 {
         #expect(try await problem.solvePart2() == 2_758_514_936_282_235)
     }
 
+    @Test
+    func repeatingRebootStepsLeavesTheSameCubesOn() async throws {
+        let steps: Input = """
+        on x=49..51,y=0..0,z=0..0
+        on x=49..51,y=0..0,z=0..0
+        off x=50..50,y=0..0,z=0..0
+        off x=50..50,y=0..0,z=0..0
+        """
+        let problem = CurrentPuzzle(steps)
+        #expect(try await problem.solvePart1() == 1)
+        #expect(try await problem.solvePart2() == 2)
+    }
+
     @Test(.tags(.live))
     func live() async throws {
         let problem = try CurrentPuzzle()
