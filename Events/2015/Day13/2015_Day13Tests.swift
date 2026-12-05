@@ -5,7 +5,6 @@ import Utils
 
 private typealias CurrentPuzzle = AoC_2015_Day13
 
-@Suite(.disabled("Puzzle solution pending"))
 private struct Day13 {
     private let example: Input = """
     Alice would gain 54 happiness units by sitting next to Bob.
