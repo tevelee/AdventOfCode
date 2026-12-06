@@ -47,16 +47,19 @@ public final class AoC_2021_Day17: Puzzle {
                     continue
                 }
                 precondition(velocityX != 0 || !targetY.contains(0), "This target admits infinitely many launch velocities")
-                let fall = step * (step - 1) / 2
-                let lowest = Int(ceil(Double(targetY.lowerBound + fall) / Double(step)))
-                let highest = Int(floor(Double(targetY.upperBound + fall) / Double(step)))
-                if lowest <= highest {
-                    verticalHits.formUnion(lowest...highest)
-                    highestVelocity = max(highestVelocity, highest)
-                }
+                guard let velocities = initialVerticalVelocities(hittingTargetAt: step) else { continue }
+                verticalHits.formUnion(velocities)
+                highestVelocity = max(highestVelocity, velocities.upperBound)
             }
             count += verticalHits.count
         }
         return (highestVelocity * (highestVelocity + 1) / 2, count)
+    }
+
+    private func initialVerticalVelocities(hittingTargetAt step: Int) -> ClosedRange<Int>? {
+        let fall = step * (step - 1) / 2
+        let lowest = Int(ceil(Double(targetY.lowerBound + fall) / Double(step)))
+        let highest = Int(floor(Double(targetY.upperBound + fall) / Double(step)))
+        return lowest <= highest ? lowest...highest : nil
     }
 }
