@@ -2,12 +2,9 @@ import Foundation
 import ArgumentParser
 import SwiftSoup
 
-@MainActor let urlSession = URLSession.shared
-@MainActor let fileManager = FileManager.default
-
 @MainActor
 @main
-struct FetchEvents: AsyncParsableCommand {
+package struct FetchEvents: AsyncParsableCommand {
     @Argument(help: "Path")
     var path: String
 
@@ -23,138 +20,36 @@ struct FetchEvents: AsyncParsableCommand {
     @Flag
     var downloadInputs: Bool = false
 
-    struct ID {
-        let year: Int
-        let day: Int
+    package nonisolated init() {}
 
-        var moduleName: String {
-            "AoC_\(year)"
-        }
-
-        var className: String {
-            "\(moduleName)_Day\(day)"
-        }
+    package mutating func run() async throws {
+        try await fetchEvents(from: EventWebsite(session: session), report: { print($0) })
     }
 
-    private enum FetchError: Error {
-        case invalidURL
-        case invalidData
-        case invalidSession
-    }
-
-    mutating func run() async throws {
-        authenticateSession()
+    package func fetchEvents(from website: EventWebsite, report: (String) -> Void = { _ in }) async throws {
+        let checkout = PuzzleCheckout(root: URL(filePath: path))
         for year in start...end {
-            let days = year < 2025 ? 25 : 12
-            for day in 1...days {
-                let id = ID(year: year, day: day)
-                if downloadInputs {
-                    if try await !downloadInput(for: id) {
-                        break
-                    }
+            for number in PuzzleDay.days(in: year) {
+                let day = PuzzleDay(year: year, day: number)
+                guard case .available(let data) = try await website.fetch(.statement, for: day) else { break }
+                let statements = try convertTaskToMarkdown(String(decoding: data, as: UTF8.self), from: day)
+                var input: Data?
+                if downloadInputs, try checkout.needsInput(for: day) {
+                    guard case .available(let data) = try await website.fetch(.input, for: day) else { break }
+                    input = data
                 }
-                print("\(year) day \(day)")
-                try await bootstrap(for: id)
-                let html = try await fetchTask(for: id)
-                guard let converted = try convertTaskToMarkdown(html) else { break }
-                try writeTask(for: id, part1: converted.part1, part2: converted.part2)
+                try checkout.register(day, solution: sourceFileTemplate(for: day), tests: testFileTemplate(for: day),
+                                      input: input, statements: statements)
+                report("\(year) day \(number)")
             }
         }
-        print("Finished")
+        report("Finished")
     }
 
-    func authenticateSession() {
-        urlSession.configuration.httpAdditionalHeaders = [
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
-        ]
-        if let session, let cookie = HTTPCookie(properties: [
-            .name: "session",
-            .value: session,
-            .domain: ".adventofcode.com",
-            .path: "/"
-        ]) {
-            HTTPCookieStorage.shared.setCookie(cookie)
-        }
-    }
-
-    private func fetchTask(for id: ID) async throws -> String {
-        guard let url = URL(string: "https://adventofcode.com/\(id.year)/day/\(id.day)") else {
-            throw FetchError.invalidURL
-        }
-        let request = URLRequest(url: url)
-        let (data, _) = try await urlSession.data(for: request)
-        guard let string = String(data: data, encoding: .utf8) else {
-            throw FetchError.invalidData
-        }
-        return string
-    }
-
-    private func bootstrap(for id: ID) async throws {
-        let files = [
-            URL(filePath: path).appending(components: "Sources", String(id.year), "\(id.className).swift"): sourceFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Resources", "\(id.year)_day\(id.day).txt"): "",
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Day\(id.day).swift"): testFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Tests.swift"): xctestFileTemplate(for: id),
-            URL(filePath: path).appending(components: "Tests", String(id.year), "Puzzle.swift"): puzzleFileTemplate(),
-        ]
-        for (file, template) in files {
-            try write(file: file, content: Data(template.utf8))
-        }
-    }
-    
-    private func write(file: URL, content: Data, overwrite: Bool = false) throws {
-        if !overwrite, fileManager.fileExists(atPath: file.relativePath) {
-            return
-        }
-        try fileManager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try content.write(to: file)
-    }
-
-    private func downloadInput(for id: ID) async throws -> Bool {
-        let fileURL = URL(filePath: path).appending(components: "Tests", String(id.year), "Resources", "\(id.year)_day\(id.day).txt")
-        let fileSize = (try? fileManager.attributesOfItem(atPath: fileURL.path)[.size] as? Double) ?? 0
-        guard fileSize == 0 else {
-            return true
-        }
-        guard let url = URL(string: "https://adventofcode.com/\(id.year)/day/\(id.day)/input") else {
-            throw FetchError.invalidURL
-        }
-        let request = URLRequest(url: url)
-        let (data, _) = try await urlSession.data(for: request)
-        if let string = String(data: data, encoding: .utf8) {
-            if string.contains("Please log in to get your puzzle input.") {
-                throw FetchError.invalidSession
-            }
-            if string.contains("Please don't repeatedly request this endpoint before it unlocks!") {
-                return false
-            }
-        }
-        try write(file: fileURL, content: data, overwrite: true)
-        return !data.isEmpty
-    }
-
-    private func writeTask(for id: ID, part1: String, part2: String?) throws {
-        let directoryURL = URL(filePath: path).appending(components: "Sources", String(id.year), "Tasks")
-        try fileManager.createDirectory(
-            at: directoryURL,
-            withIntermediateDirectories: true
-        )
-        try part1.write(
-            to: directoryURL.appending(component: "\(id.className)_part1.md"),
-            atomically: true,
-            encoding: .utf8
-        )
-        try part2?.write(
-            to: directoryURL.appending(component: "\(id.className)_part2.md"),
-            atomically: true,
-            encoding: .utf8
-        )
-    }
-
-    private func convertTaskToMarkdown(_ html: String) throws -> (part1: String, part2: String?)? {
-        guard let articles = try? SwiftSoup.parse(html).select("main article").array(),
-              let part1 = articles.first else {
-            return nil
+    private func convertTaskToMarkdown(_ html: String, from id: PuzzleDay) throws -> (part1: String, part2: String?) {
+        let articles = try SwiftSoup.parse(html, id.puzzleAddress).select("main article").array()
+        guard let part1 = articles.first else {
+            throw EventWebsite.FetchError.invalidResponse(URL(string: id.puzzleAddress)!)
         }
         return try (process(article: part1), articles.dropFirst().first.map(process))
     }
@@ -171,175 +66,125 @@ struct FetchEvents: AsyncParsableCommand {
             return ""
         }
         let text = try element.text(trimAndNormaliseWhitespace: false)
-        switch element.tagName() {
+        return switch element.tagName() {
         case "h1":
-            return "# \(text)"
+            "# \(text)"
         case "h2":
-            return "## \(text)"
+            "## \(text)"
         case "h3":
-            return "### \(text)"
+            "### \(text)"
         case "h4":
-            return "#### \(text)"
+            "#### \(text)"
         case "h5":
-            return "##### \(text)"
+            "##### \(text)"
         case "h6":
-            return "##### \(text)"
+            "##### \(text)"
         case "span" where element.hasAttr("title"):
-            return try "\(text)<!--- \(element.attr("title")) -->"
+            try "\(text)<!--- \(element.attr("title")) -->"
         case "p", "div", "span":
-            return try element.getChildNodes().map(convert).joined()
+            try element.getChildNodes().map(convert).joined()
         case "li":
-            let body = try element.getChildNodes().map(convert).joined()
-            if element.children().first()?.tagName() == "pre" {
-                return body
-            } else {
-                return "- " + body
-            }
+            try markdownListItem(element)
         case "em" where element.hasClass("star"):
-            return "***\(text)***"
+            "***\(text)***"
         case "em":
-            return "**\(text)**"
+            "**\(text)**"
         case "s":
-            return "~\(text)~"
+            "~\(text)~"
         case "a":
-            var url = try element.attr("href")
-            if let match = url.wholeMatch(of: #//(?<year>\d{4})/day/(?<day>\d+)/#) {
-                url = "https://github.com/tevelee/AdventOfCode/blob/develop/Sources/\(match.year)/Tasks/AoC_\(match.year)_Day\(match.day)_part1.md"
-            }
-            return "[\(text)](\(url))"
+            try "[\(text)](\(linkDestination(for: element)))"
         case "code":
-            return "`\(text)`"
+            "`\(text)`"
         case "pre":
-            let prefix = text.hasPrefix("\n") ? "" : "\n"
-            let suffix = text.hasSuffix("\n") ? "" : "\n"
-            return "\n```\(prefix)\(text)\(suffix)```\n"
+            fencedCodeBlock(text)
         case "hr":
-            return "---"
+            "---"
         case "br":
-            return "\n"
+            "\n"
         case "ul":
-            return try element.getChildNodes().map(convert).joined(separator: "\n")
+            try element.getChildNodes().map(convert).joined(separator: "\n")
         default:
-            return text
+            text
         }
     }
 
-    private func sourceFileTemplate(for id: ID) -> String {
-        #"""
+    private func markdownListItem(_ element: Element) throws -> String {
+        let body = try element.getChildNodes().map(convert).joined()
+        return element.children().first()?.tagName() == "pre" ? body : "- " + body
+    }
+
+    private func linkDestination(for element: Element) throws -> String {
+        let url = try element.absUrl("href")
+        guard let match = url.wholeMatch(of: #/https://adventofcode\.com/(?<year>\d{4})/day/(?<day>\d+)/#),
+              let year = Int(match.year), let day = Int(match.day) else { return url }
+        let destination = PuzzleDay(year: year, day: day)
+        return "../../\(year)/\(destination.dayName)/\(destination.statementFileName(part: 1))"
+    }
+
+    private func fencedCodeBlock(_ text: String) -> String {
+        let prefix = text.hasPrefix("\n") ? "" : "\n"
+        let suffix = text.hasSuffix("\n") ? "" : "\n"
+        return "\n```\(prefix)\(text)\(suffix)```\n"
+    }
+
+    private func sourceFileTemplate(for id: PuzzleDay) -> String {
+        let solutions = id.scoredParts.map { part in
+            #"""
+                public func solvePart\#(part)() async throws -> Int {
+                    0
+                }
+            """#
+        }.joined(separator: "\n\n")
+
+        return #"""
         import Utils
         
-        public final class \#(id.className) {
-            let input: Input
+        public final class \#(id.className): Puzzle {
+            private let input: Input
         
             public init(_ input: Input) {
                 self.input = input
             }
         
-            public func solvePart1() async throws -> Int {
-                0
-            }
-        
-            public func solvePart2() async throws -> Int {
-                0
-            }
+        \#(solutions)
         }
         
         """#
     }
 
-    private func testFileTemplate(for id: ID) -> String {
-        #"""
+    private func testFileTemplate(for id: PuzzleDay) -> String {
+        let examples = id.scoredParts.map { part in
+            #"""
+                @Test
+                func part\#(part)_intro() async throws {
+                    let problem = CurrentPuzzle(example)
+                    #expect(try await problem.solvePart\#(part)() == 0)
+                }
+            """#
+        }.joined(separator: "\n\n")
+        let liveExpectations = id.scoredParts.map { part in
+            "        #expect(try await problem.solvePart\(part)() == 0)"
+        }.joined(separator: "\n")
+
+        return #"""
         import \#(id.moduleName)
-        import Testing
-        
-        private typealias CurrentPuzzle = \#(id.className)
-        extension CurrentPuzzle: Puzzle {}
-        
-        private struct Day\#(id.day) {
-            @Test
-            func part1_intro() async throws {
-                let problem = CurrentPuzzle("""
-                """)
-                try await #expect(problem.solvePart1() == 0)
-            }
-        
-            @Test
-            func part2_intro() async throws {
-                let problem = CurrentPuzzle("""
-                """)
-                try await #expect(problem.solvePart2() == 0)
-            }
-        
-            @Suite(.tags(.live), .serialized)
-            struct Day\#(id.day)Live {
-                private let problem: CurrentPuzzle
-                init() async throws {
-                    problem = try await CurrentPuzzle()
-                }
-                
-                @Test("Day \#(id.day) Part 1")
-                func part1() async throws {
-                    try await #expect(problem.solvePart1() == 0)
-                }
-                
-                @Test("Day \#(id.day) Part 2")
-                func part2() async throws {
-                    try await #expect(problem.solvePart2() == 0)
-                }
-            }
-        }
-        
-        """#
-    }
-
-    private func xctestFileTemplate(for id: ID) -> String {
-        #"""
-        import \#(id.moduleName)
-        import Foundation
-        import Testing
-        
-        extension Tag {
-            @Tag static var live: Tag
-        }
-        
-        """#
-    }
-
-    private func puzzleFileTemplate() -> String {
-        #"""
-        import Foundation
+        import PuzzleTestSupport
         import Testing
         import Utils
         
-        protocol Puzzle {
-            init(_ input: Input) async throws
-            static var year: Int { get }
-            static var day: Int { get }
-        }
+        private typealias CurrentPuzzle = \#(id.className)
         
-        extension Puzzle {
-            private static var className: String {
-                String(reflecting: Self.self)
+        @Suite(.disabled("Puzzle solution pending"))
+        private struct Day\#(id.day) {
+            private let example: Input = ""
+
+        \#(examples)
+        
+            @Test(.tags(.live))
+            func live() async throws {
+                let problem = try CurrentPuzzle()
+        \#(liveExpectations)
             }
-        
-            @inlinable static var day: Int {
-                className.integers.last!
-            }
-        
-            @inlinable static var year: Int {
-                className.integers.first!
-            }
-        }
-        
-        extension Puzzle {
-            init() async throws {
-                try await self.init(file("\(Self.year)_day\(Self.day)"))
-            }
-        }
-        
-        func file(_ fileName: String, fileExtension: String = "txt") throws -> Input {
-            let url = try #require(Bundle.module.url(forResource: fileName, withExtension: fileExtension))
-            return .contentsOfFile(url)
         }
         
         """#
