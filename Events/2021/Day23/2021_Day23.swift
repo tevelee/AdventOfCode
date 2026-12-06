@@ -73,6 +73,8 @@ public final class AoC_2021_Day23: Puzzle {
     }
 
     private struct Burrow: Hashable {
+        private static let hallwayStops = [0, 1, 3, 5, 7, 9, 10]
+
         // Each room is ordered from the back wall toward its doorway.
         var rooms: [[Amphipod]]
         var hallway: [Amphipod?]
@@ -117,7 +119,7 @@ public final class AoC_2021_Day23: Puzzle {
                     return [Move(source: self, destination: next, energy: steps * pod.energyPerStep)]
                 }
 
-                for stop in [0, 1, 3, 5, 7, 9, 10] where hallwayIsClear(from: home.doorway, to: stop) {
+                for stop in Self.hallwayStops where hallwayIsClear(from: home.doorway, to: stop) {
                     var next = outside
                     next.hallway[stop] = pod
                     let steps = stepsToHall + abs(home.doorway - stop)
