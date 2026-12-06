@@ -38,7 +38,7 @@ private func event(
     let days = files.filter { $0.wholeMatch(of: /Day[0-9]{2}/) != nil }.sorted()
         .map { PuzzleDay(directory: $0, year: year) }
     let solutions = days.map(\.solution).filter(files.contains) + additionalSources
-    let tests = days.map(\.tests).filter(files.contains)
+    let tests = (["\(year)_TestSupport.swift"] + days.map(\.tests)).filter(files.contains)
     let inputs = days.map(\.input).filter(files.contains)
     let statements = days.flatMap(\.statements).filter(files.contains)
 
@@ -64,7 +64,7 @@ private func event(
 }
 
 // FetchEvents updates this fingerprint when puzzle filenames change so SwiftPM reevaluates the manifest.
-// Puzzle file fingerprint: 5da02f0bc67563b3f3d40e2e82b6029a29ac173445a8ab3c8cf879067d6977ba
+// Puzzle file fingerprint: 1bedd28683b69300d8836432fbbe8ba9ad9326b34b41b29e4581e1a456f5d01f
 
 private let years = try FileManager.default.contentsOfDirectory(at: eventsDirectory, includingPropertiesForKeys: [.isDirectoryKey])
     .filter { try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true }

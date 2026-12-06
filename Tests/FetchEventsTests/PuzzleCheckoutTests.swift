@@ -19,6 +19,8 @@ private struct PuzzleCheckoutTests {
         let input = folder.appending(component: day.inputFileName)
         try Data("saved".utf8).write(to: input)
         try checkout.register(day, solution: "solution", tests: "tests", input: nil, statements: ("part one", nil))
+        let support = day.eventDirectory(in: root).appending(component: "2026_TestSupport.swift")
+        try "custom event support".write(to: support, atomically: true, encoding: .utf8)
         let firstPartManifest = try String(contentsOf: manifest, encoding: .utf8)
         try checkout.register(day, solution: "replacement", tests: "replacement", input: Data("replacement".utf8),
                               statements: ("updated", "part two"))
@@ -30,6 +32,7 @@ private struct PuzzleCheckoutTests {
         #expect(try String(contentsOf: manifest, encoding: .utf8) == bothPartsManifest)
         #expect(try String(contentsOf: folder.appending(component: "2026_Day05.swift"), encoding: .utf8) == "solution")
         #expect(try String(contentsOf: folder.appending(component: "2026_Day05Tests.swift"), encoding: .utf8) == "tests")
+        #expect(try String(contentsOf: support, encoding: .utf8) == "custom event support")
         #expect(try String(contentsOf: input, encoding: .utf8) == "saved")
         #expect(try String(contentsOf: folder.appending(component: day.statementFileName(part: 1)), encoding: .utf8) == "updated again")
         #expect(try String(contentsOf: folder.appending(component: day.statementFileName(part: 2)), encoding: .utf8) == "part two")
@@ -45,7 +48,8 @@ private struct PuzzleCheckoutTests {
 
         let day = PuzzleDay(year: 2027, day: 3)
         try PuzzleCheckout(root: root).register(day, solution: "", tests: "", input: nil, statements: ("one", nil))
-        #expect(try FileManager.default.contentsOfDirectory(atPath: day.eventDirectory(in: root).path) == ["Day03"])
+        let contents = try FileManager.default.contentsOfDirectory(atPath: day.eventDirectory(in: root).path)
+        #expect(contents.sorted() == ["2027_TestSupport.swift", "Day03"])
         #expect(try String(contentsOf: manifest, encoding: .utf8) != emptyManifest)
     }
 

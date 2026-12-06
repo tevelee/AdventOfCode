@@ -139,7 +139,7 @@ package struct FetchEvents: AsyncParsableCommand {
         return #"""
         import Utils
         
-        public final class \#(id.className) {
+        public final class \#(id.className): Puzzle {
             private let input: Input
         
             public init(_ input: Input) {
@@ -182,7 +182,7 @@ package struct FetchEvents: AsyncParsableCommand {
         
             @Test(.tags(.live))
             func live() async throws {
-                let problem = try CurrentPuzzle(.live(in: .module))
+                let problem = try CurrentPuzzle()
         \#(liveExpectations)
             }
         }

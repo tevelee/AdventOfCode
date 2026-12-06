@@ -27,23 +27,36 @@ package struct PuzzleCheckout {
         let manifest = try PackageManifest(at: root.appending(component: "Package.swift"))
         let folder = day.dayDirectory(in: root)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        func createIfMissing(_ name: String, text: String) throws {
-            let url = folder.appending(component: name)
+        func createIfMissing(_ name: String, in directory: URL, text: String) throws {
+            let url = directory.appending(component: name)
             if !files.fileExists(atPath: url.path) {
                 try text.write(to: url, atomically: true, encoding: .utf8)
             }
         }
-        try createIfMissing("\(day.fileStem).swift", text: solution)
-        try createIfMissing("\(day.fileStem)Tests.swift", text: tests)
+        try createIfMissing("\(day.year)_TestSupport.swift", in: day.eventDirectory(in: root), text: Self.eventTestSupport)
+        try createIfMissing("\(day.fileStem).swift", in: folder, text: solution)
+        try createIfMissing("\(day.fileStem)Tests.swift", in: folder, text: tests)
         if let input, try needsInput(for: day) {
             try input.write(to: folder.appending(component: day.inputFileName), options: .atomic)
         } else {
-            try createIfMissing(day.inputFileName, text: "")
+            try createIfMissing(day.inputFileName, in: folder, text: "")
         }
         try statements.part1.write(to: folder.appending(component: day.statementFileName(part: 1)), atomically: true, encoding: .utf8)
         try statements.part2?.write(to: folder.appending(component: day.statementFileName(part: 2)), atomically: true, encoding: .utf8)
         try manifest?.refresh(for: root.appending(component: "Events"))
     }
+
+    private static let eventTestSupport = """
+        import PuzzleTestSupport
+        import Utils
+
+        extension Puzzle {
+            init(fileID: String = #fileID) throws {
+                try self.init(.live(in: .module, fileID: fileID))
+            }
+        }
+
+        """
 }
 
 private struct PackageManifest {
