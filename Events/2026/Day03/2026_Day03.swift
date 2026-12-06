@@ -1,30 +1,23 @@
 import Utils
 
-public final class AoC_2026_Day3 {
+public final class AoC_2026_Day3: Puzzle {
     private let positionsInOrder: [Position]
     private let positions: Set<Position>
-    private let minX = 0
-    private lazy var maxX = positions.maxValue(of: \.x)!
-    private lazy var maxY = positions.maxValue(of: \.y)!
+    private lazy var maxX = positions.maxValue(of: \.x) ?? 0
+    private lazy var maxY = positions.maxValue(of: \.y) ?? 0
 
     public init(_ input: Input) throws {
-        positionsInOrder = try input.wholeInput.lines.enumerated().flatMap { y, line in
-            line.enumerated().compactMap { x, character in
-                if character == "#" {
-                    Position(x: x, y: y)
-                } else {
-                    nil
-                }
-            }
-        }
+        positionsInOrder = try input.wholeInput.lines.coordinates(of: "#").map(Position.init)
         positions = Set(positionsInOrder)
     }
 
     public func solvePart1() -> Int {
-        (1 ... max(maxX, maxY)).sum { size in
-            positions.count { topLeft in
-                let topRight = Position(x: topLeft.x, y: topLeft.y + size)
-                let bottomLeft = Position(x: topLeft.x + size, y: topLeft.y)
+        positions.sum { topLeft -> Int in
+            let longestSide = min(maxX - topLeft.x, maxY - topLeft.y)
+            guard longestSide > 0 else { return 0 }
+            return (1...longestSide).count { size in
+                let topRight = Position(x: topLeft.x + size, y: topLeft.y)
+                let bottomLeft = Position(x: topLeft.x, y: topLeft.y + size)
                 let bottomRight = Position(x: topLeft.x + size, y: topLeft.y + size)
                 return positions.contains(topRight) && positions.contains(bottomLeft) && positions.contains(bottomRight)
             }

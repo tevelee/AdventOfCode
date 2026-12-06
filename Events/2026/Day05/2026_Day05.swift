@@ -2,7 +2,7 @@ import Foundation
 import Graphs
 import Utils
 
-public final class AoC_2026_Day5 {
+public final class AoC_2026_Day5: Puzzle {
     private let buttons: Set<Button>
 
     public init(_ input: Input) throws {
@@ -10,7 +10,7 @@ public final class AoC_2026_Day5 {
     }
 
     public func solvePart1() -> Int {
-        (0..<3).reduce(Set([0])) { displays, _ in
+        iterate(from: Set([0]), times: 3) { displays in
             displays.union(displays.flatMap(nextDisplays))
         }.sum()
     }
@@ -18,12 +18,12 @@ public final class AoC_2026_Day5 {
     public func solvePart2() -> Int {
         LazyIncidenceGraph(neighbors: nextDisplays)
             .filterVertices { $0 < 10_000 }
-            .search(from: 0, using: .bfs())
-            .sum(of: \.currentVertex)
+            .reachableVertices(from: 0)
+            .sum()
     }
 
     private func nextDisplays(from display: Int) -> [Int] {
-        buttons.compactMap { $0.press(on: display) }
+        buttons.compactMap(display.valueAfterPressing)
     }
 }
 
@@ -53,17 +53,19 @@ private enum Button: Hashable {
             }
         }
     }
+}
 
-    func press(on display: Int) -> Int? {
-        switch self {
-        case .append(let digits): return Int("\(display)\(digits)")
+private extension Int {
+    func valueAfterPressing(button: Button) -> Int? {
+        switch button {
+        case .append(let digits): return Int("\(self)\(digits)")
         case .multiply(let factor):
-            let (product, overflow) = display.multipliedReportingOverflow(by: factor)
+            let (product, overflow) = multipliedReportingOverflow(by: factor)
             return overflow ? nil : product
-        case .divide(let divisor): return display / divisor
-        case .replace(let old, let new): return Int(String(display).replacingOccurrences(of: old, with: new))
-        case .octal: return Int(String(display, radix: 8))
-        case .backspace: return display / 10
+        case .divide(let divisor): return self / divisor
+        case .replace(let old, let new): return Int(String(self).replacingOccurrences(of: old, with: new))
+        case .octal: return Int(String(self, radix: 8))
+        case .backspace: return self / 10
         }
     }
 }

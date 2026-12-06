@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2026_Day6 {
+public final class AoC_2026_Day6: Puzzle {
     private let distancesFromCorners: [[Int: Int]]
 
     public init(_ input: Input) throws {
@@ -19,11 +19,7 @@ public final class AoC_2026_Day6 {
         let corners = neighbors.filter { $0.value.count == 2 }.keys
         guard corners.count == 4 else { throw ParseError("Expected four corners") }
         let graph = LazyIncidenceGraph { (light: Int) in neighbors[light, default: []] }
-        distancesFromCorners = corners.map { corner in
-            Dictionary(uniqueKeysWithValues: graph.search(from: corner, using: .bfs()).map {
-                ($0.currentVertex, Int($0.depth()))
-            })
-        }
+        distancesFromCorners = corners.map(graph.unweightedDistances(from:))
     }
 
     public func solvePart1() throws -> Int {
@@ -44,7 +40,7 @@ public final class AoC_2026_Day6 {
                 guard references.allSatisfy({ distances[$0.key] == project($0.value) - offset }) else { return nil }
                 return toLight + offset
             }
-            guard let value = values.first, values.allSatisfy({ $0 == value }) else {
+            guard let value = values.first, values.areSame() else {
                 throw ParseError("Cannot locate light using the reference coordinates")
             }
             return value

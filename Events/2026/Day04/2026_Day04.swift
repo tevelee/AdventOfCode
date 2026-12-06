@@ -1,16 +1,11 @@
 import Utils
 
-public final class AoC_2026_Day4 {
-    fileprivate typealias Barcode = [Color?]
+public final class AoC_2026_Day4: Puzzle {
+    private typealias Barcode = [Color?]
     private let barcodes: [Barcode]
-    
-    fileprivate enum Color: Character {
-        case red = "r"
-        case orange = "o"
-        case yellow = "y"
-        case green = "g"
-        case blue = "b"
-        case violet = "v"
+
+    private enum Color: Character {
+        case red = "r", orange = "o", yellow = "y", green = "g", blue = "b", violet = "v"
     }
 
     public init(_ input: Input) throws {
@@ -18,37 +13,25 @@ public final class AoC_2026_Day4 {
     }
 
     public func solvePart1() -> Int {
-        barcodes.sum(of: longestMatch)
+        barcodes.sum(of: shortestInstructionLength)
     }
 
     public func solvePart2() -> Int {
-        longestMatch(in: Array(barcodes.joined()))
+        shortestInstructionLength(for: Array(barcodes.joined()))
     }
 
-    private func longestMatch(in barcode: Barcode) -> Int {
-        (1 ... barcode.count).first { instructionLength in
-            matches(instructionLength: instructionLength, barcode: barcode)
-        } ?? 1
+    private func shortestInstructionLength(for barcode: Barcode) -> Int {
+        guard !barcode.isEmpty else { return 0 }
+        return (1..<barcode.count).first { length in
+            matches(instructionLength: length, barcode: barcode)
+        } ?? barcode.count
     }
 
     private func matches(instructionLength: Int, barcode: Barcode) -> Bool {
-        (0 ..< instructionLength).allSatisfy { offset in
+        (0..<instructionLength).allSatisfy { offset in
             stride(from: offset, to: barcode.count, by: instructionLength)
-                .lazy
-                .compactMap { barcode[$0] }
+                .lazy.compactMap { barcode[$0] }
                 .areSame()
         }
-    }
-}
-
-private extension Sequence where Element: Hashable {
-    func areSame() -> Bool {
-        var seen: Set<Element> = []
-        for element in self {
-            if seen.insert(element).inserted && seen.count > 1 {
-                return false
-            }
-        }
-        return true
     }
 }
