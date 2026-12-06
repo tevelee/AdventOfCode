@@ -8,20 +8,16 @@ public final class AoC_2022_Day6: Puzzle {
     }
 
     public func solvePart1() -> Int {
-        findFirstDistinctCharacterWindow(in: signal, size: 4)
+        endOfFirstMarker(length: 4)
     }
 
     public func solvePart2() -> Int {
-        findFirstDistinctCharacterWindow(in: signal, size: 14)
+        endOfFirstMarker(length: 14)
     }
 
-    private func findFirstDistinctCharacterWindow(in string: String, size: Int) -> Int {
-        string
-            .windows(ofCount: size)
-            .first { characters in
-                Set(characters).count == size
-            }?
-            .endIndex
-            .utf16Offset(in: string) ?? 0
+    private func endOfFirstMarker(length: Int) -> Int {
+        signal.windows(ofCount: length)
+            .first { Set($0).count == length }?
+            .endIndex.utf16Offset(in: signal) ?? 0
     }
 }
