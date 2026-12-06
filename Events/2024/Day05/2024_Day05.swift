@@ -39,14 +39,9 @@ private struct OrderingRules {
     }
 
     func corrected(_ update: [Int]) -> [Int]? {
-        var graph = InlineGraph<Int, SimpleEdge<Int>>()
         // Keep unconstrained pages and break ties in the original update order.
-        for page in update { graph.addVertex(page) }
-        for page in update {
-            guard let following = followingPages[page] else { continue }
-            for successor in update where following.contains(successor) {
-                graph.addEdge(from: page, to: successor)
-            }
+        let graph = InlineGraph(vertices: update) { page in
+            update.lazy.filter(followingPages[page, default: []].contains)
         }
         let order = graph.topologicalSort(using: .kahn())
         return order.isValid ? order.sortedVertices : nil
