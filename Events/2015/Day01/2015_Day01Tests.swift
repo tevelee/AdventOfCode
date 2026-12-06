@@ -74,7 +74,7 @@ private struct Day1 {
 
     @Test(.tags(.live))
     func live() async throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(try await problem.solvePart1() == 138)
         #expect(try await problem.solvePart2() == 1771)
     }

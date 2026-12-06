@@ -37,7 +37,7 @@ private struct Day24 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         let range: ClosedRange<Double> = 200_000_000_000_000...400_000_000_000_000
         #expect(problem.solvePart1(range) == 18_184)
         #expect(problem.solvePart2() == 149_412_455_352_770 + 174_964_385_672_289 + 233_413_147_425_100)

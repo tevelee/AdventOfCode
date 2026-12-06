@@ -152,7 +152,7 @@ private struct Day10 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 214)
         #expect(problem.solvePart2(vaporized: 200) == 502)
     }

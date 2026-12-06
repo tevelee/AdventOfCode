@@ -38,7 +38,7 @@ private struct Day2 {
 
     @Test
     func twelveOhTwoProgramAlarm() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart2(target: 2_782_414) == 1202)
     }
 
@@ -58,7 +58,7 @@ private struct Day2 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1(noun: 12, verb: 2) == 2_782_414)
         #expect(problem.solvePart2(target: 19_690_720) == 9820)
     }

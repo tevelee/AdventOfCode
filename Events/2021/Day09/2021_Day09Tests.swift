@@ -33,7 +33,7 @@ private struct Day9 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 508)
         #expect(problem.solvePart2() == 1_564_640)
     }

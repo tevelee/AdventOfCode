@@ -31,7 +31,7 @@ private struct Day17 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == "6,4,6,0,4,5,7,2,7")
         #expect(problem.solvePart2() == 164_541_160_582_845)
     }

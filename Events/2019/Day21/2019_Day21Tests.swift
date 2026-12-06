@@ -18,21 +18,21 @@ private struct Day21 {
 
     @Test
     func jumpWhenTheNextTileIsAHole() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         let trace = problem.transcript(for: "NOT A J\nWALK\n")
         #expect(trace.contains("#####.##@########"))
     }
 
     @Test
     func jumpOverThreeHolesOnly() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         let trace = problem.transcript(for: "NOT A J\nNOT B T\nAND T J\nNOT C T\nAND T J\nAND D J\nWALK\n")
         #expect(trace.contains("#####@###########"))
     }
 
     @Test
     func jumpingIntoAHole() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         let trace = problem.transcript(for: "NOT D J\nWALK\n")
         #expect(trace.contains("""
         .................
@@ -80,7 +80,7 @@ private struct Day21 {
 
     @Test(.tags(.live))
     func live() throws {
-        let problem = try CurrentPuzzle(.live(in: .module))
+        let problem = try CurrentPuzzle()
         #expect(problem.solvePart1() == 19_359_996)
         #expect(problem.solvePart2() == 1_143_330_711)
     }
