@@ -1,13 +1,15 @@
+import Graphs
 import Utils
 
+private typealias Position = GridGraph.Vertex
+
 public final class AoC_2024_Day8: Puzzle {
-    private let width, height: Int
+    private let roof: GridGraph
     private let pairs: [(Position, Position)]
 
     public init(_ input: Input) throws {
         let lines = try input.wholeInput.lines
-        width = lines.first?.count ?? 0
-        height = lines.count
+        roof = GridGraph(width: lines.first?.count ?? 0, height: lines.count)
 
         var antennas: [Character: [Position]] = [:]
         for (row, line) in lines.enumerated() {
@@ -21,10 +23,8 @@ public final class AoC_2024_Day8: Puzzle {
     public func solvePart1() -> Int {
         var antinodes: Set<Position> = []
         for (first, second) in pairs {
-            let separation = second - first
-            for point in [first - separation, second + separation] where contains(point) {
-                antinodes.insert(point)
-            }
+            let reflections = [first.reflected(across: second), second.reflected(across: first)]
+            antinodes.formUnion(reflections.filter(roof.contains))
         }
         return antinodes.count
     }
@@ -32,39 +32,22 @@ public final class AoC_2024_Day8: Puzzle {
     public func solvePart2() -> Int {
         var antinodes: Set<Position> = []
         for (first, second) in pairs {
-            let step = (second - first).smallestStep
-            var point = first
-            while contains(point) {
-                antinodes.insert(point)
-                point = point + step
-            }
-            point = first - step
-            while contains(point) {
-                antinodes.insert(point)
-                point = point - step
-            }
+            let step = first.smallestStep(toward: second)
+            antinodes.formUnion(roof.ray(from: first, by: step))
+            antinodes.formUnion(roof.ray(from: first, by: (-step.dx, -step.dy)))
         }
         return antinodes.count
     }
-
-    private func contains(_ position: Position) -> Bool {
-        (0..<width).contains(position.x) && (0..<height).contains(position.y)
-    }
 }
 
-private struct Position: Hashable {
-    let x, y: Int
-
-    var smallestStep: Self {
-        let divisor = greatestCommonDivisor(abs(x), abs(y))
-        return Self(x: x / divisor, y: y / divisor)
+private extension Position {
+    func reflected(across center: Self) -> Self {
+        Self(x: center.x + (center.x - x), y: center.y + (center.y - y))
     }
 
-    static func + (lhs: Self, rhs: Self) -> Self {
-        Self(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
-    }
-
-    static func - (lhs: Self, rhs: Self) -> Self {
-        Self(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
+    func smallestStep(toward other: Self) -> (dx: Int, dy: Int) {
+        let dx = other.x - x, dy = other.y - y
+        let divisor = greatestCommonDivisor(dx, dy)
+        return (dx / divisor, dy / divisor)
     }
 }
