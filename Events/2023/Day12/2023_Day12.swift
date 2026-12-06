@@ -50,7 +50,8 @@ private struct SpringRecord {
             var arrangements = springs[spring] == "#" ? 0 : count(from: spring + 1, nextGroup: nextGroup)
             let length = damagedGroups[nextGroup]
             let separator = spring + length
-            if spaceForGroup[spring] >= length && (separator == springs.count || springs[separator] != "#") {
+            let groupFits = spaceForGroup[spring] >= length && (separator == springs.count || springs[separator] != "#")
+            if groupFits {
                 arrangements += count(from: separator + 1, nextGroup: nextGroup + 1)
             }
             cache[nextGroup][spring] = arrangements
