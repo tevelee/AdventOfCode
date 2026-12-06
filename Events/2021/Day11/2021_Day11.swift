@@ -54,12 +54,12 @@ public final class AoC_2021_Day11: Puzzle {
         for point in cavern.vertices() {
             gainEnergy(at: point)
         }
-        var next = 0
-        while next < flashes.count {
-            for edge in cavern.outgoingEdges(of: flashes[next]) {
+        var nextFlash = 0
+        while nextFlash < flashes.count {
+            for edge in cavern.outgoingEdges(of: flashes[nextFlash]) {
                 gainEnergy(at: edge.destination)
             }
-            next += 1
+            nextFlash += 1
         }
         for point in flashes {
             levels[point.y][point.x] = 0
