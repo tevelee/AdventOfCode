@@ -1,6 +1,19 @@
 import Testing
 import Utils
 
+@Test func extremaKeepTiesInOrderAndScoreEachElementOnce() {
+    let words = ["aa", "b", "ccc", "d", "eee"]
+    var inspected: [String] = []
+    let longest = words.maxima { word in
+        inspected.append(word)
+        return word.count
+    }
+    #expect(inspected == words)
+    #expect(longest == ["ccc", "eee"])
+    #expect(words.minima(by: \.count) == ["b", "d"])
+    #expect([Int]().maxima(by: \.self).isEmpty)
+}
+
 private struct CollectionPairs {
     @Test
     func slicePairsPreserveOrderAndRepeatedElements() {

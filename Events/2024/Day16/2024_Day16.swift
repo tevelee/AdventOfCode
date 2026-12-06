@@ -36,21 +36,18 @@ public final class AoC_2024_Day16: Puzzle {
         }
     }()
 
-    private var finishes: [Reindeer] {
-        OrderedSet<GridDirection>.orthogonal.map { Reindeer(position: end, heading: $0) }
-    }
+    private lazy var bestFinishes = OrderedSet<GridDirection>.orthogonal.compactMap { heading in
+        let finish = Reindeer(position: end, heading: heading)
+        return scores[finish].map { (reindeer: finish, score: $0) }
+    }.minima(by: \.score)
 
-    private var bestScore: Int? { finishes.compactMap { scores[$0] }.min() }
-
-    public func solvePart1() -> UInt { UInt(bestScore ?? 0) }
+    public func solvePart1() -> UInt { UInt(bestFinishes.first?.score ?? 0) }
 
     public func solvePart2() -> Int {
-        guard let best = bestScore else { return 0 }
-        let bestFinishes = finishes.filter { scores[$0] == best }
         let optimalMoves = shortestPathGraph(distancesToGoal: scores, neighbors: \.previousMoves) { current, previous in
             previous.cost(to: current)
         }
-        let optimal = optimalMoves.reachableVertices(fromAnyOf: bestFinishes)
+        let optimal = optimalMoves.reachableVertices(fromAnyOf: bestFinishes.map(\.reindeer))
         return Set(optimal.map(\.position)).count
     }
 }

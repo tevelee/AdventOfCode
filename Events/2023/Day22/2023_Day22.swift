@@ -10,9 +10,9 @@ public final class AoC_2023_Day22: Puzzle {
         var surface: [Column: (height: Int, brick: BrickID)] = [:]
         for brick in bricks {
             let footprint = brick.footprint
-            let contacts = footprint.compactMap { surface[$0] }
-            let landingHeight = contacts.map(\.height).max() ?? 0
-            let supporters = Set(contacts.filter { $0.height == landingHeight }.map(\.brick))
+            let contacts = footprint.compactMap { surface[$0] }.maxima(by: \.height)
+            let landingHeight = contacts.first?.height ?? 0
+            let supporters = Set(contacts.map(\.brick))
             let settled = supports.addVertex()
             for supporter in supporters {
                 supports.addEdge(from: supporter, to: settled)

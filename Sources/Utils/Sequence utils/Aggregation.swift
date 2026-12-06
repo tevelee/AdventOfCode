@@ -2,6 +2,35 @@ import Algorithms
 import AsyncAlgorithms
 
 extension Sequence {
+    /// Returns every element with the greatest score, in encounter order.
+    package func maxima<Score: Comparable>(by score: (Element) throws -> Score) rethrows -> [Element] {
+        try extrema(by: score, preferring: >)
+    }
+
+    /// Returns every element with the least score, in encounter order.
+    package func minima<Score: Comparable>(by score: (Element) throws -> Score) rethrows -> [Element] {
+        try extrema(by: score, preferring: <)
+    }
+
+    private func extrema<Score: Comparable>(
+        by score: (Element) throws -> Score, preferring better: (Score, Score) -> Bool
+    ) rethrows -> [Element] {
+        var iterator = makeIterator()
+        guard let first = iterator.next() else { return [] }
+        var best = try score(first)
+        var matches = [first]
+        while let element = iterator.next() {
+            let value = try score(element)
+            if better(value, best) {
+                best = value
+                matches = [element]
+            } else if value == best {
+                matches.append(element)
+            }
+        }
+        return matches
+    }
+
     @inlinable public func max<T: Comparable>(by property: (Element) throws -> T) rethrows -> Element? {
         try self.max { try property($0) < property($1) }
     }
