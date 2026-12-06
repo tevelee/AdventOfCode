@@ -35,7 +35,9 @@ public final class AoC_2022_Day7: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        let spaceToFree = usedSpace - 40_000_000
+        let diskCapacity = 70_000_000
+        let requiredFreeSpace = 30_000_000
+        let spaceToFree = usedSpace - (diskCapacity - requiredFreeSpace)
         return directorySizes.lazy.filter { $0 >= spaceToFree }.min() ?? 0
     }
 }
