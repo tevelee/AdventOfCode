@@ -29,6 +29,18 @@ private struct Day17 {
         #expect(problem.solvePart2() == 117_440)
     }
 
+    @Test
+    func jumpUsesTheRawProgramOffset() throws {
+        let problem = try CurrentPuzzle("""
+        Register A: 1
+        Register B: 0
+        Register C: 0
+
+        Program: 3,4,5,0,5,1
+        """)
+        #expect(problem.solvePart1() == "1")
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

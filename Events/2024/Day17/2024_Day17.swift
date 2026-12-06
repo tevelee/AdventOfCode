@@ -51,14 +51,14 @@ public final class AoC_2024_Day17: Puzzle {
 
     private func run(using registers: Registers) -> [Int] {
         var registers = registers
-        var cursor = 0
+        var instructionIndex = 0
         var result: [Int] = []
-        while cursor < program.count {
-            let (instruction, operand) = program[cursor]
-            if let output = instruction.perform(operand: operand, registers: &registers, cursor: &cursor) {
+        while instructionIndex < program.count {
+            let (instruction, operand) = program[instructionIndex]
+            instructionIndex += 1
+            if let output = instruction.perform(operand: operand, registers: &registers, instructionIndex: &instructionIndex) {
                 result.append(output)
             }
-            cursor += 1
         }
         return result
     }
@@ -89,13 +89,13 @@ private enum Instruction: UInt8 {
         }
     }
 
-    func perform(operand: Operand, registers: inout Registers, cursor: inout Int) -> Int? {
+    func perform(operand: Operand, registers: inout Registers, instructionIndex: inout Int) -> Int? {
         let operandValue = operand.value(registers: registers)
         switch self {
             case .adv: registers.a /= pow(operandValue, base: 2)
             case .bxl: registers.b ^= operandValue
             case .bst: registers.b = operandValue % 8
-            case .jnz: if registers.a != 0 { cursor = operandValue / 2 - 1 }
+            case .jnz: if registers.a != 0 { instructionIndex = operandValue / 2 }
             case .bxc: registers.b = registers.b ^ registers.c
             case .out: return operandValue % 8
             case .bdv: registers.b = registers.a / pow(operandValue, base: 2)
