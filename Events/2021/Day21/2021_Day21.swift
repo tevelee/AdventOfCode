@@ -60,10 +60,11 @@ public final class AoC_2021_Day21: Puzzle {
         if game.turns == 0 { return game.player.score >= 21 ? (1, 0) : (0, 1) }
         if game.player.score >= 21 { return (0, 0) }
         return quantumRolls.reduce(into: Outcomes(0, 0)) { totals, roll in
-            let next = SoloGame(player: game.player.advanced(by: roll.key), turns: game.turns - 1)
+            let (steps, multiplicity) = roll
+            let next = SoloGame(player: game.player.advanced(by: steps), turns: game.turns - 1)
             let result = outcomes(next)
-            totals.wins += roll.value * result.wins
-            totals.stillPlaying += roll.value * result.stillPlaying
+            totals.wins += multiplicity * result.wins
+            totals.stillPlaying += multiplicity * result.stillPlaying
         }
     }
 
