@@ -10,22 +10,22 @@ public final class AoC_2020_Day1: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        var seen: Set<Int> = []
+        var earlierExpenses: Set<Int> = []
         for try await expense in input.lines.compactMap(Int.init) {
-            let other = 2020 - expense
-            if seen.contains(other) { return expense * other }
-            seen.insert(expense)
+            let complement = 2020 - expense
+            if earlierExpenses.contains(complement) { return expense * complement }
+            earlierExpenses.insert(expense)
         }
         return 0
     }
 
     public func solvePart2() async throws -> Int {
         var earlierExpenses: Set<Int> = []
-        var pairProducts: [Int: Int] = [:]
+        var pairProductsBySum: [Int: Int] = [:]
         for try await expense in input.lines.compactMap(Int.init) {
-            if let product = pairProducts[2020 - expense] { return expense * product }
+            if let product = pairProductsBySum[2020 - expense] { return expense * product }
             for other in earlierExpenses {
-                pairProducts[expense + other] = expense * other
+                pairProductsBySum[expense + other] = expense * other
             }
             earlierExpenses.insert(expense)
         }
