@@ -52,22 +52,21 @@ private struct Keypad {
     private init(_ layout: [String]) {
         let keys = layout.map(Array.init)
         let grid = GridGraph(width: keys[0].count, height: keys.count)
-        let keypad = grid.filterVertices { keys[$0.y][$0.x] != " " }.memoized()
+        let keypad = grid.filterVertices { keys[$0.y][$0.x] != " " }.snapshot()
         var routes: [Transition: [[Transition]]] = [:]
         for to in keypad.vertices() {
-            let shortestMoves = shortestPathGraph(
-                distancesToGoal: keypad.unweightedDistances(from: to),
-                neighbors: keypad.successors(of:)
-            ).memoized()
+            let distances = keypad.unweightedDistances(from: to)
+            let shortestMoves = shortestPathGraph(distancesToGoal: distances, neighbors: keypad.successors(of:))
+            let nearestFirst = distances.sorted { $0.value < $1.value }.map(\.key)
+            let commands = grid.vertexMap(repeating: [[Character]]()).tabulating(nearestFirst) { from, commandsFrom in
+                if from == to { return [["A"]] }
+                return shortestMoves.outgoingEdges(of: from).flatMap { move in
+                    commandsFrom(move.destination).map { [Self.arrow(for: move)] + $0 }
+                }
+            }
             for from in keypad.vertices() {
                 let transition = Transition(from: keys[from.y][from.x], to: keys[to.y][to.x])
-                if from == to {
-                    routes[transition] = [Transition.typing("A")]
-                } else {
-                    routes[transition] = shortestMoves.allPaths(from: from, to: to).map { route in
-                        Transition.typing(route.edges.map(Self.arrow) + ["A"])
-                    }
-                }
+                routes[transition] = commands[from].map(Transition.typing)
             }
         }
         self.routes = routes
