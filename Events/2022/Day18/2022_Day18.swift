@@ -1,4 +1,6 @@
 import Algorithms
+import AsyncAlgorithms
+import Graphs
 import Utils
 
 public final class AoC_2022_Day18: Puzzle {
@@ -20,28 +22,21 @@ public final class AoC_2022_Day18: Puzzle {
     }
 
     public func solvePart2() async throws -> Int {
-        let lava = try await Set(input.lines.map(Cube.init).collect())
+        let lava = try await Set(input.lines.map(Cube.init))
         guard !lava.isEmpty else { return 0 }
         func paddedBounds(_ coordinate: KeyPath<Cube, Int>) -> ClosedRange<Int> {
             let (min, max) = lava.lazy.map { $0[keyPath: coordinate] }.minAndMax()!
             return (min - 1)...(max + 1)
         }
         let x = paddedBounds(\.x), y = paddedBounds(\.y), z = paddedBounds(\.z)
-        let outside = Cube(x: x.lowerBound, y: y.lowerBound, z: z.lowerBound)
-        var steam: Set<Cube> = [outside]
-        var frontier = [outside]
-        var exteriorSurface = 0
-        while let air = frontier.popLast() {
-            for neighbor in air.neighbors {
-                if lava.contains(neighbor) {
-                    exteriorSurface += 1
-                } else if x.contains(neighbor.x), y.contains(neighbor.y), z.contains(neighbor.z),
-                          steam.insert(neighbor).inserted {
-                    frontier.append(neighbor)
-                }
-            }
+        func isAir(_ cube: Cube) -> Bool {
+            x.contains(cube.x) && y.contains(cube.y) && z.contains(cube.z) && !lava.contains(cube)
         }
-        return exteriorSurface
+        let outside = Cube(x: x.lowerBound, y: y.lowerBound, z: z.lowerBound)
+        let steam = reachableVertices(from: outside) { air, visit in
+            for neighbor in air.neighbors where isAir(neighbor) { visit(neighbor) }
+        }
+        return lava.sum { $0.neighbors.count(where: steam.contains) }
     }
 
     private struct Cube: Hashable {
@@ -61,10 +56,10 @@ public final class AoC_2022_Day18: Puzzle {
             self.init(x: x, y: y, z: z)
         }
 
-        var neighbors: [Cube] {
-            [Cube(x: x - 1, y: y, z: z), Cube(x: x + 1, y: y, z: z),
-             Cube(x: x, y: y - 1, z: z), Cube(x: x, y: y + 1, z: z),
-             Cube(x: x, y: y, z: z - 1), Cube(x: x, y: y, z: z + 1)]
+        private static let faceOffsets = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)]
+
+        var neighbors: some Sequence<Cube> {
+            Self.faceOffsets.lazy.map { dx, dy, dz in Cube(x: x + dx, y: y + dy, z: z + dz) }
         }
     }
 }
