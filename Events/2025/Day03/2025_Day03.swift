@@ -17,8 +17,7 @@ public final class AoC_2025_Day3: Puzzle {
     
     private func solve(numberOfDigits: Int) async throws -> Int {
         try await banks.sum { bank in
-            let digits = maxDigits(from: bank[...], until: numberOfDigits)
-            return digits.reduce(0) { $0 * 10 + $1 }
+            Int(digits: maxDigits(from: bank[...], until: numberOfDigits))
         }
     }
     

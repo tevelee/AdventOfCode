@@ -51,7 +51,7 @@ extension Move {
     init(hex: String) {
         var characters = hex
         let direction = Direction.from(hexDigit: characters.removeLast())
-        let length = characters.compactMap(\.hexDigitValue).reduce(0) { $0 * 16 + $1 }
+        let length = Int(digits: characters.lazy.compactMap(\.hexDigitValue), radix: 16)
         self.init(direction: direction, length: length)
     }
 }

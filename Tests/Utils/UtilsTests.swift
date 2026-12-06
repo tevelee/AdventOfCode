@@ -79,3 +79,10 @@ private struct IntegerArithmetic {
     #expect(!values.areSame())
     #expect(inspected == 2)
 }
+
+@Test func integerDigitsUsePlaceValueInTheGivenRadix() {
+    #expect(Int(digits: []) == 0)
+    #expect(Int(digits: [0, 4, 0, 7]) == 407)
+    #expect(Int(digits: [1, 0, 1, 1], radix: 2) == 11)
+    #expect(UInt8(digits: [15, 15], radix: 16) == .max)
+}

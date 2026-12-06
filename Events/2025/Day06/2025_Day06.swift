@@ -28,9 +28,7 @@ public final class AoC_2025_Day6: Puzzle {
             }
             .split(separator: [])
             .map { columns in
-                columns.map { digitsInColumn in
-                    digitsInColumn.reduce(0) { $0 * 10 + $1 }
-                }
+                columns.map { Int(digits: $0) }
             }
         return aggeregate(values)
     }

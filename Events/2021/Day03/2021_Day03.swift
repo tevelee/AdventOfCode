@@ -63,7 +63,7 @@ public final class AoC_2021_Day3: Puzzle {
                 case .co2Scrubber: leastCommon.isEmpty ? mostCommon : leastCommon
                 }
             }
-            return Int(String(candidates[0]), radix: 2)!
+            return Int(digits: candidates[0].lazy.map { $0.wholeNumberValue! }, radix: 2)
         }
     }
 }
