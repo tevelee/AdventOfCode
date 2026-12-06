@@ -2,56 +2,53 @@ import Graphs
 import Utils
 
 public final class AoC_2023_Day22: Puzzle {
-    private typealias BrickID = OrderedVertexStorage.Vertex
-    private var supports = AdjacencyList()
+    private let settled: [SettledBrick]
 
     public init(_ input: Input) throws {
         let bricks = try input.wholeInput.lines.map(Brick.init).sorted(by: \.bottom)
-        var surface: [Column: (height: Int, brick: BrickID)] = [:]
-        for brick in bricks {
+        var surface: [Column: (height: Int, brick: Int)] = [:]
+        var settled: [SettledBrick] = []
+        for (index, brick) in bricks.enumerated() {
             let footprint = brick.footprint
             let contacts = footprint.compactMap { surface[$0] }.maxima(by: \.height)
             let landingHeight = contacts.first?.height ?? 0
             let supporters = Set(contacts.map(\.brick))
-            let settled = supports.addVertex()
-            for supporter in supporters {
-                supports.addEdge(from: supporter, to: settled)
-            }
+            settled.append(SettledBrick(supportCount: supporters.count))
+            for supporter in supporters { settled[supporter].bricksAbove.append(index) }
             for column in footprint {
-                surface[column] = (landingHeight + brick.height, settled)
+                surface[column] = (landingHeight + brick.height, index)
             }
         }
+        self.settled = settled
     }
 
     public func solvePart1() -> Int {
-        supports.vertices().count { brick in
-            bricksResting(on: brick).allSatisfy { supports.inDegree(of: $0) > 1 }
+        settled.count { brick in
+            brick.bricksAbove.allSatisfy { settled[$0].supportCount > 1 }
         }
     }
 
     public func solvePart2() -> Int {
-        supports.vertices().sum { numberThatFall(afterRemoving: $0) }
+        settled.indices.sum { numberThatFall(afterRemoving: $0) }
     }
 
-    private func bricksResting(on brick: BrickID) -> [BrickID] {
-        supports.outgoingEdges(of: brick).compactMap(supports.destination)
-    }
-
-    private func numberThatFall(afterRemoving brick: BrickID) -> Int {
-        var fallen = [brick]
-        var lostSupports: [BrickID: Int] = [:]
-        var next = 0
-        while next < fallen.count {
-            for above in bricksResting(on: fallen[next]) {
+    private func numberThatFall(afterRemoving brick: Int) -> Int {
+        var lostSupports: [Int: Int] = [:]
+        let fallen = reachableVertices(from: brick) { below, fall in
+            for above in settled[below].bricksAbove {
                 lostSupports[above, default: 0] += 1
-                if lostSupports[above] == supports.inDegree(of: above) {
-                    fallen.append(above)
+                if lostSupports[above] == settled[above].supportCount {
+                    fall(above)
                 }
             }
-            next += 1
         }
         return fallen.count - 1
     }
+}
+
+private struct SettledBrick {
+    let supportCount: Int
+    var bricksAbove: [Int] = []
 }
 
 private struct Column: Hashable {
