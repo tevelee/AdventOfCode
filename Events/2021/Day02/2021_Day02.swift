@@ -1,7 +1,7 @@
 import Utils
 
 public final class AoC_2021_Day2: Puzzle {
-    let lines: Lines
+    private let lines: Lines
 
     public init(_ input: Input) {
         lines = input.lines
@@ -16,54 +16,45 @@ public final class AoC_2021_Day2: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        var location = Point()
-        for try await line in lines {
-            let (command, length) = parse(line: line)
-
+        try await followCourse { position, command, distance in
             switch command {
-                case .up:
-                    location.depth -= length
-                case .down:
-                    location.depth += length
-                case .forward:
-                    location.horizontal += length
+            case .up: position.depth -= distance
+            case .down: position.depth += distance
+            case .forward: position.horizontal += distance
             }
         }
-        return location.horizontal * location.depth
     }
 
     public func solvePart2() async throws -> Int {
-        var location = Point()
         var aim = 0
-        for try await line in lines {
-            let (command, length) = parse(line: line)
-
+        return try await followCourse { position, command, distance in
             switch command {
-                case .up:
-                    aim -= length
-                case .down:
-                    aim += length
-                case .forward:
-                    location.horizontal += length
-                    location.depth += aim * length
+            case .up: aim -= distance
+            case .down: aim += distance
+            case .forward:
+                position.horizontal += distance
+                position.depth += aim * distance
             }
         }
-        return location.horizontal * location.depth
     }
 
-    private func parse(line: String) -> (Command, Int) {
-        let values = line.split(separator: " ")
-        let command = Command(rawValue: String(values[0]))!
-        let length = Int(values[1])!
-        return (command, length)
+    private func followCourse(_ move: (inout Position, Command, Int) -> Void) async throws -> Int {
+        var position = Position()
+        for try await line in lines {
+            let words = line.split(separator: " ")
+            let command = Command(rawValue: String(words[0]))!
+            let distance = Int(words[1])!
+            move(&position, command, distance)
+        }
+        return position.horizontal * position.depth
     }
 
-    struct Point {
+    private struct Position {
         var horizontal: Int = 0
         var depth: Int = 0
     }
 
-    enum Command: String, RawRepresentable {
+    private enum Command: String {
         case up, down, forward
     }
 }
