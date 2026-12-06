@@ -36,10 +36,10 @@ private struct Region {
         var perimeter = 0
         var corners = 0
         for plot in plots {
-            let north = plots.contains(plot.offset(-1, 0))
-            let south = plots.contains(plot.offset(1, 0))
-            let west = plots.contains(plot.offset(0, -1))
-            let east = plots.contains(plot.offset(0, 1))
+            let north = plots.contains(plot.moved(.up))
+            let south = plots.contains(plot.moved(.down))
+            let west = plots.contains(plot.moved(.left))
+            let east = plots.contains(plot.moved(.right))
             perimeter += [north, south, west, east].count { !$0 }
 
             func corner(_ first: Bool, _ second: Bool, diagonal: Plot) -> Int {
@@ -49,10 +49,10 @@ private struct Region {
                 default: 0
                 }
             }
-            corners += corner(north, west, diagonal: plot.offset(-1, -1))
-            corners += corner(north, east, diagonal: plot.offset(-1, 1))
-            corners += corner(south, west, diagonal: plot.offset(1, -1))
-            corners += corner(south, east, diagonal: plot.offset(1, 1))
+            corners += corner(north, west, diagonal: plot.moved(.upLeft))
+            corners += corner(north, east, diagonal: plot.moved(.upRight))
+            corners += corner(south, west, diagonal: plot.moved(.downLeft))
+            corners += corner(south, east, diagonal: plot.moved(.downRight))
         }
         self.area = plots.count
         self.perimeter = perimeter
@@ -61,9 +61,3 @@ private struct Region {
 }
 
 private typealias Plot = GridGraph.Vertex
-
-private extension Plot {
-    func offset(_ rows: Int, _ columns: Int) -> Self {
-        Self(x: x + columns, y: y + rows)
-    }
-}
