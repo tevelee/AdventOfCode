@@ -11,19 +11,19 @@ public final class AoC_2023_Day18: Puzzle {
                   let length = Int(output.length) else {
                 return nil
             }
-            return Entry(direction: direction, length: length, color: String(output.color))
+            return Entry(move: Move(direction: direction, length: length), color: String(output.color))
         }
     }
 
     public func solvePart1() -> Int {
-        solve(entries.map { Move(direction: $0.direction, length: $0.length) })
+        lagoonCapacity(for: entries.map(\.move))
     }
 
     public func solvePart2() -> Int {
-        solve(entries.map { Move(hex: $0.color) })
+        lagoonCapacity(for: entries.map { Move(hex: $0.color) })
     }
 
-    private func solve(_ moves: [Move]) -> Int {
+    private func lagoonCapacity(for moves: [Move]) -> Int {
         let polygon = path(moves: moves).map { ($0.x, $0.y) }
         return numberOfPoints(inside: polygon) + circumference(of: polygon)
     }
@@ -57,8 +57,7 @@ extension Move {
 }
 
 private struct Entry {
-    let direction: Direction
-    let length: Int
+    let move: Move
     let color: String
 }
 
