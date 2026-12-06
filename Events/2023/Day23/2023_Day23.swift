@@ -45,7 +45,6 @@ public final class AoC_2023_Day23: Puzzle {
 
         let finish = index[exit]!
         var visited = Array(repeating: false, count: junctions.count)
-        var longest = 0
 
         // A dry trail can be walked in both directions. A simple hike uses at
         // most two corridors per junction, and just one at each endpoint.
@@ -63,20 +62,21 @@ public final class AoC_2023_Day23: Puzzle {
             return total / 2
         }
 
-        func hike(from junction: Int, distance: Int) {
-            if junction == finish {
-                longest = max(longest, distance)
-                return
+        let start = Hike(junction: index[entrance]!, distance: 0)
+        return maximumScore(
+            from: start,
+            score: { $0.junction == finish ? $0.distance : nil },
+            upperBound: { hike in
+                if hike.junction == finish { return hike.distance }
+                return respectingSlopes ? Int.max : hike.distance + remainingDistanceBound(from: hike.junction)
             }
-            if !respectingSlopes && distance + remainingDistanceBound(from: junction) <= longest { return }
-            visited[junction] = true
-            for corridor in corridors[junction] where !visited[corridor.destination] {
-                hike(from: corridor.destination, distance: distance + corridor.length)
+        ) { hike, visit in
+            visited[hike.junction] = true
+            for corridor in corridors[hike.junction] where !visited[corridor.destination] {
+                visit(Hike(junction: corridor.destination, distance: hike.distance + corridor.length))
             }
-            visited[junction] = false
-        }
-        hike(from: index[entrance]!, distance: 0)
-        return longest
+            visited[hike.junction] = false
+        } ?? 0
     }
 
     private func canLeave(_ tile: GridGraph.Vertex, toward next: GridGraph.Vertex) -> Bool {
@@ -88,6 +88,11 @@ public final class AoC_2023_Day23: Puzzle {
         default: true
         }
     }
+}
+
+private struct Hike {
+    let junction: Int
+    let distance: Int
 }
 
 private struct Corridor {

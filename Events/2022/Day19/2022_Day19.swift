@@ -18,7 +18,7 @@ public final class AoC_2022_Day19: Puzzle {
 
 private struct Blueprint {
     let id: Int
-    let costs: [Robot: Materials]
+    let recipes: [(robot: Robot, cost: Materials)]
     let maximumSpendPerMinute: Materials
 
     init(_ string: String) throws {
@@ -30,55 +30,65 @@ private struct Blueprint {
             throw ParseError("Invalid robot blueprint: \(string)")
         }
         self.id = id
-        costs = [
-            .ore: Materials(ore: ore),
-            .clay: Materials(ore: clay),
-            .obsidian: Materials(ore: obsidianOre, clay: obsidianClay),
-            .geode: Materials(ore: geodeOre, obsidian: geodeObsidian),
+        recipes = [
+            (.geode, Materials(ore: geodeOre, obsidian: geodeObsidian)),
+            (.obsidian, Materials(ore: obsidianOre, clay: obsidianClay)),
+            (.clay, Materials(ore: clay)),
+            (.ore, Materials(ore: ore)),
         ]
         maximumSpendPerMinute = Materials(ore: max(ore, clay, obsidianOre, geodeOre), clay: obsidianClay, obsidian: geodeObsidian)
     }
 
     func maximumGeodes(in minutes: Int) -> Int {
-        var best = 0
-        var builds: [Robot] = []
-        var bestBuilds: [Robot] = []
-
-        func explore(minutes: Int, stock: Materials, production: Materials, geodes: Int) {
-            if geodes > best {
-                best = geodes
-                withPuzzleTrace { bestBuilds = builds }
-            }
-            // Even a new geode robot every minute could only add this many geodes.
-            guard geodes + minutes * (minutes - 1) / 2 > best else { return }
-
-            for robot in Robot.allCases {
-                if let material = robot.material, production[keyPath: material] >= maximumSpendPerMinute[keyPath: material] { continue }
-                let cost = costs[robot]!
-                guard let waiting = cost.waitingTime(with: stock, production: production) else { continue }
-                let elapsed = waiting + 1
-                let remaining = minutes - elapsed
-                guard remaining > 0 else { continue }
-
-                var nextProduction = production
-                if let material = robot.material {
-                    nextProduction[keyPath: material] += 1
-                }
-                // A geode robot cracks one geode in every remaining minute.
-                let nextGeodes = robot == .geode ? geodes + remaining : geodes
+        let initial = Factory(minutes: minutes, stock: Materials(), production: Materials(ore: 1), geodes: 0)
+        var builds: [Robot] = [], bestBuilds: [Robot] = []
+        let best = maximumScore(
+            from: initial, score: \.geodes, upperBound: \.optimisticGeodes,
+            onImprovement: { _, _ in withPuzzleTrace { bestBuilds = builds } }
+        ) { factory, visit in
+            for (robot, cost) in recipes {
+                guard let next = build(robot, costing: cost, in: factory) else { continue }
                 withPuzzleTrace { builds.append(robot) }
-                explore(minutes: remaining, stock: stock + production * elapsed - cost, production: nextProduction, geodes: nextGeodes)
+                visit(next)
                 withPuzzleTrace { builds.removeLast() }
             }
-        }
-
-        explore(minutes: minutes, stock: Materials(), production: Materials(ore: 1), geodes: 0)
+        } ?? 0
         withPuzzleTrace { print(id, best, bestBuilds.map(\.rawValue)) }
         return best
     }
+
+    private func build(_ robot: Robot, costing cost: Materials, in factory: Factory) -> Factory? {
+        let material = robot.material
+        if let material, factory.production[keyPath: material] >= maximumSpendPerMinute[keyPath: material] { return nil }
+        guard let waiting = cost.waitingTime(with: factory.stock, production: factory.production) else { return nil }
+        let elapsed = waiting + 1
+        let remaining = factory.minutes - elapsed
+        guard remaining > 0 else { return nil }
+
+        var production = factory.production
+        if let material { production[keyPath: material] += 1 }
+        return Factory(
+            minutes: remaining,
+            stock: factory.stock + factory.production * elapsed - cost,
+            production: production,
+            geodes: factory.geodes + (robot == .geode ? remaining : 0)
+        )
+    }
 }
 
-private enum Robot: String, CaseIterable {
+private struct Factory {
+    let minutes: Int
+    let stock, production: Materials
+    /// Geodes guaranteed by the robots already built, including their remaining production.
+    let geodes: Int
+
+    var optimisticGeodes: Int {
+        // At most one new geode robot can start producing each minute.
+        geodes + minutes * (minutes - 1) / 2
+    }
+}
+
+private enum Robot: String {
     case geode, obsidian, clay, ore
 
     var material: WritableKeyPath<Materials, Int>? {
