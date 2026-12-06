@@ -83,30 +83,15 @@ public final class AoC_2021_Day1: Puzzle {
     }
 
     public func solvePart2_functional() async throws -> Int {
-        struct Iteration {
-            var previousSum: Int?
-            var count = 0
-            var previous1: Int?
-            var previous2: Int?
-        }
-        return try await depths
-            .reduce(into: Iteration()) { result, current in
-                guard let previous2 = result.previous2 else {
-                    result.previous2 = current
-                    return
-                }
-                guard let previous1 = result.previous1 else {
-                    result.previous1 = current
-                    return
-                }
-                let sum = current + previous1 + previous2
-                if let previousSum = result.previousSum, sum > previousSum {
-                    result.count += 1
-                }
-                result.previousSum = sum
-                result.previous2 = previous1
-                result.previous1 = current
+        struct Window {
+            var oldest, middle, newest: Int?
+            var increases = 0
+
+            mutating func append(_ depth: Int) {
+                if let oldest, depth > oldest { increases += 1 }
+                (oldest, middle, newest) = (middle, newest, depth)
             }
-            .count
+        }
+        return try await depths.reduce(into: Window()) { $0.append($1) }.increases
     }
 }
