@@ -1,185 +1,118 @@
-import Accelerate
-import Algorithms
-import SpriteKit
+import simd
 import Utils
-import RegexBuilder
 
-public final class AoC_2021_Day19 {
-    typealias Point = SIMD3<Double>
+public final class AoC_2021_Day19: Puzzle {
+    private typealias Point = SIMD3<Double>
 
-    private let scanners: [Int: Set<Point>]
+    private let reports: [Int: ScannerReport]
+    private lazy var scanners = locateScanners()
+
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
-        let regex = Regex {
-            Capture(.integer)
-            ","
-            Capture(.integer)
-            ","
-            Capture(.integer)
-        }
-        let raw = input.paragraphs.map { lines -> (scanner: Int, beacons: Set<Point>) in
-            let headAndTail = lines.headAndTail!
-            let scanner = Int(headAndTail.head.wholeMatch(of: /--- scanner (\d+) ---/)!.output.1)!
-            let beacons = Set(headAndTail.tail.map { line -> Point in
-                let numbers = line.wholeMatch(of: regex)!.output
-                return Point(x: Double(numbers.1), y: Double(numbers.2), z: Double(numbers.3))
-            })
-            return (scanner, beacons)
-        }
-        scanners = Dictionary(grouping: raw, by: \.scanner).compactMapValues { $0.first?.beacons }
-        precondition(rotationMatrices.count == 24)
+        reports = Dictionary(uniqueKeysWithValues: input.paragraphs.map { lines in
+            let (header, coordinates) = lines.headAndTail!
+            let scannerID = Int(header.wholeMatch(of: /--- scanner (\d+) ---/)!.output.1)!
+            let beacons = coordinates.map { line in
+                let values = line.split(separator: ",").map { Double($0)! }
+                return Point(values[0], values[1], values[2])
+            }
+            return (scannerID, ScannerReport(beacons: Set(beacons)))
+        })
     }
 
-    public func solvePart1() async throws -> Int {
-        let scannerPositions = scannerPositionsRelativeToScanner0()
-        let beacons = allBeacons(of: scannerPositions)
-        return beacons.count
+    public func solvePart1() -> Int {
+        Set(scanners.flatMap(\.beacons)).count
     }
 
-    public func solvePart2() async throws -> Int {
-        let scannerPositions = scannerPositionsRelativeToScanner0().map(\.value.coordinate)
-        return product(scannerPositions, scannerPositions)
-            .map(distance)
-            .map(Int.init)
-            .max()!
+    public func solvePart2() -> Int {
+        scanners.map(\.position).allPairs().maxValue { first, second in
+            let difference = first - second
+            return Int(abs(difference.x) + abs(difference.y) + abs(difference.z))
+        } ?? 0
     }
 
-    private struct RelativePosition: Codable {
-        let coordinate: Point
-        let rotationColumns: [Point]
-
-        var rotation: simd_double3x3 { simd_double3x3(columns: (rotationColumns[0], rotationColumns[1], rotationColumns[2])) }
-
-        init(coordinate: Point, rotation: simd_double3x3) {
-            self.coordinate = coordinate
-            self.rotationColumns = [rotation.columns.0, rotation.columns.1, rotation.columns.2]
-        }
-    }
-
-    private func allBeacons(of scannerPositions: [Int: RelativePosition]) -> Set<Point> {
-        var beacons: Set<Point> = scanners[0]!
-        for (scanner, location) in scannerPositions {
-            let pointsWithRelativeCoordinates = scanners[scanner]!
-            let pointsWithAbsoluteCoordinates = pointsWithRelativeCoordinates.map { $0 * location.rotation.inverse + location.coordinate }
-            for beacon in pointsWithAbsoluteCoordinates {
-                beacons.insert(beacon)
+    private func locateScanners() -> [LocatedScanner] {
+        let origin = reports[0]!
+        var located = [LocatedScanner(id: 0, position: .zero, beacons: Array(origin.beacons))]
+        var remaining = Set(reports.keys).subtracting([0])
+        var next = 0
+        while next < located.count && !remaining.isEmpty {
+            let reference = located[next]
+            next += 1
+            for id in remaining {
+                let report = reports[id]!
+                guard report.canOverlap(reports[reference.id]!),
+                      let scanner = report.located(id: id, relativeTo: reference) else { continue }
+                withPuzzleTrace { print("Aligned scanner \(id) with scanner \(reference.id)") }
+                located.append(scanner)
+                remaining.remove(id)
             }
         }
-        return beacons
+        precondition(remaining.isEmpty, "Every scanner must overlap a scanner connected to scanner 0")
+        return located
     }
 
-    private var _scannerPositions: [Int: RelativePosition]?
+    private struct LocatedScanner {
+        let id: Int
+        let position: Point
+        let beacons: [Point]
+    }
 
-    private func scannerPositionsRelativeToScanner0() -> [Int: RelativePosition] {
-        if let scannerPositions = _scannerPositions {
-            return scannerPositions
+    private struct ScannerReport {
+        let beacons: Set<Point>
+        let orientations: [[Point]]
+        let pairDistances: [Double: Int]
+        static let requiredOverlap = 12
+
+        init(beacons: Set<Point>) {
+            self.beacons = beacons
+            orientations = Self.rotations.map { rotation in beacons.map { rotation * $0 } }
+            pairDistances = beacons.allPairs().lazy.map { simd_distance_squared($0, $1) }.frequencies()
         }
-        let keys = scanners.keys.sorted()
-        let results = keys.flatMap { key1 in
-            keys.filter { $0 != 0 && $0 != key1 }.compactMap { key2 in
-                relativeLocation(self.scanners[key1]!, self.scanners[key2]!, info: "\(key1)-\(key2)")
-                    .map { (key1: key1, key2: key2, relativeLocation: $0) }
+
+        func canOverlap(_ other: ScannerReport) -> Bool {
+            // Twelve shared beacons have 66 shared pairwise distances, in any orientation.
+            let requiredPairs = Self.requiredOverlap * (Self.requiredOverlap - 1) / 2
+            var sharedPairs = 0
+            for (distance, count) in pairDistances {
+                sharedPairs += min(count, other.pairDistances[distance, default: 0])
+                if sharedPairs >= requiredPairs { return true }
             }
+            return false
         }
-        var absolutePositions: [Int: RelativePosition] = [:]
-        while absolutePositions.count != scanners.count - 1 {
-            for result in results {
-                if result.key1 == 0 {
-                    if absolutePositions[result.key2] == nil {
-                        absolutePositions[result.key2] = result.relativeLocation
+
+        func located(id: Int, relativeTo reference: LocatedScanner) -> LocatedScanner? {
+            for orientation in orientations {
+                var matches: [Point: Int] = [:]
+                for known in reference.beacons {
+                    for observed in orientation {
+                        let position = known - observed
+                        matches[position, default: 0] += 1
+                        if matches[position] == Self.requiredOverlap {
+                            return LocatedScanner(id: id, position: position, beacons: orientation.map { $0 + position })
+                        }
                     }
-                } else {
-                    if absolutePositions[result.key2] == nil, let resultForKey1 = absolutePositions[result.key1] {
-                        let coordinate = (resultForKey1.coordinate * resultForKey1.rotation + result.relativeLocation.coordinate) * resultForKey1.rotation.inverse
-                        absolutePositions[result.key2] = RelativePosition(coordinate: coordinate, rotation: resultForKey1.rotation * result.relativeLocation.rotation)
-                    }
-                    //if absolutePositions[result.key1] == nil, let resultForKey2 = absolutePositions[result.key2] {
-                    //    let coordinate = (resultForKey2.coordinate * result.relativeLocation.rotation * resultForKey2.rotation.inverse - result.relativeLocation.coordinate) * result.relativeLocation.rotation * resultForKey2.rotation.inverse
-                    //    absolutePositions[result.key1] = RelativePosition(coordinate: coordinate, rotation: result.relativeLocation.rotation * resultForKey2.rotation.inverse)
-                    //}
                 }
             }
+            return nil
         }
-        _scannerPositions = absolutePositions
-        return absolutePositions
-    }
 
-    private func relativeLocation(_ one: Set<Point>, _ two: Set<Point>, info: String) -> RelativePosition? {
-        for rotated in possibleRotations(of: two) {
-            if let translation = matches(one, rotated.points) {
-                print(info)
-                return RelativePosition(coordinate: translation, rotation: rotated.rotation)
-            }
-        }
-        return nil
-    }
-
-    private func possibleRotations(of points: Set<Point>) -> [(rotation: simd_double3x3, points: Set<Point>)] {
-        rotationMatrices.map { rotation in
-            (rotation, Set(points.map { rotation * $0 }))
-        }
-    }
-
-    private func matches(_ one: Set<Point>, _ two: Set<Point>) -> Point? {
-        let translations = product(one, two).map { $0 - $1 }
-        for translation in translations {
-            var count = 0
-            for item in two where one.contains(item + translation) {
-                count += 1
-                if count == 12 {
-                    return translation
+        private static let rotations: [simd_double3x3] = {
+            let axes: [Point] = [Point(1, 0, 0), Point(0, 1, 0), Point(0, 0, 1)]
+            let directions = axes + axes.map { -$0 }
+            return directions.flatMap { x in
+                directions.filter { simd_dot(x, $0) == 0 }.map { y in
+                    simd_double3x3(columns: (x, y, simd_cross(x, y)))
                 }
             }
-        }
-        return nil
-    }
-
-    private lazy var rotationMatrices: [simd_double3x3] = {
-        let angles = Array(stride(from: 0, to: 360, by: 90))
-        return product3(angles, angles, angles)
-            .map(SIMD3<Int>.init(x:y:z:))
-            .map(rotationMatrix)
-            .removingDuplicates()
-    }()
-
-    private func rotationMatrix(_ v: SIMD3<Int>) -> simd_double3x3 {
-        double3x3(rows: [
-            simd_double3(cos(v.x) * cos(v.y),
-                         -cos(v.x) * sin(v.y) * cos(v.z) + sin(v.x) * sin(v.z),
-                         cos(v.x) * sin(v.y) * sin(v.z) + sin(v.x) * cos(v.z)),
-            simd_double3(sin(v.y),
-                         cos(v.y) * cos(v.z),
-                         -cos(v.y) * sin(v.z)),
-            simd_double3(-sin(v.x) * cos(v.y),
-                          sin(v.x) * sin(v.y) * cos(v.z) + cos(v.x) * sin(v.z),
-                          -sin(v.x) * sin(v.y) * sin(v.z) + cos(v.x) * cos(v.z))
-        ])
-    }
-
-    private func cos(_ value: Int) -> Double {
-        switch value {
-            case 0: return 1
-            case 90, 270: return 0
-            case 180: return -1
-            default: fatalError("Shouldn't reach")
-        }
-    }
-
-    private func sin(_ value: Int) -> Double {
-        switch value {
-            case 0, 180: return 0
-            case 90: return 1
-            case 270: return -1
-            default: fatalError("Shouldn't reach")
-        }
-    }
-
-    private func distance(from one: Point, to two: Point) -> Double {
-        abs(two.x - one.x) + abs(two.y - one.y) + abs(two.z - one.z)
+        }()
     }
 }
 

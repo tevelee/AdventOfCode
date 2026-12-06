@@ -1,84 +1,68 @@
 import Utils
 
-public final class AoC_2021_Day4 {
-    let numbers: [Int]
-    let boards: [[Cell]]
+public final class AoC_2021_Day4: Puzzle {
+    private let draws: [Int]
+    private let boards: [Board]
+
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ content: String) {
-        let segments = content.paragraphs
-        numbers = segments[0][0].split(separator: ",").map(String.init).compactMap(Int.init)
-        boards = segments.dropFirst().map {
-            $0.flatMap {
-                $0.split(separator: " ")
-                    .map(String.init)
-                    .compactMap(Int.init)
-                    .map { ($0, false) }
-            }
-        }
+        let sections = content.paragraphs
+        draws = sections[0][0].split(separator: ",").compactMap { Int($0) }
+        boards = sections.dropFirst().map(Board.init)
     }
 
-    typealias Cell = (value: Int, marked: Bool)
+    public func solvePart1() -> Int {
+        score(of: .first)
+    }
 
-    public func solvePart1() throws -> Int {
+    public func solvePart2() -> Int {
+        score(of: .last)
+    }
+
+    private enum Winner { case first, last }
+
+    private func score(of winner: Winner) -> Int {
         var boards = boards
-        for number in numbers {
-            for (boardIndex, board) in boards.enumerated() {
-                if let index = board.firstIndex(where: { $0.value == number }) {
-                    boards[boardIndex][index].marked = true
-                    let board = boards[boardIndex]
-                    if isBingo(on: board) {
-                        return board.filter(!\.marked).sum(of: \.value) * number
-                    }
-                }
+        var lastWinningScore = 0
+        for number in draws {
+            for index in boards.indices {
+                guard let score = boards[index].winningScore(marking: number) else { continue }
+                if winner == .first { return score }
+                lastWinningScore = score
             }
         }
-        return 0
+        return lastWinningScore
     }
 
+    private struct Board {
+        private var cells: [(value: Int, marked: Bool)]
+        private var hasWon = false
 
-    public func solvePart2() throws -> Int {
-        var boards = boards
-        var winner: (number: Int, board: [Cell])?
-        for number in numbers {
-            var boardsToRemove: Set<Int> = []
-            for (boardIndex, board) in boards.enumerated() {
-                if let index = board.firstIndex(where: { $0.value == number }) {
-                    boards[boardIndex][index].marked = true
-                    let board = boards[boardIndex]
-                    if isBingo(on: board) {
-                        winner = (number, board)
-                        boardsToRemove.insert(boardIndex)
-                    }
-                }
-            }
-            for index in boardsToRemove.sorted().reversed() {
-                boards.remove(at: index)
+        init(_ rows: [String]) {
+            cells = rows.flatMap { row in
+                row.split(separator: " ").compactMap { Int($0) }.map { ($0, false) }
             }
         }
-        guard let winner = winner else { return 0 }
-        return winner.board.filter(!\.marked).sum(of: \.value) * winner.number
-    }
 
-    private let range = 0 ..< 5
+        mutating func winningScore(marking number: Int) -> Int? {
+            guard !hasWon, let index = cells.firstIndex(where: { $0.value == number }) else { return nil }
+            cells[index].marked = true
 
-    private func stringify(board: [Cell]) {
-        for row in range {
-            for column in range {
-                print(board[row * 5 + column].marked ? "X" : ".", terminator: "")
-            }
-            print()
-        }
-    }
-
-    private func isBingo(on board: [Cell]) -> Bool {
-        range.contains { i in
-            let row = range.map { board[i * 5 + $0] }
-            let column = range.map { board[$0 * 5 + i] }
-            return row.allSatisfy(\.marked) || column.allSatisfy(\.marked)
+            let side = 5
+            let rowStart = index / side * side
+            let column = index % side
+            let completeRow = (0..<side).allSatisfy { cells[rowStart + $0].marked }
+            let completeColumn = (0..<side).allSatisfy { cells[$0 * side + column].marked }
+            hasWon = completeRow || completeColumn
+            guard hasWon else { return nil }
+            return cells.lazy.filter(!\.marked).sum(of: \.value) * number
         }
     }
 }
