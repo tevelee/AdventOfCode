@@ -38,19 +38,23 @@ private struct Equation: Sendable {
                 let (quotient, remainder) = value.quotientAndRemainder(dividingBy: last)
                 if remainder == 0 && canReach(quotient, through: index - 1) { return true }
             }
-            if allowConcatenation, last >= 0 {
-                let digits = String(value)
-                let suffix = String(last)
-                if digits.hasSuffix(suffix) {
-                    let prefix = digits.dropLast(suffix.count)
-                    if let preceding = prefix.isEmpty ? 0 : Int(prefix),
-                       canReach(preceding, through: index - 1) { return true }
-                }
-            }
+            if allowConcatenation, let prefix = value.removingDecimalSuffix(last),
+               canReach(prefix, through: index - 1) { return true }
             let (difference, overflow) = value.subtractingReportingOverflow(last)
             return !overflow && canReach(difference, through: index - 1)
         }
 
         return canReach(target, through: operands.count - 1)
+    }
+}
+
+private extension Int {
+    func removingDecimalSuffix(_ operand: Int) -> Int? {
+        guard operand >= 0 else { return nil }
+        let digits = String(self)
+        let suffix = String(operand)
+        guard digits.hasSuffix(suffix) else { return nil }
+        let prefix = digits.dropLast(suffix.count)
+        return prefix.isEmpty ? 0 : Int(prefix)
     }
 }
