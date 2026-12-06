@@ -10,7 +10,7 @@ public final class AoC_2020_Day3: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        try await slope(stepX: 3)
+        try await treesEncountered(right: 3)
     }
 
     public func solvePart2() async throws -> Int {
@@ -18,8 +18,8 @@ public final class AoC_2020_Day3: Puzzle {
         return try await treeCounts(on: slopes).product()
     }
 
-    package func slope(stepX: Int, stepY: Int = 1) async throws -> Int {
-        try await treeCounts(on: [Slope(right: stepX, down: stepY)])[0]
+    package func treesEncountered(right: Int, down: Int = 1) async throws -> Int {
+        try await treeCounts(on: [Slope(right: right, down: down)])[0]
     }
 
     private func treeCounts(on slopes: [Slope]) async throws -> [Int] {

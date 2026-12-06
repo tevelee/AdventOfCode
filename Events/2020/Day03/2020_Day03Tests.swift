@@ -28,25 +28,25 @@ private struct Day3 {
     @Test
     func rightOneDownOne() async throws {
         let problem = CurrentPuzzle(example)
-        #expect(try await problem.slope(stepX: 1) == 2)
+        #expect(try await problem.treesEncountered(right: 1) == 2)
     }
 
     @Test
     func rightFiveDownOne() async throws {
         let problem = CurrentPuzzle(example)
-        #expect(try await problem.slope(stepX: 5) == 3)
+        #expect(try await problem.treesEncountered(right: 5) == 3)
     }
 
     @Test
     func rightSevenDownOne() async throws {
         let problem = CurrentPuzzle(example)
-        #expect(try await problem.slope(stepX: 7) == 4)
+        #expect(try await problem.treesEncountered(right: 7) == 4)
     }
 
     @Test
     func rightOneDownTwo() async throws {
         let problem = CurrentPuzzle(example)
-        #expect(try await problem.slope(stepX: 1, stepY: 2) == 2)
+        #expect(try await problem.treesEncountered(right: 1, down: 2) == 2)
     }
 
     @Test
