@@ -6,15 +6,13 @@ public final class AoC_2025_Day12: Puzzle {
     private let regions: [Region]
 
     public init(_ input: Input) throws {
-        var paragraphs = try Array(input.wholeInput.paragraphs)
+        var paragraphs = try input.wholeInput.paragraphs
         let regionLines = paragraphs.removeLast()
         let indexedShapes = try paragraphs.map { lines -> (Int, Shape) in
             guard let label = lines.first, label.last == ":", let id = Int(label.dropLast()) else { throw ParseError() }
             let diagram = lines.dropFirst()
             guard diagram.count == 3, diagram.allSatisfy({ $0.count == 3 }) else { throw ParseError() }
-            let cells = diagram.enumerated().flatMap { y, row in
-                row.enumerated().compactMap { x, tile in tile == "#" ? Cell(x: x, y: y) : nil }
-            }
+            let cells = diagram.coordinates(of: "#").map(Cell.init)
             guard !cells.isEmpty else { throw ParseError() }
             return (id, Shape(cells: cells))
         }.sorted { $0.0 < $1.0 }
@@ -79,9 +77,10 @@ private struct Region {
     let counts: [Int]
 
     func fits(_ shapes: [Shape]) -> Bool {
-        let required = zip(shapes, counts).reduce(0) { $0 + $1.0.cells.count * $1.1 }
-        guard required <= width * height else { return false }
-        if (width / 3) * (height / 3) >= counts.sum() { return true }
+        let requiredTiles = zip(shapes, counts).sum { shape, count in shape.cells.count * count }
+        guard requiredTiles <= width * height else { return false }
+        let threeByThreeSlots = (width / 3) * (height / 3)
+        if counts.sum() <= threeByThreeSlots { return true }
 
         let placements = shapes.enumerated().map { id, shape in
             counts[id] == 0 ? [] : shape.placements(width: width, height: height)
