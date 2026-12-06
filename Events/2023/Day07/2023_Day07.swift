@@ -6,14 +6,14 @@ public final class AoC_2023_Day7: Puzzle {
     }
 
     public func solvePart1() -> Int {
-        solve(entries)
+        totalWinnings(for: entries)
     }
 
     public func solvePart2() -> Int {
-        solve(entries.map(\.switchingJacksToJokers))
+        totalWinnings(for: entries.map(\.switchingJacksToJokers))
     }
 
-    private func solve(_ entries: [Entry]) -> Int {
+    private func totalWinnings(for entries: [Entry]) -> Int {
         entries.sorted(by: \.hand).enumerated().sum { index, entry in
             (index + 1) * entry.bid
         }
