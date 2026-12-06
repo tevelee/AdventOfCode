@@ -1,7 +1,7 @@
 import AsyncAlgorithms
 
 public final class AoC_2022_Day3: Puzzle {
-    let input: Input
+    private let input: Input
 
     public init(_ input: Input) {
         self.input = input
@@ -9,44 +9,30 @@ public final class AoC_2022_Day3: Puzzle {
 
     public func solvePart1() async throws -> Int {
         try await input.lines
-            .map(split)
-            .compactMap(commonCharacter)
-            .sum(of: score)
+            .map(compartments)
+            .compactMap(sharedItem)
+            .sum(of: priority)
     }
 
     public func solvePart2() async throws -> Int {
         try await input.lines
             .chunks(ofCount: 3)
-            .compactMap(commonCharacter)
-            .sum(of: score)
-    }
-
-    private lazy var scores: [Character: Int] = {
-        var result: [Character: Int] = [:]
-        var score = 1
-        let scalarValues = Array(UnicodeScalar("a").value...UnicodeScalar("z").value) + Array(UnicodeScalar("A").value...UnicodeScalar("Z").value)
-        for value in scalarValues {
-            let scalar = UnicodeScalar(value)!
-            let character = Character(scalar)
-            result[character] = score
-            score += 1
-        }
-        return result
-    }()
-
-    private func score(of character: Character) -> Int {
-        scores[character, default: 0]
+            .compactMap(sharedItem)
+            .sum(of: priority)
     }
 }
 
-@Sendable
-private func split(line: String) -> [String] {
-    let array = Array(line)
-    let middle = Int(array.count / 2)
-    return [array[..<middle], array[middle...]].map { String($0) }
+private let priorities = Dictionary(uniqueKeysWithValues: zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", 1...))
+
+private func priority(of item: Character) -> Int {
+    priorities[item, default: 0]
 }
 
-@Sendable
-private func commonCharacter(in strings: [String]) -> Character? {
-    strings.map(Set.init).reduce { $0.intersection($1) }?.first
+private func compartments(of rucksack: String) -> [Substring] {
+    let middle = rucksack.index(rucksack.startIndex, offsetBy: rucksack.count / 2)
+    return [rucksack[..<middle], rucksack[middle...]]
+}
+
+private func sharedItem(in contents: some Sequence<some StringProtocol>) -> Character? {
+    contents.map { Set($0) }.reduce { $0.intersection($1) }?.first
 }
