@@ -36,7 +36,7 @@ extension Sequence {
     }
 
     @inlinable public func maxValue<T: Comparable, E>(of property: (Element) throws(E) -> T) throws(E) -> T? {
-        try self.lazy.map(property).max()
+        try extremeValue(of: property, preferring: >)
     }
 
     @inlinable public func min<T: Comparable>(by property: (Element) throws -> T) rethrows -> Element? {
@@ -44,7 +44,21 @@ extension Sequence {
     }
 
     @inlinable public func minValue<T: Comparable, E>(of property: (Element) throws(E) -> T) throws(E) -> T? {
-        try self.lazy.map(property).min()
+        try extremeValue(of: property, preferring: <)
+    }
+
+    @inlinable internal func extremeValue<Value, E>(
+        of project: (Element) throws(E) -> Value,
+        preferring isBetter: (Value, Value) -> Bool
+    ) throws(E) -> Value? {
+        var iterator = makeIterator()
+        guard let first = iterator.next() else { return nil }
+        var best = try project(first)
+        while let element = iterator.next() {
+            let candidate = try project(element)
+            if isBetter(candidate, best) { best = candidate }
+        }
+        return best
     }
 
     @inlinable public func minAndMax<T: Comparable>(of property: (Element) throws -> T) rethrows -> (min: Element, max: Element)? {

@@ -99,3 +99,19 @@ private struct IntegerArithmetic {
         let _: (Int, Int, Int, Int) = try [1, 2, 3, 4, 5].elements()
     }
 }
+
+@Test func projectedExtremaReadEachScoreOnceAndStopOnError() {
+    enum Failure: Error { case unreadable }
+
+    var inspected: [Int] = []
+    func score(_ value: Int) throws(Failure) -> Int {
+        inspected.append(value)
+        guard value != 3 else { throw .unreadable }
+        return -value
+    }
+
+    #expect([Int]().maxValue(of: \.self) == nil)
+    #expect([4, 2, 8, 2].minValue(of: \.self) == 2)
+    #expect(throws: Failure.unreadable) { try [4, 2, 3, 5].maxValue(of: score) }
+    #expect(inspected == [4, 2, 3])
+}
