@@ -27,7 +27,8 @@ public final class AoC_2024_Day23: Puzzle {
     }
 
     public func solvePart2() -> String {
-        let network = InlineGraph(vertices: connections.keys) { connections[$0, default: []] }
+        let network = LazyIncidenceGraph { [connections] in connections[$0, default: []] }
+            .withVertices(connections.keys)
         return network.findCliques().maximumCliques.map { $0.sorted() }
             .min { $0.lexicographicallyPrecedes($1) }?.joined(separator: ",") ?? ""
     }
