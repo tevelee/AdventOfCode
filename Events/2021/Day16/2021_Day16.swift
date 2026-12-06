@@ -83,7 +83,8 @@ private enum Packet {
         }
 
         var subpackets: [Packet] = []
-        if try read(1) == 0 {
+        let lengthIsInBits = try read(1) == 0
+        if lengthIsInBits {
             let bitCount = try read(15)
             var body = try bits.take(bitCount)
             while !body.isEmpty {
