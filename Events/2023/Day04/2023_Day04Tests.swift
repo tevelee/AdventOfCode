@@ -26,6 +26,15 @@ private struct Day4 {
         #expect(problem.solvePart2() == 30)
     }
 
+    @Test
+    func copiesAreLimitedToTheRemainingCards() throws {
+        let problem = try CurrentPuzzle("""
+        Card 1: 1 2 | 1 2
+        Card 2: 3 | 3
+        """)
+        #expect(problem.solvePart2() == 3)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

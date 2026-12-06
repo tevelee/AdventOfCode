@@ -1,5 +1,3 @@
-private import Algorithms
-
 public final class AoC_2023_Day4: Puzzle {
     private let cards: [Card]
 
@@ -14,14 +12,12 @@ public final class AoC_2023_Day4: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        var instances: [Int: Int] = cards.indices.grouped { $0 }.mapValues { _ in 1 }
-        for (offset, card) in self.cards.enumerated() {
-            let multiplier = instances[offset, default: 1]
-            for additional in 0..<card.numberOfMatches {
-                instances[offset + additional + 1, default: 1] += multiplier
-            }
+        var copies = Array(repeating: 1, count: cards.count)
+        for (index, card) in cards.enumerated() {
+            let wonCards = cards.indices.dropFirst(index + 1).prefix(card.numberOfMatches)
+            for won in wonCards { copies[won] += copies[index] }
         }
-        return instances.sum(of: \.value)
+        return copies.sum()
     }
 }
 
