@@ -25,6 +25,7 @@ let package = Package(
             name: "AoC-2026",
             dependencies: [
                 .target(name: "Utils"),
+                .product(name: "Graphs", package: "swift-graphs"),
                 .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
             ],
             path: "Sources/2026",
