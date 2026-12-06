@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2018_Day18 {
+public final class AoC_2018_Day18: Puzzle {
     let acres: String
 
     public init(_ input: Input) throws {

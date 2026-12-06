@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day5 {
+public final class AoC_2022_Day5: Puzzle {
     private let stacks: Stacks
     private let moves: [Move]
 

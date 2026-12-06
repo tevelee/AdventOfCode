@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day19 {
+public final class AoC_2023_Day19: Puzzle {
     private let workflows: [String: [Rule]]
     private let parts: [[Character: Int]]
 

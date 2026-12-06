@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2022_Day24 {
+public final class AoC_2022_Day24: Puzzle {
     private let entrance, exit: Int
     private let moves: [[Int]]
     private let horizontalWinds, verticalWinds: [[Bool]]

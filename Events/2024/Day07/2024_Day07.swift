@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day7: Sendable {
+public final class AoC_2024_Day7: Puzzle, Sendable {
     private let equations: [Equation]
 
     public init(_ input: Input) throws {

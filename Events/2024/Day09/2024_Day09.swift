@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day9 {
+public final class AoC_2024_Day9: Puzzle {
     private let files: [File]
     private let gaps: [Range<Int>]
 

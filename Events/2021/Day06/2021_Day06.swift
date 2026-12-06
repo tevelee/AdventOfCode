@@ -1,5 +1,5 @@
 
-public final class AoC_2021_Day6 {
+public final class AoC_2021_Day6: Puzzle {
     private let initialTimers: [Int]
 
     public convenience init(_ input: Input) throws {

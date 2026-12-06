@@ -1,5 +1,5 @@
 
-public final class AoC_2020_Day6 {
+public final class AoC_2020_Day6: Puzzle {
     let groups: [[Set<Character>]]
 
     public init(_ input: Input) throws {

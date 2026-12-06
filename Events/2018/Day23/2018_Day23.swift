@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2018_Day23 {
+public final class AoC_2018_Day23: Puzzle {
     let nanobots: String
 
     public init(_ input: Input) throws {

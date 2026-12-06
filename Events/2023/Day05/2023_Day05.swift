@@ -1,7 +1,7 @@
 private import Algorithms
 import Utils
 
-public final class AoC_2023_Day5 {
+public final class AoC_2023_Day5: Puzzle {
     private let seeds: [Int]
     private let maps: [Map]
 

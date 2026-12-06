@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day21 {
+public final class AoC_2024_Day21: Puzzle {
     private let codes: [String]
 
     public init(_ input: Input) throws {

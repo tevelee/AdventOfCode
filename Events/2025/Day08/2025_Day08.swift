@@ -2,7 +2,7 @@ import Collections
 import Graphs
 import Utils
 
-public final class AoC_2025_Day8 {
+public final class AoC_2025_Day8: Puzzle {
     private let boxes: [JunctionBox]
 
     public init(_ input: Input) throws {

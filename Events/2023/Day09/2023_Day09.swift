@@ -1,6 +1,6 @@
 private import Algorithms
 
-public final class AoC_2023_Day9 {
+public final class AoC_2023_Day9: Puzzle {
     private let entries: AnyAsyncSequence<[Int]>
 
     public init(_ input: Input) {

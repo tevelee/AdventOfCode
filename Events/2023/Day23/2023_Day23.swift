@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2023_Day23 {
+public final class AoC_2023_Day23: Puzzle {
     private let tiles: [[Character]]
     private let trails: FilteredGraphView<GridGraph>
     private let entrance, exit: GridGraph.Vertex

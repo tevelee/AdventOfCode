@@ -1,5 +1,5 @@
 
-public final class AoC_2021_Day7 {
+public final class AoC_2021_Day7: Puzzle {
     private let positions: [Int]
 
     public convenience init(_ input: Input) throws {

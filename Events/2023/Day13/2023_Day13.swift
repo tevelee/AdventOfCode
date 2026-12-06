@@ -1,6 +1,6 @@
 private import Algorithms
 
-public final class AoC_2023_Day13 {
+public final class AoC_2023_Day13: Puzzle {
     typealias Pattern = [[Character]]
     private let patterns: [Pattern]
 

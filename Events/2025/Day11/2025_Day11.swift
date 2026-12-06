@@ -2,7 +2,7 @@ import Collections
 import Graphs
 import Utils
 
-public final class AoC_2025_Day11 {
+public final class AoC_2025_Day11: Puzzle {
     private let devices: OrderedSet<String>
     private let outputs: [[Int]]
     private let downstreamFirst: (Int) -> [Int]

@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day1 {
+public final class AoC_2024_Day1: Puzzle {
     private let left: [Int]
     private let right: [Int]
 

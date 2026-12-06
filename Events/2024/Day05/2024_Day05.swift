@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day5 {
+public final class AoC_2024_Day5: Puzzle {
     private let rules: OrderingRules
     private let updates: [[Int]]
 

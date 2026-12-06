@@ -1,6 +1,6 @@
 import Algorithms
 
-public final class AoC_2022_Day1 {
+public final class AoC_2022_Day1: Puzzle {
     private let calories: [Int]
 
     public init(_ input: Input) throws {

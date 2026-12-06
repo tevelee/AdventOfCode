@@ -1,6 +1,6 @@
 private import Algorithms
 
-public final class AoC_2023_Day4 {
+public final class AoC_2023_Day4: Puzzle {
     private let cards: [Card]
 
     public init(_ input: Input) throws {

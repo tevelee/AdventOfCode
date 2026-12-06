@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day11 {
+public final class AoC_2023_Day11: Puzzle {
     private let galaxiesPerRow, galaxiesPerColumn: [Int]
 
     public init(_ input: Input) throws {

@@ -1,6 +1,6 @@
 import Algorithms
 
-public final class AoC_2022_Day6 {
+public final class AoC_2022_Day6: Puzzle {
     private let signal: String
 
     public init(_ input: Input) throws {

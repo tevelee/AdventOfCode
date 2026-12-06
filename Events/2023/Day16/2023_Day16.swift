@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day16 {
+public final class AoC_2023_Day16: Puzzle {
     private let width, height: Int
     private let exits: [BeamExits]
 

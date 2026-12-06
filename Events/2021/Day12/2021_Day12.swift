@@ -1,4 +1,4 @@
-public final class AoC_2021_Day12 {
+public final class AoC_2021_Day12: Puzzle {
     private let passages: [Cave: Set<Cave>]
 
     public convenience init(_ input: Input) throws {

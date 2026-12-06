@@ -3,7 +3,7 @@ import Utils
 
 private typealias Position = GridGraph.Vertex
 
-public final class AoC_2024_Day15 {
+public final class AoC_2024_Day15: Puzzle {
     private let warehouse: Warehouse
     private let instructions: [GridDirection]
 

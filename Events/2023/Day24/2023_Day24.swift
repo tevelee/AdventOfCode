@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day24 {
+public final class AoC_2023_Day24: Puzzle {
     private let hailstones: [Trajectory]
 
     public init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import Algorithms
 import Utils
 
-public final class AoC_2024_Day4 {
+public final class AoC_2024_Day4: Puzzle {
     private let grid: Grid<Character>
 
     public init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import Utils
 import Algorithms
 
-public final class AoC_2022_Day22 {
+public final class AoC_2022_Day22: Puzzle {
     private let map: Map
     private let instructions: [Instruction]
 

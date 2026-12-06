@@ -1,7 +1,7 @@
 import Foundation
 import Utils
 
-public final class AoC_2022_Day13 {
+public final class AoC_2022_Day13: Puzzle {
     private let input: Input
 
     public init(_ input: Input) {

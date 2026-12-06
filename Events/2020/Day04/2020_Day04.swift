@@ -1,4 +1,4 @@
-public final class AoC_2020_Day4 {
+public final class AoC_2020_Day4: Puzzle {
     private let passports: [[String: String]]
     private static let requiredFields = ["byr", "iyr", "eyr", "hcl", "ecl", "pid", "hgt"]
 

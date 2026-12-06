@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2026_Day6 {
+public final class AoC_2026_Day6: Puzzle {
     private let distancesFromCorners: [[Int: Int]]
 
     public init(_ input: Input) throws {

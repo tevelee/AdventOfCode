@@ -3,7 +3,7 @@ import Utils
 
 private typealias Position = GridGraph.Vertex
 
-public final class AoC_2023_Day17 {
+public final class AoC_2023_Day17: Puzzle {
     private let heatLoss: [[Int]]
     private let destination: Position
 

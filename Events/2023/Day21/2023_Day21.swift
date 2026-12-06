@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day21 {
+public final class AoC_2023_Day21: Puzzle {
     private let garden: [[Bool]]
     private let start: (row: Int, column: Int)
 

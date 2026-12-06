@@ -1,4 +1,4 @@
-public final class AoC_2022_Day8 {
+public final class AoC_2022_Day8: Puzzle {
     private let grid: [[Int]]
 
     public init(_ input: Input) throws {

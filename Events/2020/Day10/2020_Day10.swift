@@ -1,6 +1,6 @@
 import Algorithms
 
-public final class AoC_2020_Day10 {
+public final class AoC_2020_Day10: Puzzle {
     private let chain: [Int]
 
     public init(_ input: Input) throws {

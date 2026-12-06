@@ -1,7 +1,7 @@
 import Algorithms
 import Utils
 
-public final class AoC_2021_Day24 {
+public final class AoC_2021_Day24: Puzzle {
     private let instructions: [[String]]
 
     public convenience init(_ input: Input) throws {

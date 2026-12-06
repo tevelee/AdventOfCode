@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2017_Day25 {
+public final class AoC_2017_Day25: Puzzle {
     let blueprint: String
 
     public init(_ input: Input) throws {

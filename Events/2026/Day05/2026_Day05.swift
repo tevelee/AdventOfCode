@@ -2,7 +2,7 @@ import Foundation
 import Graphs
 import Utils
 
-public final class AoC_2026_Day5 {
+public final class AoC_2026_Day5: Puzzle {
     private let buttons: Set<Button>
 
     public init(_ input: Input) throws {

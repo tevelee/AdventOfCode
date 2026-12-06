@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2025_Day6 {
+public final class AoC_2025_Day6: Puzzle {
     private let ops: [Character]
     private let numberLines: [String]
 

@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2026_Day3 {
+public final class AoC_2026_Day3: Puzzle {
     private let positionsInOrder: [Position]
     private let positions: Set<Position>
     private lazy var maxX = positions.maxValue(of: \.x) ?? 0

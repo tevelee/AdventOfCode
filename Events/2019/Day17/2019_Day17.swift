@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2019_Day17 {
+public final class AoC_2019_Day17: Puzzle {
     let program: [Int]
 
     public convenience init(_ input: Input) throws {

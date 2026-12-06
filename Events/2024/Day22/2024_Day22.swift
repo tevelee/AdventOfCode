@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day22 {
+public final class AoC_2024_Day22: Puzzle {
     private let buyers: AnyAsyncSequence<Int>
 
     public init(_ input: Input) {

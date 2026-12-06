@@ -1,6 +1,6 @@
 import Graphs
 
-public final class AoC_2021_Day11 {
+public final class AoC_2021_Day11: Puzzle {
     private let levels: [[Int]]
     private let cavern: GridGraph
 

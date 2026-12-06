@@ -1,4 +1,4 @@
-public final class AoC_2021_Day20 {
+public final class AoC_2021_Day20: Puzzle {
     private let enhancement: [Int]
     private let inputImage: Image
     private lazy var imageAfterTwoSteps = inputImage.enhanced(using: enhancement).enhanced(using: enhancement)

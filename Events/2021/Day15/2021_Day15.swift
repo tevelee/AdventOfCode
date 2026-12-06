@@ -1,6 +1,6 @@
 import Graphs
 
-public final class AoC_2021_Day15 {
+public final class AoC_2021_Day15: Puzzle {
     private let riskLevels: [[Int]]
 
     public convenience init(_ input: Input) throws {

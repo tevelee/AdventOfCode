@@ -1,7 +1,7 @@
 import Algorithms
 import Graphs
 
-public final class AoC_2021_Day9 {
+public final class AoC_2021_Day9: Puzzle {
     private let heights: [[Int]]
     private let heightmap: GridGraph
 

@@ -1,4 +1,4 @@
-public final class AoC_2021_Day25 {
+public final class AoC_2021_Day25: Puzzle {
     private let eastbound: Herd
     private let southbound: Herd
     private let occupied: [Bool]

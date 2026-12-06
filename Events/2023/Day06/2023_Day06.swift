@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day6 {
+public final class AoC_2023_Day6: Puzzle {
     private let races: [Race]
     private let combinedRace: Race
 

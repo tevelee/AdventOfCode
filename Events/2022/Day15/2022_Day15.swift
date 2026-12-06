@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day15 {
+public final class AoC_2022_Day15: Puzzle {
     private let sensors: [Sensor]
 
     public init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import Algorithms
 import Utils
 
-public final class AoC_2021_Day18 {
+public final class AoC_2021_Day18: Puzzle {
     let lines: Lines
 
     public init(_ input: Input) {

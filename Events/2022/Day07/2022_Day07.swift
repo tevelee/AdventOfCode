@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day7 {
+public final class AoC_2022_Day7: Puzzle {
     private let directorySizes: [Int]
     private let usedSpace: Int
 

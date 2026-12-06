@@ -1,6 +1,6 @@
 import Algorithms
 
-public final class AoC_2022_Day14 {
+public final class AoC_2022_Day14: Puzzle {
     private let rocks: Set<Point>
     private let deepestRock: Int
     private let source = Point(x: 500, y: 0)

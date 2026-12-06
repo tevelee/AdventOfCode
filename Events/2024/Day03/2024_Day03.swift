@@ -1,7 +1,7 @@
 import Utils
 import RegexBuilder
 
-public final class AoC_2024_Day3 {
+public final class AoC_2024_Day3: Puzzle {
     private let instructions: String
 
     private lazy var number = TryCapture {

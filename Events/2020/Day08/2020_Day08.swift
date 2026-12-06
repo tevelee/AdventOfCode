@@ -1,4 +1,4 @@
-public final class AoC_2020_Day8 {
+public final class AoC_2020_Day8: Puzzle {
     private let instructions: [String]
 
     public init(_ input: Input) throws {

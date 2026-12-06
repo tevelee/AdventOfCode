@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2023_Day22 {
+public final class AoC_2023_Day22: Puzzle {
     private typealias BrickID = OrderedVertexStorage.Vertex
     private var supports = AdjacencyList()
 

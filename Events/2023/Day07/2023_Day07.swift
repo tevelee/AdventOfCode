@@ -1,4 +1,4 @@
-public final class AoC_2023_Day7 {
+public final class AoC_2023_Day7: Puzzle {
     private let entries: [Entry]
 
     public init(_ input: Input) throws {

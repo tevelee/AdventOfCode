@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day17 {
+public final class AoC_2024_Day17: Puzzle {
     private let registers: Registers
     private let rawProgram: [Int]
     private let program: [(Instruction, Operand)]

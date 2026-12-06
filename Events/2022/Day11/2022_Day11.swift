@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day11 {
+public final class AoC_2022_Day11: Puzzle {
     private let monkeys: [Monkey]
 
     public init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import Utils
 
 @MainActor
-public final class AoC_2025_Day2 {
+public final class AoC_2025_Day2: Puzzle {
     private let ranges: [ClosedRange<Int>]
 
     public nonisolated init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import RegexBuilder
 import Utils
 
-public final class AoC_2022_Day4 {
+public final class AoC_2022_Day4: Puzzle {
     private let input: Input
 
     public init(_ input: Input) {

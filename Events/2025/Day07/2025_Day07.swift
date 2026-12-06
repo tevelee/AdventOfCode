@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2025_Day7 {
+public final class AoC_2025_Day7: Puzzle {
     private let start: Int
     private let splittersPerLines: [Set<Int>]
 

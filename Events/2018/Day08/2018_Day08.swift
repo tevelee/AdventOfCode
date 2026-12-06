@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2018_Day8 {
+public final class AoC_2018_Day8: Puzzle {
     let license: String
 
     public init(_ input: Input) throws {

@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day23 {
+public final class AoC_2024_Day23: Puzzle {
     private let connections: [String: Set<String>]
 
     public init(_ input: Input) throws {

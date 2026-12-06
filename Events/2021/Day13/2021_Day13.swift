@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2021_Day13 {
+public final class AoC_2021_Day13: Puzzle {
     package struct Point: Hashable {
         let x: Int
         let y: Int

@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day8 {
+public final class AoC_2023_Day8: Puzzle {
     private let instructions: [Direction]
     private let routes: [String: (left: String, right: String)]
 

@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day23 {
+public final class AoC_2022_Day23: Puzzle {
     private let grove: Grove
 
     public init(_ input: Input) throws {

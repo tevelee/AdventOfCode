@@ -1,4 +1,4 @@
-public final class AoC_2021_Day17 {
+public final class AoC_2021_Day17: Puzzle {
     private let targetX: ClosedRange<Int>
     private let targetY: ClosedRange<Int>
     private lazy var hits = successfulThrows()

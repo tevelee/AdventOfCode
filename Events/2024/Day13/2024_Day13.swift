@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day13 {
+public final class AoC_2024_Day13: Puzzle {
     private let machines: [ClawMachine]
 
     public init(_ input: Input) throws {

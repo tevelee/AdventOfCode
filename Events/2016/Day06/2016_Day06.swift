@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2016_Day6 {
+public final class AoC_2016_Day6: Puzzle {
     let input: Input
 
     public init(_ input: Input) {

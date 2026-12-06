@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2023_Day12 {
+public final class AoC_2023_Day12: Puzzle {
     private let records: AnyAsyncSequence<SpringRecord>
 
     public init(_ input: Input) {

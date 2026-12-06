@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2025_Day5 {
+public final class AoC_2025_Day5: Puzzle {
     private let freshIDs: RangeSet<UInt>
     private let availableIDs: [UInt]
 

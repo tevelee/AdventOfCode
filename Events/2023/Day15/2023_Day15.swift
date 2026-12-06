@@ -1,7 +1,7 @@
 private import Collections
 import Utils
 
-public final class AoC_2023_Day15 {
+public final class AoC_2023_Day15: Puzzle {
     private let values: AnyAsyncSequence<[Character]>
 
     public init(_ input: Input) {

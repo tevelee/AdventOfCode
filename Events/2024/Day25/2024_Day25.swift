@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day25 {
+public final class AoC_2024_Day25: Puzzle {
     let keys: [[Int]]
     let locks: [[Int]]
 

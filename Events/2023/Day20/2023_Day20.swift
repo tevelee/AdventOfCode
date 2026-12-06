@@ -2,7 +2,7 @@ private import Collections
 import Graphs
 import Utils
 
-public final class AoC_2023_Day20 {
+public final class AoC_2023_Day20: Puzzle {
     private let network: PulseNetwork
 
     public init(_ input: Input) throws {

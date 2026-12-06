@@ -1,6 +1,6 @@
 import Graphs
 
-public final class AoC_2021_Day23 {
+public final class AoC_2021_Day23: Puzzle {
     private let diagram: [String]
 
     public convenience init(_ input: Input) throws {

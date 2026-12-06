@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2021_Day4 {
+public final class AoC_2021_Day4: Puzzle {
     let numbers: [Int]
     let boards: [[Cell]]
 

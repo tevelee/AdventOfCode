@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day10 {
+public final class AoC_2024_Day10: Puzzle {
     private let trailsFromTrailheads: [Trails]
 
     public init(_ input: Input) throws {

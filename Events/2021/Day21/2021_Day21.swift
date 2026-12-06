@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2021_Day21 {
+public final class AoC_2021_Day21: Puzzle {
     private let startingTurn: Turn
 
     public convenience init(_ input: Input) throws {

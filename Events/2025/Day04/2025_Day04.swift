@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2025_Day4 {
+public final class AoC_2025_Day4: Puzzle {
     private let rolls: FilteredGraphView<GridGraph>
     private let blockingNeighborCount = 4
 

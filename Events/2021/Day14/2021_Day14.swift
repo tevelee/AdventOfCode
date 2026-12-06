@@ -1,6 +1,6 @@
 import Algorithms
 
-public final class AoC_2021_Day14 {
+public final class AoC_2021_Day14: Puzzle {
     let start: String
 
     struct Pair<Value: Hashable>: Hashable {

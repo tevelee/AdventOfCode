@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day8 {
+public final class AoC_2024_Day8: Puzzle {
     private let width, height: Int
     private let pairs: [(Position, Position)]
 

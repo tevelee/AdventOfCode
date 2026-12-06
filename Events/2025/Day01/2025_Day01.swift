@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2025_Day1 {
+public final class AoC_2025_Day1: Puzzle {
     private let values: AnyAsyncSequence<Int>
     private let dialSize = 100
 

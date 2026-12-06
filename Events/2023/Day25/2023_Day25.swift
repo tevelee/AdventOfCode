@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2023_Day25 {
+public final class AoC_2023_Day25: Puzzle {
     private var wiring = AdjacencyList()
 
     public init(_ input: Input) throws {

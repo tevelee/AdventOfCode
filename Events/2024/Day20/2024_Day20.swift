@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day20 {
+public final class AoC_2024_Day20: Puzzle {
     private typealias Position = GridGraph.Vertex
     private let track: FilteredGraphView<GridGraph>
     private let start, end: Position

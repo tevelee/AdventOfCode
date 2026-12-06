@@ -1,7 +1,7 @@
 import Collections
 import Utils
 
-public final class AoC_2025_Day12 {
+public final class AoC_2025_Day12: Puzzle {
     private let shapes: [Shape]
     private let regions: [Region]
 

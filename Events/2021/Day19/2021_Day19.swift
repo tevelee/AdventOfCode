@@ -1,7 +1,7 @@
 import simd
 import Utils
 
-public final class AoC_2021_Day19 {
+public final class AoC_2021_Day19: Puzzle {
     private typealias Point = SIMD3<Double>
 
     private let reports: [Int: ScannerReport]

@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2026_Day4 {
+public final class AoC_2026_Day4: Puzzle {
     private typealias Barcode = [Color?]
     private let barcodes: [Barcode]
 

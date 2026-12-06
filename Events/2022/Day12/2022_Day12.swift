@@ -1,7 +1,7 @@
 import Graphs
 import Utils
 
-public final class AoC_2022_Day12 {
+public final class AoC_2022_Day12: Puzzle {
     private typealias Position = GridGraph.Vertex
     private let start: Position
     private let summit: Position

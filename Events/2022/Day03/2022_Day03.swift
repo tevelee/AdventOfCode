@@ -1,6 +1,6 @@
 import AsyncAlgorithms
 
-public final class AoC_2022_Day3 {
+public final class AoC_2022_Day3: Puzzle {
     let input: Input
 
     public init(_ input: Input) {

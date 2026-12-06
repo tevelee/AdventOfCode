@@ -1,7 +1,7 @@
 import AsyncAlgorithms
 import Utils
 
-public final class AoC_2021_Day1 {
+public final class AoC_2021_Day1: Puzzle {
     private let lines: Lines
 
     public init(_ input: Input) {

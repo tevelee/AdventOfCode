@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day24 {
+public final class AoC_2024_Day24: Puzzle {
     private let sources: [String: WireSource]
     private let instructions: [Instruction]
 
