@@ -23,7 +23,7 @@ public final class AoC_2024_Day18 {
 
     public func solvePart2() -> String? {
         // A byte only corrupts its cell the first time it falls.
-        let falls = OrderedSet(bytes.filter { (0..<grid.width).contains($0.x) && (0..<grid.height).contains($0.y) })
+        let falls = OrderedSet(bytes.filter(grid.contains))
         var regions = DisjointSets<Position>()
         func restore(_ cell: Position) {
             regions.insert(cell)
