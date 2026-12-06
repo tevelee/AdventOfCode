@@ -51,9 +51,9 @@ public final class AoC_2021_Day13: Puzzle {
     }
 
     package func paper(afterFolds count: Int) -> (width: Int, height: Int, dots: Set<Point>) {
-        func extent(along axis: Fold.Axis, coordinate: KeyPath<Point, Int>) -> Range<Int> {
-            let lastDot = self.dots.map { $0[keyPath: coordinate] }.max() ?? -1
-            let lastCrease = folds.filter { $0.axis == axis }.map(\.position).max() ?? -1
+        func extent(along axis: Fold.Axis, coordinate: (Point) -> Int) -> Range<Int> {
+            let lastDot = self.dots.maxValue(of: coordinate) ?? -1
+            let lastCrease = folds.lazy.filter { $0.axis == axis }.maxValue(of: \.position) ?? -1
             return 0..<(max(lastDot, lastCrease) + 1)
         }
         var dots = dots
