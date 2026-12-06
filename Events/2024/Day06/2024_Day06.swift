@@ -55,18 +55,13 @@ public final class AoC_2024_Day6: Puzzle {
 
     public func solvePart2() -> Int {
         guard let firstApproaches else { return 0 }
-        var straightRuns: [Guard: Int] = [:]
-        return firstApproaches.count { obstruction, approach in
-            var patrol = Guard(position: approach.position, heading: approach.heading.quarterTurns.right)
+        let straightRun = memoize(stepsUntilTurnOrExit(from:))
+
+        func causesLoop(obstruction: Position, firstApproach: Guard) -> Bool {
+            var patrol = Guard(position: firstApproach.position, heading: firstApproach.heading.quarterTurns.right)
             var turns: Set<Guard> = []
             while turns.insert(patrol).inserted {
-                let distance: Int
-                if let cached = straightRuns[patrol] {
-                    distance = cached
-                } else {
-                    distance = stepsUntilTurnOrExit(from: patrol)
-                    straightRuns[patrol] = distance
-                }
+                let distance = straightRun(patrol)
                 if let ahead = patrol.distanceAhead(to: obstruction), ahead <= distance {
                     patrol.position = patrol.position.moved(patrol.heading, by: ahead - 1)
                 } else {
@@ -77,6 +72,8 @@ public final class AoC_2024_Day6: Puzzle {
             }
             return true
         }
+
+        return firstApproaches.count(where: causesLoop)
     }
 
     private func stepsUntilTurnOrExit(from patrol: Guard) -> Int {
