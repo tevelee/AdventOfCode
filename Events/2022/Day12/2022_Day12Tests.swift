@@ -35,6 +35,12 @@ private struct Day12 {
         #expect(problem.solvePart2() == nil)
     }
 
+    @Test
+    func startCanBeTheOnlyTrailhead() throws {
+        let problem = try CurrentPuzzle("SbcdefghijklmnopqrstuvwxyE")
+        #expect(problem.solvePart2() == 25)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
