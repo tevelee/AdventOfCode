@@ -1,6 +1,79 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 
+import Foundation
 import PackageDescription
+
+private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
+    .target(name: "Utils"),
+    .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
+]
+private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
+
+private func event(
+    _ year: Int, solutions solutionDays: [Int], tests testDays: [Int]? = nil,
+    inputs inputDays: [Int]? = nil, part1: [Int]? = nil, part2: [Int]? = nil,
+    hasImports: Bool = false, hasTestSupport: Bool = true
+) -> [Target] {
+    func paths(_ days: [Int], suffix: String) -> [String] {
+        days.map { day in
+            let directory = String(format: "Day%02d", day)
+            return "\(directory)/\(year)_\(directory)\(suffix)"
+        }
+    }
+
+    let path = "Events/\(year)"
+    let solutions = paths(solutionDays, suffix: ".swift") + (hasImports ? ["\(year)_Imports.swift"] : [])
+    let tests = (hasTestSupport ? ["\(year)_TestSupport.swift"] : []) + paths(testDays ?? solutionDays, suffix: "Tests.swift")
+    let inputs = paths(inputDays ?? solutionDays, suffix: ".txt")
+    let statements = paths(part1 ?? solutionDays, suffix: "_Part1.md") + paths(part2 ?? solutionDays, suffix: "_Part2.md")
+    let dependencies: [Target.Dependency] = switch year {
+    case 2026: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]
+    case 2020...2025: utilsAndAsyncAlgorithms
+    default: ["Utils"]
+    }
+    let swiftSettings: [SwiftSetting]? = switch year {
+    case 2023, 2024: lapack
+    case 2025: nil
+    default: [.swiftLanguageMode(.v6)]
+    }
+
+    return [
+        .target(
+            name: "AoC-\(year)",
+            dependencies: dependencies,
+            path: path,
+            exclude: statements + inputs + tests,
+            sources: solutions,
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "AoC-\(year)-Tests",
+            dependencies: [.target(name: "AoC-\(year)"), .target(name: "PuzzleTestSupport")],
+            path: path,
+            exclude: statements + solutions,
+            sources: tests,
+            resources: inputs.map { .copy($0) },
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+    ]
+}
+
+private let eventTargets: [Target] = [
+    // Begin puzzle inventory
+    event(2026, solutions: Array(1...6), inputs: Array(1...12)),
+    event(2025, solutions: Array(1...12)),
+    event(2024, solutions: Array(1...25), part2: Array(1...24)),
+    event(2023, solutions: Array(1...25), hasImports: true),
+    event(2022, solutions: Array(1...25), hasImports: true),
+    event(2021, solutions: Array(1...25), hasImports: true),
+    event(2020, solutions: Array(1...25), tests: Array(1...6), part2: Array(1...24), hasImports: true),
+    event(2019, solutions: Array(1...25)),
+    event(2018, solutions: Array(1...25)),
+    event(2017, solutions: Array(1...25)),
+    event(2016, solutions: Array(1...25)),
+    event(2015, solutions: Array(1...25)),
+    // End puzzle inventory
+].flatMap { $0 }
 
 let package = Package(
     name: "AdventOfCode",
@@ -18,135 +91,9 @@ let package = Package(
          .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
          .package(url: "https://github.com/apple/swift-collections.git", from: "1.0.0"),
          .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
-         .package(url: "https://github.com/tevelee/swift-graphs.git", from: "0.4.4")
+         .package(url: "https://github.com/tevelee/swift-graphs.git", .upToNextMinor(from: "0.4.4")),
     ],
-    targets: [
-        .target(
-            name: "AoC-2026",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "Graphs", package: "swift-graphs"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2026",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2026-Tests",
-            dependencies: ["AoC-2026"],
-            path: "Tests/2026",
-            resources: (1...12).map { .copy("Resources/2026_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2025",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2025",
-            exclude: ["Tasks"]
-        ),
-        .testTarget(
-            name: "AoC-2025-Tests",
-            dependencies: ["AoC-2025"],
-            path: "Tests/2025",
-            resources: (1...12).map { .copy("Resources/2025_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2024",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2024",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
-        ),
-        .testTarget(
-            name: "AoC-2024-Tests",
-            dependencies: ["AoC-2024"],
-            path: "Tests/2024",
-            resources: (1...25).map { .copy("Resources/2024_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2023",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2023",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
-        ),
-        .testTarget(
-            name: "AoC-2023-Tests",
-            dependencies: ["AoC-2023"],
-            path: "Tests/2023",
-            resources: (1...25).map { .copy("Resources/2023_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2022",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2022",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2022-Tests",
-            dependencies: ["AoC-2022"],
-            path: "Tests/2022",
-            resources: (1...25).map { .copy("Resources/2022_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2021",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2021",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2021-Tests",
-            dependencies: ["AoC-2021"],
-            path: "Tests/2021",
-            resources: (1...25).map { .copy("Resources/2021_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
-        .target(
-            name: "AoC-2020",
-            dependencies: [
-                .target(name: "Utils"),
-                .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
-            ],
-            path: "Sources/2020",
-            exclude: ["Tasks"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-        .testTarget(
-            name: "AoC-2020-Tests",
-            dependencies: ["AoC-2020"],
-            path: "Tests/2020",
-            resources: (1...25).map { .copy("Resources/2020_day\($0).txt") },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-
+    targets: eventTargets + [
         .target(
             name: "Utils",
             dependencies: [
@@ -156,6 +103,11 @@ let package = Package(
                 .product(name: "Graphs", package: "swift-graphs"),
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .target(
+            name: "PuzzleTestSupport",
+            dependencies: ["Utils"],
+            path: "Tests/PuzzleTestSupport"
         ),
         .testTarget(
             name: "Utils-Tests",
@@ -172,5 +124,6 @@ let package = Package(
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
+        .testTarget(name: "FetchEventsTests", dependencies: ["FetchEvents"]),
     ]
 )

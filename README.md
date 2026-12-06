@@ -1,3 +1,3 @@
-# AdventOfCode
+Elegant solutions to [Advent of Code](https://adventofcode.com/) written in Swift.
 
-A description of this package.
+[Solutions](Events) · [Dev notes](DEVELOPMENT.md)
