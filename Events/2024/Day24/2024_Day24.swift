@@ -109,10 +109,9 @@ private struct RippleCarryAdder {
 
     private func verify(_ circuit: [Instruction]) throws(Mismatch) {
         func output(_ gate: Gate, _ lhs: String, _ rhs: String) throws(Mismatch) -> String {
-            guard let instruction = circuit.first(where: { instruction in
-                instruction.gate == gate && ((instruction.lhs == lhs && instruction.rhs == rhs)
-                    || (instruction.lhs == rhs && instruction.rhs == lhs))
-            }) else { throw .missingGate(gate, lhs, rhs) }
+            guard let instruction = circuit.first(where: { $0.gate == gate && $0.connects(lhs, rhs) }) else {
+                throw .missingGate(gate, lhs, rhs)
+            }
             return instruction.output
         }
 
@@ -138,6 +137,10 @@ private struct Instruction {
     let lhs: String
     let rhs: String
     var output: String
+
+    func connects(_ firstInput: String, _ secondInput: String) -> Bool {
+        (lhs == firstInput && rhs == secondInput) || (lhs == secondInput && rhs == firstInput)
+    }
 }
 
 private enum WireSource {
