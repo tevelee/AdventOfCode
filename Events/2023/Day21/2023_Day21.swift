@@ -1,3 +1,4 @@
+private import Algorithms
 import Utils
 
 public final class AoC_2023_Day21: Puzzle {
@@ -28,8 +29,8 @@ public final class AoC_2023_Day21: Puzzle {
             if lastSample == target { return counts[steps] }
 
             let samples = (0...lastSample).map { counts[offset + $0 * stride] }
-            let growth = zip(samples.dropFirst(), samples).map(-)
-            let secondDifferences = zip(growth.dropFirst(), growth).map(-)
+            let growth = samples.adjacentPairs().map { previous, next in next - previous }
+            let secondDifferences = growth.adjacentPairs().map { previous, next in next - previous }
             let curvature = secondDifferences.last!
             if secondDifferences.suffix(3).allSatisfy({ $0 == curvature }) {
                 let remaining = target - lastSample
