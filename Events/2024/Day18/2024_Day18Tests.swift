@@ -63,6 +63,13 @@ private struct Day18 {
     }
 
     @Test
+    func corruptingTheExitBlocksTheLastStep() throws {
+        let problem = try CurrentPuzzle("1,1", range: 0...1)
+        #expect(problem.solvePart1(limit: 0) == 2)
+        #expect(problem.solvePart1(limit: 1) == 0)
+    }
+
+    @Test
     func repeatedFallsAndBytesOutsideMemoryDoNotMoveTheCutoff() throws {
         let problem = try CurrentPuzzle("1,0\n8,8\n0,1\n1,0", range: 0...1)
         #expect(problem.solvePart2() == "0,1")

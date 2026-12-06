@@ -48,8 +48,11 @@ public final class AoC_2024_Day18 {
 
     private func distanceToExit(after count: Int) -> Int? {
         let corrupted = Set(bytes.prefix(count))
-        guard !corrupted.contains(start), !corrupted.contains(exit) else { return nil }
-        return grid.filterVertices { !corrupted.contains($0) }
-            .unweightedDistance(from: start, to: exit)
+        func isSafe(_ cell: Position) -> Bool { !corrupted.contains(cell) }
+        guard isSafe(start), isSafe(exit) else { return nil }
+        return grid.unweightedDistance(
+            from: start, to: exit,
+            using: .bfs().allowingTraversal { _, next in isSafe(next) }
+        )
     }
 }
