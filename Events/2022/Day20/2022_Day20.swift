@@ -60,12 +60,13 @@ private struct MixingOrder {
         chunks[chunk].insert(id, at: offset)
         chunkForID[id] = chunk
 
-        // Periodic redistribution keeps crowded chunks cheap to search and shift.
-        if chunks[chunk].count > 2 * chunkSize {
-            chunks = Array(chunks.joined()).chunks(ofCount: chunkSize).map(Array.init)
-            for (index, entries) in chunks.enumerated() {
-                for entry in entries { chunkForID[entry] = index }
-            }
+        if chunks[chunk].count > 2 * chunkSize { rebalanceChunks() }
+    }
+
+    private mutating func rebalanceChunks() {
+        chunks = Array(chunks.joined()).chunks(ofCount: chunkSize).map(Array.init)
+        for (index, entries) in chunks.enumerated() {
+            for id in entries { chunkForID[id] = index }
         }
     }
 }
