@@ -23,7 +23,7 @@ public final class AoC_2026_Day5: Puzzle {
     }
 
     private func nextDisplays(from display: Int) -> [Int] {
-        buttons.compactMap { $0.press(on: display) }
+        buttons.compactMap(display.valueAfterPressing)
     }
 }
 
@@ -53,17 +53,19 @@ private enum Button: Hashable {
             }
         }
     }
+}
 
-    func press(on display: Int) -> Int? {
-        switch self {
-        case .append(let digits): return Int("\(display)\(digits)")
+private extension Int {
+    func valueAfterPressing(button: Button) -> Int? {
+        switch button {
+        case .append(let digits): return Int("\(self)\(digits)")
         case .multiply(let factor):
-            let (product, overflow) = display.multipliedReportingOverflow(by: factor)
+            let (product, overflow) = multipliedReportingOverflow(by: factor)
             return overflow ? nil : product
-        case .divide(let divisor): return display / divisor
-        case .replace(let old, let new): return Int(String(display).replacingOccurrences(of: old, with: new))
-        case .octal: return Int(String(display, radix: 8))
-        case .backspace: return display / 10
+        case .divide(let divisor): return self / divisor
+        case .replace(let old, let new): return Int(String(self).replacingOccurrences(of: old, with: new))
+        case .octal: return Int(String(self, radix: 8))
+        case .backspace: return self / 10
         }
     }
 }
