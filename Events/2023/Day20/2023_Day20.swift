@@ -57,7 +57,8 @@ private struct PulseMemory: Hashable {
                 highInputs[name]?.remove(delivery.sender)
                 if highInputs[name]?.isEmpty == true { highInputs[name] = nil }
             }
-            return highInputs[name, default: []].count == module.inputs.count ? .low : .high
+            let allInputsHigh = highInputs[name, default: []].count == module.inputs.count
+            return allInputsHigh ? .low : .high
         }
     }
 
