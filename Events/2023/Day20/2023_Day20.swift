@@ -179,36 +179,31 @@ private struct PulseNetwork {
             guard !counterModules.contains(gate), claimedModules.isDisjoint(with: counterModules) else { return nil }
             claimedModules.formUnion(counterModules)
             let branch = PulseNetwork(modules: modules.filter { $0.key == "broadcaster" || counterModules.contains($0.key) })
-            guard let cycle = branch.counterCycle(from: sender, to: gate) else { return nil }
+            guard let cycle = try? branch.counterCycle(from: sender, to: gate) else { return nil }
             cycles.append(cycle)
         }
         return cycles
     }
 
-    private func counterCycle(from sender: String, to gate: String) -> CounterCycle? {
-        var memory = PulseMemory()
-        var seen: [PulseMemory: Int] = [:]
-        var highPresses: [(press: Int, before: PulseMemory)] = []
-        var press = 0
-        while seen[memory] == nil {
-            seen[memory] = press
-            let before = memory
-            press += 1
-            var sentHigh = false
-            var lastPulse: Pulse = .low
-            pressButton(memory: &memory) { delivery in
-                guard delivery.sender == sender, delivery.destination == gate else { return }
-                if delivery.pulse == .high { sentHigh = true }
-                lastPulse = delivery.pulse
+    private struct GateRetainedHigh: Error {}
+
+    private func counterCycle(from sender: String, to gate: String) throws -> CounterCycle? {
+        var sentHigh: [Bool] = []
+        let states = try Orbit(from: PulseMemory(), using: .firstVisit()) { before in
+            var after = before
+            var pulses: [Pulse] = []
+            pressButton(memory: &after) { delivery in
+                if delivery.sender == sender, delivery.destination == gate { pulses.append(delivery.pulse) }
             }
-            // A gate retaining high between presses requires the general simulation.
-            guard lastPulse == .low else { return nil }
-            if sentHigh { highPresses.append((press, before)) }
+            guard pulses.last != .high else { throw GateRetainedHigh() }
+            sentHigh.append(pulses.contains(.high))
+            return after
         }
-        let start = seen[memory]!
-        let period = press - start
-        let highs = highPresses.filter { $0.press > start }
-        guard highs.count == 1, highs[0].press.isMultiple(of: period) else { return nil }
-        return CounterCycle(start: start, period: period, memoryBeforeHigh: highs[0].before)
+
+        // State i is the memory before press i + 1.
+        let highs = sentHigh.indices.dropFirst(states.cycleStart).filter { sentHigh[$0] }
+        guard highs.count == 1, let beforeHigh = highs.first,
+              (beforeHigh + 1).isMultiple(of: states.period) else { return nil }
+        return CounterCycle(start: states.cycleStart, period: states.period, memoryBeforeHigh: states[beforeHigh])
     }
 }
