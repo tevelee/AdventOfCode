@@ -1,4 +1,5 @@
 import Algorithms
+import Graphs
 
 public final class AoC_2020_Day10: Puzzle {
     private let chain: [Int]
@@ -18,7 +19,7 @@ public final class AoC_2020_Day10: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        let arrangements = tabulatedValues(in: chain, defaultValue: 0) { joltage, waysTo in
+        let arrangements = DictionaryPropertyMap(defaultValue: 0).tabulating(chain) { joltage, waysTo in
             joltage == 0 ? 1 : (joltage - 3..<joltage).sum(of: waysTo)
         }
         return arrangements[chain.last!]
