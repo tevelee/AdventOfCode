@@ -1,26 +1,12 @@
+import Graphs
 import Utils
 
-public final class AoC_2024_Day21 {
+public final class AoC_2024_Day21: Puzzle {
     private let codes: [String]
 
     public init(_ input: Input) throws {
         codes = try Array(input.wholeInput.lines)
     }
-
-    private typealias Pad = [Character: Position]
-    private typealias Segment = [Character]
-
-    private lazy var numPad = positions(of: """
-    789
-    456
-    123
-     0A
-    """)
-
-    private lazy var arrowPad = positions(of: """
-     ^A
-    <v>
-    """)
 
     public func solvePart1() -> Int {
         solve(robots: 2)
@@ -31,88 +17,77 @@ public final class AoC_2024_Day21 {
     }
 
     public func solve(robots: Int) -> Int {
-        codes.sum {
-            lengthOfShortestSequence(of: Array($0), on: numPad, depth: robots) * numberValue(of: $0)
+        // Start at the human's keypad and pass the cost of each key press down to the next robot.
+        var costs: [Transition: Int]?
+        for _ in 0..<robots {
+            costs = Keypad.directional.pressCosts(controlledBy: costs)
+        }
+        let door = Keypad.numeric.pressCosts(controlledBy: costs)
+        return codes.sum { code in
+            let length = Transition.typing(code).sum { door[$0]! }
+            return length * (Int(code.dropLast()) ?? 0)
         }
     }
+}
 
-    private func lengthOfShortestSequence(of segment: Segment, on pad: Pad, depth: Int) -> Int {
-        shortestSequence(of: segment, on: pad).sum {
-            lengthOfShortestSequence($0, depth)
+private struct Transition: Hashable {
+    let from, to: Character
+
+    static func typing(_ keys: some Sequence<Character>) -> [Self] {
+        var current: Character = "A"
+        return keys.map { key in
+            defer { current = key }
+            return Self(from: current, to: key)
         }
     }
+}
 
-    private lazy var lengthOfShortestSequence = memoize(_lengthOfShortestSequence)
-    private func _lengthOfShortestSequence(of segment: Segment, depth: Int) -> Int {
-        if depth == 0 {
-            segment.count
-        } else {
-            lengthOfShortestSequence(of: segment, on: arrowPad, depth: depth - 1)
-        }
-    }
+private struct Keypad {
+    static let numeric = Keypad(["789", "456", "123", " 0A"])
+    static let directional = Keypad([" ^A", "<v>"])
 
-    private func shortestSequence(of code: Segment, on pad: Pad) -> [Segment] {
-        var result: [Segment] = []
-        var currentPosition = pad["A"]!
-        for character in code {
-            let targetPosition = pad[character]!
-            let path = optimalPath(from: currentPosition, to: targetPosition, avoiding: pad[" "]!) + ["A"]
-            result.append(path)
-            currentPosition = targetPosition
-        }
-        return result
-    }
+    // All shortest command sequences for pressing one key from another.
+    private let routes: [Transition: [[Transition]]]
 
-    private func numberValue(of code: String) -> Int {
-        Int(code.dropLast()) ?? 0
-    }
-
-    private func positions(of pad: String) -> Pad {
-        Dictionary(uniqueKeysWithValues: pad.lines.enumerated().flatMap { row, line in
-            line.enumerated().map { column, character in
-                (key: character, value: Position(x: column, y: row))
+    private init(_ layout: [String]) {
+        let keys = layout.map(Array.init)
+        let grid = GridGraph(width: keys[0].count, height: keys.count)
+        let keypad = grid.filterVertices { keys[$0.y][$0.x] != " " }.snapshot()
+        var routes: [Transition: [[Transition]]] = [:]
+        for to in keypad.vertices() {
+            let distances = keypad.unweightedDistances(from: to)
+            let shortestMoves = shortestPathGraph(distancesToGoal: distances, neighbors: keypad.successors(of:))
+            let nearestFirst = distances.sorted { $0.value < $1.value }.map(\.key)
+            let commands = grid.vertexMap(repeating: [[Character]]()).tabulating(nearestFirst) { from, commandsFrom in
+                if from == to { return [["A"]] }
+                return shortestMoves.outgoingEdges(of: from).flatMap { move in
+                    commandsFrom(move.destination).map { [Self.arrow(for: move)] + $0 }
+                }
             }
-        })
+            for from in keypad.vertices() {
+                let transition = Transition(from: keys[from.y][from.x], to: keys[to.y][to.x])
+                routes[transition] = commands[from].map(Transition.typing)
+            }
+        }
+        self.routes = routes
     }
-}
 
-private typealias Position = SIMD2<Int>
-
-private func optimalPath(from start: Position, to end: Position, avoiding obstacle: Position) -> [Character] {
-    var path: [Character] = []
-    let hitsObstacleHorizontally = obstacle.y == start.y && ClosedRange(unorderedBounds: (start.x, end.x)).contains(obstacle.x)
-    let hitsObstacleVertically = obstacle.x == start.x && ClosedRange(unorderedBounds: (start.y, end.y)).contains(obstacle.y)
-    let moveRight = start.x > end.x
-    var current = start
-    if hitsObstacleHorizontally || !(hitsObstacleVertically || moveRight) {
-        moveVertical(of: &current, to: end, path: &path)
-        moveHorizontal(of: &current, to: end, path: &path)
-    } else {
-        moveHorizontal(of: &current, to: end, path: &path)
-        moveVertical(of: &current, to: end, path: &path)
+    func pressCosts(controlledBy controller: [Transition: Int]?) -> [Transition: Int] {
+        routes.mapValues { alternatives in
+            guard let controller else { return alternatives[0].count }
+            return alternatives.minValue { commands in
+                commands.sum { controller[$0]! }
+            }!
+        }
     }
-    return path
-}
 
-private func moveVertical(of current: inout Position, to end: Position, path: inout [Character]) {
-    while current.y != end.y {
-        path.append(current.y < end.y ? "v" : "^")
-        current.y += current.y < end.y ? 1 : -1
-    }
-}
-
-private func moveHorizontal(of current: inout Position, to end: Position, path: inout [Character]) {
-    while current.x != end.x {
-        path.append(current.x < end.x ? ">" : "<")
-        current.x += current.x < end.x ? 1 : -1
-    }
-}
-
-private extension ClosedRange where Bound: Comparable {
-    init(unorderedBounds: (Bound, Bound)) {
-        self.init(uncheckedBounds: (
-            Swift.min(unorderedBounds.0, unorderedBounds.1),
-            Swift.max(unorderedBounds.0, unorderedBounds.1)
-        ))
+    private static func arrow(for edge: SimpleEdge<GridGraph.Vertex>) -> Character {
+        switch (edge.destination.x - edge.source.x, edge.destination.y - edge.source.y) {
+        case (1, 0): ">"
+        case (-1, 0): "<"
+        case (0, 1): "v"
+        case (0, -1): "^"
+        default: preconditionFailure("Keypad moves connect adjacent keys")
+        }
     }
 }

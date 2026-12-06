@@ -1,47 +1,30 @@
 import Utils
 
-public final class AoC_2024_Day11 {
+public final class AoC_2024_Day11: Puzzle {
     private let stones: [Int]
 
     public init(_ input: Input) throws {
         stones = try input.wholeInput.integers
     }
 
-    public func solve(times iteration: Int) -> Int {
-        computeNumberOfStones(for: stones, after: iteration)
+    public func solve(times blinks: Int) -> Int {
+        var population = stones.frequencies()
+        let blink = memoize(Self.blink)
+
+        for _ in 0..<blinks {
+            population = population.distributingCounts(to: blink)
+        }
+        return population.values.sum()
     }
 
-    private func computeNumberOfStones(for stones: [Int], after iteration: Int) -> Int {
-        stones.sum { stone in
-            computeNumberOfStones(stone, iteration)
+    private static func blink(_ stone: Int) -> [Int] {
+        if stone == 0 { return [1] }
+        let engraving = String(stone)
+        let digits = engraving.utf8.count
+        if digits.isMultiple(of: 2) {
+            let half = digits / 2
+            return [Int(engraving.prefix(half))!, Int(engraving.suffix(half))!]
         }
-    }
-
-    private lazy var computeNumberOfStones = memoize(_computeNumberOfStones)
-    private func _computeNumberOfStones(stone: Int, iteration: Int) -> Int {
-        if iteration == 0 {
-            1
-        } else {
-            computeNumberOfStones(
-                for: newStones(from: stone),
-                after: iteration - 1
-            )
-        }
-    }
-
-    private func newStones(from stone: Int) -> [Int] {
-        if stone == 0 {
-            return [1]
-        }
-        let string = String(stone)
-        let numberOfDigits = string.utf8.count
-        let (quotient, remainder) = numberOfDigits.quotientAndRemainder(dividingBy: 2)
-        return if remainder == 0,
-          let firstHalf = Int(string.prefix(quotient)),
-          let secondHalf = Int(string.suffix(quotient)) {
-            [firstHalf, secondHalf]
-        } else {
-            [stone * 2024]
-        }
+        return [stone * 2024]
     }
 }

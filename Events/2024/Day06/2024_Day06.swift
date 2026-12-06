@@ -1,115 +1,111 @@
+import Graphs
 import Utils
 
-public final class AoC_2024_Day6 {
-    private let map: Map
-    private let guardStartPosition: Position
+private typealias Position = GridGraph.Vertex
+
+public final class AoC_2024_Day6: Puzzle {
+    private let obstacles: Set<Position>
+    private let start: Position
+    private let width, height: Int
 
     public init(_ input: Input) throws {
         let lines = try input.wholeInput.lines
         var obstacles: Set<Position> = []
-        var guardStartPosition: Position?
+        var start: Position?
         for (row, line) in lines.enumerated() {
-            for (column, character) in line.enumerated() {
+            for (column, tile) in line.enumerated() {
                 let position = Position(x: column, y: row)
-                switch character {
-                    case "#": obstacles.insert(position)
-                    case "^": guardStartPosition = position
-                    default: break
+                switch tile {
+                case "#": obstacles.insert(position)
+                case "^": start = position
+                default: break
                 }
             }
         }
-        guard let guardStartPosition else { throw ParseError() }
-        self.map = Map(width: lines.first?.count ?? 0, height: lines.count, obstacles: obstacles)
-        self.guardStartPosition = guardStartPosition
+        guard let start else { throw ParseError() }
+        self.start = start
+        self.obstacles = obstacles
+        width = lines.first?.count ?? 0
+        height = lines.count
     }
 
-    private lazy var patrol: Set<Position> = {
-        guard case .finite(let positions) = runPatrol(on: map) else { return [] }
-        return positions
+    // The guard follows the original patrol until the first approach to a new obstruction.
+    private lazy var firstApproaches: [Position: Guard]? = {
+        var guardOnPatrol = Guard(position: start, heading: .up)
+        var approaches: [Position: Guard] = [:]
+        var visited: Set<Guard> = []
+        while contains(guardOnPatrol.position) {
+            guard visited.insert(guardOnPatrol).inserted else { return nil }
+            let ahead = guardOnPatrol.position.moved(guardOnPatrol.heading)
+            if obstacles.contains(ahead) {
+                guardOnPatrol.heading = guardOnPatrol.heading.quarterTurns.right
+            } else {
+                if ahead != start, contains(ahead), approaches[ahead] == nil {
+                    approaches[ahead] = guardOnPatrol
+                }
+                guardOnPatrol.position = ahead
+            }
+        }
+        return approaches
     }()
 
     public func solvePart1() -> Int {
-        patrol.count
+        firstApproaches.map { $0.count + 1 } ?? 0
     }
 
     public func solvePart2() -> Int {
-        patrol.filter { $0 != guardStartPosition }.count {
-            runPatrol(on: map.withObstacle(at: $0)) == .circular
-        }
-    }
+        guard let firstApproaches else { return 0 }
+        let straightRun = memoize(stepsUntilTurnOrExit(from:))
 
-    private func runPatrol(on map: Map) -> Patrol {
-        map.runPatrol(at: guardStartPosition, heading: .up)
-    }
-}
-
-private struct Map {
-    let width: Int
-    let height: Int
-    private(set) var obstacles: Set<Position>
-
-    private struct State: Hashable {
-        var position: Position
-        var direction: Direction
-
-        mutating func advance() {
-            position.move(in: direction)
-        }
-    }
-
-    func runPatrol(at position: Position, heading direction: Direction) -> Patrol {
-        var currentState = State(position: position, direction: direction)
-        var visited: Set<State> = []
-        repeat {
-            guard visited.insert(currentState).inserted else { return .circular }
-            if willHitObstacle(at: currentState) {
-                currentState.direction.turnRight()
-            } else {
-                currentState.advance()
+        func causesLoop(obstruction: Position, firstApproach: Guard) -> Bool {
+            var patrol = Guard(position: firstApproach.position, heading: firstApproach.heading.quarterTurns.right)
+            var turns: Set<Guard> = []
+            while turns.insert(patrol).inserted {
+                let distance = straightRun(patrol)
+                if let ahead = patrol.distanceAhead(to: obstruction), ahead <= distance {
+                    patrol.position = patrol.position.moved(patrol.heading, by: ahead - 1)
+                } else {
+                    patrol.position = patrol.position.moved(patrol.heading, by: distance)
+                    if !contains(patrol.position) { return false }
+                }
+                patrol.heading = patrol.heading.quarterTurns.right
             }
-        } while isValidPosition(currentState.position)
-        return .finite(Set(visited.map(\.position)))
-    }
-
-    private func isValidPosition(_ position: Position) -> Bool {
-        (0 ..< width).contains(position.x) && (0 ..< height).contains(position.y)
-    }
-
-    private func willHitObstacle(at state: State) -> Bool {
-        var state = state
-        state.advance()
-        return obstacles.contains(state.position)
-    }
-
-    func withObstacle(at position: Position) -> Map {
-        var copy = self
-        copy.obstacles.insert(position)
-        return copy
-    }
-}
-
-private enum Patrol: Equatable {
-    case circular
-    case finite(Set<Position>)
-}
-
-private struct Position: Hashable {
-    private(set) var x, y: Int
-
-    mutating func move(in direction: Direction) {
-        switch direction {
-            case .up: y -= 1
-            case .down: y += 1
-            case .left: x -= 1
-            case .right: x += 1
+            return true
         }
+
+        return firstApproaches.count(where: causesLoop)
+    }
+
+    private func stepsUntilTurnOrExit(from patrol: Guard) -> Int {
+        var position = patrol.position
+        var steps = 0
+        while contains(position) {
+            let ahead = position.moved(patrol.heading)
+            if obstacles.contains(ahead) { break }
+            position = ahead
+            steps += 1
+        }
+        return steps
+    }
+
+    private func contains(_ position: Position) -> Bool {
+        (0..<width).contains(position.x) && (0..<height).contains(position.y)
     }
 }
 
-private enum Direction: Int {
-    case up, right, down, left
+private struct Guard: Hashable {
+    var position: Position
+    var heading: GridDirection
 
-    mutating func turnRight() {
-        self = Direction(rawValue: rawValue + 1) ?? .up
+    func distanceAhead(to obstruction: Position) -> Int? {
+        let distance: Int
+        switch heading {
+        case .up where position.x == obstruction.x: distance = position.y - obstruction.y
+        case .down where position.x == obstruction.x: distance = obstruction.y - position.y
+        case .left where position.y == obstruction.y: distance = position.x - obstruction.x
+        case .right where position.y == obstruction.y: distance = obstruction.x - position.x
+        default: return nil
+        }
+        return distance > 0 ? distance : nil
     }
 }

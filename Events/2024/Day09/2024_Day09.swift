@@ -1,82 +1,79 @@
 import Utils
 
-public final class AoC_2024_Day9 {
-    private let disk: [ElementType]
+public final class AoC_2024_Day9: Puzzle {
+    private let files: [File]
+    private let gaps: [Range<Int>]
 
     public init(_ input: Input) throws {
-        disk = try input.wholeInput.lazy.compactMap(\.wholeNumberValue).enumerated().flatMap { offset, element in
-            Array(repeating: offset.isMultiple(of: 2) ? .file(id: (offset + 1) / 2) : .freeSpace, count: element)
+        var files: [File] = []
+        var gaps: [Range<Int>] = []
+        var position = 0
+        for (index, length) in try input.wholeInput.compactMap(\.wholeNumberValue).enumerated() {
+            let blocks = position..<(position + length)
+            position = blocks.upperBound
+            guard !blocks.isEmpty else { continue }
+            if index.isMultiple(of: 2) {
+                files.append(File(id: index / 2, blocks: blocks))
+            } else if let last = gaps.last, last.upperBound == blocks.lowerBound {
+                // A zero-length file can leave two stretches of free space adjacent.
+                gaps[gaps.count - 1] = last.lowerBound..<blocks.upperBound
+            } else {
+                gaps.append(blocks)
+            }
         }
+        self.files = files
+        self.gaps = gaps
     }
 
     public func solvePart1() -> Int {
-        var disk = disk
-        var lastFileIndex = disk.endIndex
-        var lastSpaceIndex = disk.startIndex
-        while let firstSpace = (lastSpaceIndex ..< disk.endIndex).first(where: { disk[$0].id == nil }),
-              let lastFile = (disk.startIndex ..< lastFileIndex).lazy.last(where: { disk[$0].id != nil }),
-              firstSpace < lastFile {
-            disk.swapAt(lastFile, firstSpace)
-            lastFileIndex = lastFile
-            lastSpaceIndex = firstSpace
+        var checksum = files.sum { $0.checksum(in: $0.blocks) }
+        var gaps = gaps
+        var nextGap = gaps.startIndex
+        for file in files.reversed() {
+            var end = file.blocks.upperBound
+            while end > file.blocks.lowerBound {
+                guard nextGap < gaps.endIndex, gaps[nextGap].lowerBound < file.blocks.lowerBound else { return checksum }
+                let gap = gaps[nextGap]
+                let count = min(gap.count, end - file.blocks.lowerBound)
+                checksum -= file.checksum(in: (end - count)..<end)
+                checksum += file.checksum(in: gap.prefix(count))
+                end -= count
+                gaps[nextGap] = gap.dropFirst(count)
+                if gaps[nextGap].isEmpty { nextGap += 1 }
+            }
         }
-        return checksum(of: disk)
+        return checksum
     }
 
     public func solvePart2() -> Int {
-        var disk = disk
-        var lastFileIndex = disk.endIndex
-        var lastSpaceIndex = disk.startIndex
-        var lastFileId: Int = .max
-        while let fileIndex = (disk.startIndex ..< lastFileIndex).lazy.last(where: { disk[$0].id.map { $0 < lastFileId } ?? false }),
-              let id = disk[fileIndex].id {
-            let fileSize = (disk.startIndex ... fileIndex).reversed().prefix(while: { disk[$0].id == id }).count
-            if let spaceIndex = findNextSpace(in: disk, atLeast: fileSize), spaceIndex < fileIndex {
-                for offset in 0 ..< fileSize {
-                    lastFileIndex = fileIndex - offset
-                    lastSpaceIndex = spaceIndex + offset
-                    disk.swapAt(lastFileIndex, lastSpaceIndex)
-                }
-            }
-            lastFileId = id
-        }
-        return checksum(of: disk)
-    }
+        var gaps = gaps
+        // Gaps only shrink. Each file size can resume where it last found a fit.
+        let largestFile = files.lazy.map { $0.blocks.count }.max() ?? 0
+        var firstCandidateGapBySize = Array(repeating: gaps.startIndex, count: largestFile + 1)
+        var checksum = 0
+        for file in files.reversed() {
+            let size = file.blocks.count
+            var index = firstCandidateGapBySize[size]
+            while index < gaps.endIndex && gaps[index].count < size { index += 1 }
+            firstCandidateGapBySize[size] = index
 
-    private func checksum(of disk: [ElementType]) -> Int {
-        disk.enumerated().sum { offset, element in
-            switch element {
-                case .freeSpace: 0
-                case .file(let id): id * offset
+            if index < gaps.endIndex, gaps[index].lowerBound < file.blocks.lowerBound {
+                checksum += file.checksum(in: gaps[index].prefix(size))
+                gaps[index] = gaps[index].dropFirst(size)
+            } else {
+                checksum += file.checksum(in: file.blocks)
             }
         }
-    }
-
-    private func findNextSpace(in disk: [ElementType], atLeast minimumSize: Int) -> Int? {
-        for startIndex in disk.indices where disk[startIndex].id == nil {
-            let size = (startIndex ..< disk.endIndex).prefix(while: { disk[$0].id == nil }).count
-            if size >= minimumSize {
-                return startIndex
-            }
-        }
-        return nil
+        return checksum
     }
 }
 
-private enum ElementType {
-    case freeSpace
-    case file(id: Int)
+private struct File {
+    let id: Int
+    let blocks: Range<Int>
 
-    var id: Int? {
-        switch self {
-            case .file(let id): id
-            case .freeSpace: nil
-        }
-    }
-}
-
-extension [ElementType] {
-    var description: String {
-        map { $0.id.map(String.init) ?? "nil" }.joined(separator: ", ")
+    func checksum(in blocks: Range<Int>) -> Int {
+        let sumOfPositions = blocks.count * (blocks.lowerBound + blocks.upperBound - 1) / 2
+        return id * sumOfPositions
     }
 }

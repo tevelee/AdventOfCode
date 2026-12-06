@@ -1,10 +1,10 @@
 import Utils
 import RegexBuilder
 
-public final class AoC_2024_Day3 {
+public final class AoC_2024_Day3: Puzzle {
     private let instructions: String
 
-    private lazy var number = TryCapture {
+    private lazy var operand = TryCapture {
         Repeat(1...3) {
             One(.digit)
         }
@@ -12,11 +12,11 @@ public final class AoC_2024_Day3 {
         Int($0)
     }
 
-    private lazy var mul = Regex {
+    private lazy var multiplication = Regex {
         "mul("
-        number
+        operand
         ","
-        number
+        operand
         ")"
     }
 
@@ -25,22 +25,22 @@ public final class AoC_2024_Day3 {
     }
 
     public func solvePart1() -> Int {
-        instructions.matches(of: mul).sum { match in
+        instructions.matches(of: multiplication).sum { match in
             match.1 * match.2
         }
     }
 
     public func solvePart2() -> Int {
-        let full = Regex {
+        let recognizedInstruction = Regex {
             ChoiceOf {
                 "do()"
                 "don't()"
-                mul
+                multiplication
             }
         }
 
         var enabled = true
-        return instructions.matches(of: full).sum { match in
+        return instructions.matches(of: recognizedInstruction).sum { match in
             switch match.output {
                 case ("do()", _, _):
                     enabled = true

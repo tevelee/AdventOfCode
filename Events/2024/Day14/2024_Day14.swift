@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day14 {
+public final class AoC_2024_Day14: Puzzle {
     private let robots: [Robot]
 
     public init(_ input: Input) throws {
@@ -11,48 +11,60 @@ public final class AoC_2024_Day14 {
         }
     }
 
-    public func solvePart1(width: Int = 101, height: Int = 103) -> Int {
-        let halfWidth = (width - 1) / 2
-        let halfHeight = (height - 1) / 2
-        return robots
-            .map { robot in
-                robot.advanced(times: 100, width: width, height: height)
-            }
-            .grouped { robot in
-                switch (robot.position.x, robot.position.y) {
-                case (0 ..< halfWidth, 0 ..< halfHeight): "top left"
-                case (0 ..< halfWidth, halfHeight + 1 ... height): "bottom left"
-                case (halfWidth + 1 ... width, 0 ..< halfHeight): "top right"
-                case (halfWidth + 1 ... width, halfHeight + 1 ... height): "bottom right"
-                default: "divider"
-                }
-            }
-            .filter { $0.key != "divider" }
-            .product(of: \.value.count)
+    public func solvePart1(width: Int, height: Int) -> Int {
+        var quadrants = [0, 0, 0, 0]
+        for robot in robots {
+            let position = robot.position(after: 100, width: width, height: height)
+            guard position.x != width / 2, position.y != height / 2 else { continue }
+            let column = position.x < width / 2 ? 0 : 1
+            let row = position.y < height / 2 ? 0 : 1
+            quadrants[row * 2 + column] += 1
+        }
+        return quadrants.product()
     }
 
-    public func solvePart2(width: Int = 101, height: Int = 103) -> Int {
-        var robots = robots
-        var i = 0
-        while true {
-            i += 1
-            robots = robots.map { $0.advanced(width: width, height: height) }
-            let positions = Set(robots.map(\.position))
-            if (37...66).allSatisfy({ positions.contains(SIMD2($0, 23)) }) {
-                return i
+    public func solvePart2(width: Int, height: Int) -> Int {
+        let frame = TreeFrame(width: 31, height: 33)
+        guard width >= frame.width, height >= frame.height else { return 0 }
+        let rows = alignmentSchedule(on: \.y, period: height, minimumRobots: frame.width)
+        let columns = alignmentSchedule(on: \.x, period: width, minimumRobots: frame.height)
+        let candidates = rows.intersection(columns)
+        return candidates.events(in: 0..<candidates.period).first { time in
+            let occupied = Set(robots.map { $0.position(after: time, width: width, height: height) })
+            return frame.isPresent(in: occupied, fieldWidth: width, fieldHeight: height)
+        } ?? 0
+    }
+
+    private func alignmentSchedule(on axis: KeyPath<SIMD2<Int>, Int>, period: Int, minimumRobots: Int) -> EventSchedule {
+        let motion = robots.map { ($0.position[keyPath: axis], $0.velocity[keyPath: axis]) }
+        let phases = (0..<period).filter { time in
+            var counts = Array(repeating: 0, count: period)
+            for (position, velocity) in motion {
+                let coordinate = nonNegativeModulo(of: position + time * velocity, by: period)
+                counts[coordinate] += 1
+                if counts[coordinate] == minimumRobots { return true }
             }
-//            let hasLargeRow = (0 ..< height / 3).contains { y in
-//                (0 ..< width).windows(ofCount: 25).contains {
-//                    $0.allSatisfy { x in
-//                        positions.contains(SIMD2(x, y))
-//                    }
-//                }
-//            }
-//            if hasLargeRow {
-//                return i
-//            }
+            return false
         }
-        return 0
+        return EventSchedule(hits: phases, period: period)
+    }
+}
+
+private struct TreeFrame {
+    let width, height: Int
+
+    func isPresent(in occupied: Set<SIMD2<Int>>, fieldWidth: Int, fieldHeight: Int) -> Bool {
+        occupied.contains { topLeft in
+            let right = topLeft.x + width - 1
+            let bottom = topLeft.y + height - 1
+            guard right < fieldWidth, bottom < fieldHeight else { return false }
+            let horizontalEdges = (topLeft.x...right).allSatisfy { x in
+                occupied.contains(SIMD2(x, topLeft.y)) && occupied.contains(SIMD2(x, bottom))
+            }
+            return horizontalEdges && (topLeft.y...bottom).allSatisfy { y in
+                occupied.contains(SIMD2(topLeft.x, y)) && occupied.contains(SIMD2(right, y))
+            }
+        }
     }
 }
 
@@ -60,15 +72,10 @@ private struct Robot {
     let position: SIMD2<Int>
     let velocity: SIMD2<Int>
 
-    func advancedPosition(times: Int = 1) -> SIMD2<Int> {
-        position &+ times &* velocity
-    }
-
-    func advanced(times: Int = 1, width: Int, height: Int) -> Robot {
-        let nextPosition = advancedPosition(times: times)
-        return Robot(position: SIMD2(
-            nonNegativeModulo(of: nextPosition.x, by: width),
-            nonNegativeModulo(of: nextPosition.y, by: height)
-        ), velocity: velocity)
+    func position(after seconds: Int, width: Int, height: Int) -> SIMD2<Int> {
+        SIMD2(
+            nonNegativeModulo(of: position.x + seconds * velocity.x, by: width),
+            nonNegativeModulo(of: position.y + seconds * velocity.y, by: height)
+        )
     }
 }
