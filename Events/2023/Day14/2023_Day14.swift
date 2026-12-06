@@ -1,3 +1,4 @@
+import Graphs
 import Utils
 
 public final class AoC_2023_Day14: Puzzle {
@@ -22,19 +23,8 @@ public final class AoC_2023_Day14: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        var platform = platform
-        let cycleCount = 1_000_000_000
-        var firstSeen: [[Tile]: Int] = [:]
-        for cycle in 0..<cycleCount {
-            if let previous = firstSeen[platform.tiles] {
-                let remaining = (cycleCount - cycle) % (cycle - previous)
-                for _ in 0..<remaining { platform.spin() }
-                break
-            }
-            firstSeen[platform.tiles] = cycle
-            platform.spin()
-        }
-        return platform.northLoad
+        let spins = Orbit(from: platform) { $0.spun() }
+        return spins[1_000_000_000].northLoad
     }
 }
 
@@ -46,7 +36,7 @@ private enum Direction {
     case north, west, south, east
 }
 
-private struct Platform {
+private struct Platform: Hashable {
     var tiles: [Tile]
     let width, height: Int
 
@@ -56,11 +46,13 @@ private struct Platform {
         }
     }
 
-    mutating func spin() {
-        tilt(.north)
-        tilt(.west)
-        tilt(.south)
-        tilt(.east)
+    func spun() -> Self {
+        var next = self
+        next.tilt(.north)
+        next.tilt(.west)
+        next.tilt(.south)
+        next.tilt(.east)
+        return next
     }
 
     mutating func tilt(_ direction: Direction) {
