@@ -1,161 +1,127 @@
 import Utils
 
 public final class AoC_2022_Day21: Puzzle {
-    private let node: Node
+    private let root: Expression
 
     public init(_ input: Input) throws {
-        let entries = try parseEntries(input.wholeInput.lines)
-        node = try parseNode(from: entries, origin: "root")
+        var jobs: [String: Job] = [:]
+        for line in try input.wholeInput.lines {
+            let fields = line.split(separator: ": ", maxSplits: 1)
+            guard fields.count == 2 else { throw ParseError("Invalid monkey job: \(line)") }
+            jobs[String(fields[0])] = try Job(fields[1])
+        }
+
+        func expression(for name: String) throws -> Expression {
+            guard let job = jobs[name] else { throw ParseError("Unknown monkey: \(name)") }
+            let result: Expression = switch job {
+            case .number(let value): .number(value)
+            case let .operation(left, operation, right):
+                try .operation(expression(for: left), operation, expression(for: right))
+            }
+            switch name {
+            case "root": return result
+            case "humn": return .human(result)
+            default: return result.foldingConstants()
+            }
+        }
+
+        root = try expression(for: "root")
     }
 
     public func solvePart1() -> Int {
-        node.value
+        root.value()
     }
 
     public func solvePart2() -> Int {
-        let result = node.solveEquality(for: "humn")
-
-        if case let .operation(_, _, lhs, rhs) = node.replaceNode(named: "humn", with: .number(name: "humn", value: result)) {
-            precondition(lhs.value == rhs.value)
+        guard case let .operation(left, _, right) = root else { return root.value() }
+        let answer: Int = switch (left, right) {
+        case (.number, .number): root.value()
+        case (.number(let target), _): right.humanValue(toYell: target)
+        default: left.humanValue(toYell: right.value())
         }
-
-        return result
+        precondition(left.value(human: answer) == right.value(human: answer))
+        return answer
     }
 }
 
-private func parseEntries(_ lines: some Sequence<String>) throws -> [String: Entry] {
-    var entries: [String: Entry] = [:]
-    let number = /(?<name>\w+): (?<value>\d+)/
-    let operation = /(?<name>\w+): (?<lhs>\w+) (?<operation>.) (?<rhs>\w+)/
-    for line in lines {
-        if let output = line.wholeMatch(of: number)?.output, let value = Int(output.value) {
-            let name = String(output.name)
-            entries[name] = .number(name: name, value: value)
-        } else if let output = line.wholeMatch(of: operation)?.output, let operation = output.operation.first {
-            let name = String(output.name)
-            entries[name] = .operation(name: name, operation: operation, lhs: String(output.lhs), rhs: String(output.rhs))
+private enum Job {
+    case number(Int)
+    case operation(String, Operation, String)
+
+    init(_ text: Substring) throws {
+        if let number = Int(text) {
+            self = .number(number)
         } else {
-            throw ParseError("Invalid monkey job: \(line)")
-        }
-    }
-    return entries
-}
-
-private func parseNode(from entries: [String: Entry], origin: String) throws -> Node {
-    switch entries[origin] {
-    case let .number(name, value):
-        .number(name: name, value: value)
-    case let .operation(name, character, lhs, rhs):
-        try .operation(name: name,
-                       operation: Operation(from: character),
-                       lhs: parseNode(from: entries, origin: lhs),
-                       rhs: parseNode(from: entries, origin: rhs))
-    default:
-        throw ParseError("Unknown monkey: \(origin)")
-    }
-}
-
-private enum Entry {
-    case number(name: String, value: Int)
-    case operation(name: String, operation: Character, lhs: String, rhs: String)
-}
-
-private struct Operation: Sendable {
-    let perform: @Sendable (Int, Int) -> Int
-    let inverse: @Sendable (Int, Int) -> Int
-    let isCommutative: Bool
-
-    static let addition = Operation(perform: { $0 + $1 }, inverse: { $0 - $1 }, isCommutative: true)
-    static let subtraction = Operation(perform: { $0 - $1 }, inverse: { $0 + $1 }, isCommutative: false)
-    static let multiplication = Operation(perform: { $0 * $1 }, inverse: { $0 / $1 }, isCommutative: true)
-    static let division = Operation(perform: { $0 / $1 }, inverse: { $0 * $1 }, isCommutative: false)
-}
-
-private extension Operation {
-    init(from character: Character) throws {
-        switch character {
-        case "+": self = .addition
-        case "-": self = .subtraction
-        case "*": self = .multiplication
-        case "/": self = .division
-        default: throw ParseError("Unknown arithmetic operation: \(character)")
-        }
-    }
-}
-
-private enum Node {
-    case number(name: String, value: Int)
-    indirect case operation(name: String, operation: Operation, lhs: Node, rhs: Node)
-
-    var value: Int {
-        switch self {
-        case let .number(_, value):
-            value
-        case let .operation(_, operation, lhs, rhs):
-            operation.perform(lhs.value, rhs.value)
-        }
-    }
-
-    var name: String {
-        switch self {
-        case let .number(name, _), let .operation(name, _, _, _):
-            name
-        }
-    }
-
-    func hasNode(named name: String) -> Bool {
-        switch self {
-        case .number(name, _), .operation(name, _, _, _):
-            true
-        case .number:
-            false
-        case let .operation(_, _, lhs, rhs):
-            lhs.hasNode(named: name) || rhs.hasNode(named: name)
-        }
-    }
-
-    func solveEquality(for nodeToSolve: String) -> Int {
-        if case let .operation(_, _, lhs, rhs) = self {
-            if lhs.hasNode(named: nodeToSolve) {
-                return lhs.findValue(forChildNodeNamed: nodeToSolve, toBeEqualTo: rhs.value)
+            let words = text.split(separator: " ")
+            guard words.count == 3, let operation = Operation(rawValue: String(words[1])) else {
+                throw ParseError("Invalid monkey job: \(text)")
             }
-            if rhs.hasNode(named: nodeToSolve) {
-                return rhs.findValue(forChildNodeNamed: nodeToSolve, toBeEqualTo: lhs.value)
-            }
+            self = .operation(String(words[0]), operation, String(words[2]))
         }
-        return value
     }
+}
 
-    func findValue(forChildNodeNamed name: String, toBeEqualTo value: Int) -> Int {
-        if self.name == name {
-            return value
-        }
-        guard case let .operation(_, operation, lhs, rhs) = self else {
-            preconditionFailure("Cannot solve for \(name) in a number node")
-        }
-        return if lhs.hasNode(named: name) {
-            // x + 3 = 5 -> 5 - 3
-            // x - 3 = 5 -> 5 + 3
-            lhs.findValue(forChildNodeNamed: name, toBeEqualTo: operation.inverse(value, rhs.value))
-        } else if operation.isCommutative {
-            // 3 + x = 5 -> 5 - 3
-            rhs.findValue(forChildNodeNamed: name, toBeEqualTo: operation.inverse(value, lhs.value))
-        } else {
-            // 13 - x = 5 -> 13 - 5
-            rhs.findValue(forChildNodeNamed: name, toBeEqualTo: operation.perform(lhs.value, value))
+private enum Operation: String {
+    case add = "+", subtract = "-", multiply = "*", divide = "/"
+
+    func apply(_ left: Int, _ right: Int) -> Int {
+        switch self {
+        case .add: left + right
+        case .subtract: left - right
+        case .multiply: left * right
+        case .divide: left / right
         }
     }
 
-    func replaceNode(named nodeNameToReplace: String, with node: Node) -> Node {
-        if name == nodeNameToReplace {
-            node
-        } else if case let .operation(name, operation, lhs, rhs) = self {
-            .operation(name: name,
-                       operation: operation,
-                       lhs: lhs.replaceNode(named: nodeNameToReplace, with: node),
-                       rhs: rhs.replaceNode(named: nodeNameToReplace, with: node))
+    func leftOperand(for result: Int, givenRight right: Int) -> Int {
+        switch self {
+        case .add: result - right
+        case .subtract: result + right
+        case .multiply: result / right
+        case .divide: result * right
+        }
+    }
+
+    func rightOperand(for result: Int, givenLeft left: Int) -> Int {
+        switch self {
+        case .add: result - left
+        case .subtract: left - result
+        case .multiply: result / left
+        case .divide: left / result
+        }
+    }
+}
+
+private enum Expression {
+    case number(Int)
+    indirect case human(Expression)
+    indirect case operation(Expression, Operation, Expression)
+
+    func foldingConstants() -> Self {
+        if case let .operation(.number(left), operation, .number(right)) = self {
+            .number(operation.apply(left, right))
         } else {
             self
+        }
+    }
+
+    func value(human: Int? = nil) -> Int {
+        switch self {
+        case .number(let number): number
+        case .human(let job): human ?? job.value()
+        case let .operation(left, operation, right):
+            operation.apply(left.value(human: human), right.value(human: human))
+        }
+    }
+
+    func humanValue(toYell target: Int) -> Int {
+        switch self {
+        case .human: target
+        case let .operation(.number(left), operation, right):
+            right.humanValue(toYell: operation.rightOperand(for: target, givenLeft: left))
+        case let .operation(left, operation, right):
+            left.humanValue(toYell: operation.leftOperand(for: target, givenRight: right.value()))
+        case .number: preconditionFailure("A constant cannot be solved for humn")
         }
     }
 }

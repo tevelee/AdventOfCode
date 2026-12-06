@@ -35,6 +35,19 @@ private struct Day21 {
         #expect(problem.solvePart2() == 301)
     }
 
+    @Test(arguments: [("-", 13, 5, 8), ("/", 18, 3, 6)])
+    func solvesForRightOperand(operation: String, left: Int, target: Int, human: Int) throws {
+        let input = """
+        root: target + branch
+        target: \(target)
+        branch: left \(operation) humn
+        left: \(left)
+        humn: 2
+        """
+        let problem = try CurrentPuzzle(.text(input))
+        #expect(problem.solvePart2() == human)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
