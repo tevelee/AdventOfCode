@@ -24,30 +24,35 @@ public final class AoC_2024_Day14: Puzzle {
     }
 
     public func solvePart2(width: Int, height: Int) -> Int {
-        // The picture has a 31 × 33 rectangular frame. Its top edge requires
-        // at least 31 robots on the same row, whichever column it starts in.
         let frameWidth = 31, frameHeight = 33
         guard width >= frameWidth, height >= frameHeight else { return 0 }
-        let possibleRowPhases = (0..<height).map { phase in
-            var counts = Array(repeating: 0, count: height)
-            for robot in robots {
-                let row = nonNegativeModulo(of: robot.position.y + phase * robot.velocity.y, by: height)
-                counts[row] += 1
-            }
-            return counts.contains { $0 >= frameWidth }
-        }
-        for time in 0..<lowestCommonMultiple(width, height) where possibleRowPhases[time % height] {
+        let rows = alignmentSchedule(on: \.y, period: height, minimumRobots: frameWidth)
+        let columns = alignmentSchedule(on: \.x, period: width, minimumRobots: frameHeight)
+        let candidates = rows.intersection(columns)
+        return candidates.events(in: 0..<candidates.period).first { time in
             let occupied = Set(robots.map { $0.position(after: time, width: width, height: height) })
-            for corner in occupied where corner.x + frameWidth <= width && corner.y + frameHeight <= height {
+            return occupied.contains { corner in
                 let bottom = corner.y + frameHeight - 1
                 let right = corner.x + frameWidth - 1
-                if (corner.x...right).allSatisfy({ occupied.contains(SIMD2($0, corner.y)) && occupied.contains(SIMD2($0, bottom)) }),
-                   (corner.y...bottom).allSatisfy({ occupied.contains(SIMD2(corner.x, $0)) && occupied.contains(SIMD2(right, $0)) }) {
-                    return time
-                }
+                return right < width && bottom < height
+                    && (corner.x...right).allSatisfy { occupied.contains(SIMD2($0, corner.y)) && occupied.contains(SIMD2($0, bottom)) }
+                    && (corner.y...bottom).allSatisfy { occupied.contains(SIMD2(corner.x, $0)) && occupied.contains(SIMD2(right, $0)) }
             }
+        } ?? 0
+    }
+
+    private func alignmentSchedule(on axis: KeyPath<SIMD2<Int>, Int>, period: Int, minimumRobots: Int) -> EventSchedule {
+        let motion = robots.map { ($0.position[keyPath: axis], $0.velocity[keyPath: axis]) }
+        let phases = (0..<period).filter { time in
+            var counts = Array(repeating: 0, count: period)
+            for (position, velocity) in motion {
+                let coordinate = nonNegativeModulo(of: position + time * velocity, by: period)
+                counts[coordinate] += 1
+                if counts[coordinate] == minimumRobots { return true }
+            }
+            return false
         }
-        return 0
+        return EventSchedule(hits: phases, period: period)
     }
 }
 
