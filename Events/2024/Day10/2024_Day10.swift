@@ -21,7 +21,7 @@ public final class AoC_2024_Day10: Puzzle {
         }
         let positionsByHeight = Dictionary(grouping: grid.vertices(), by: height(at:))
         let downhill = (0...9).reversed().flatMap { positionsByHeight[$0, default: []] }
-        let trails = tabulatedValues(in: downhill, storingIn: grid.vertexMap(repeating: Trails())) { position, trailsFrom in
+        let trails = grid.vertexMap(repeating: Trails()).tabulating(downhill) { position, trailsFrom in
             if height(at: position) == 9 { return Trails(reachableSummits: [position], trailCount: 1) }
             return ascents.successors(of: position).reduce(into: Trails()) { summary, uphill in
                 summary.include(trailsFrom(uphill))
