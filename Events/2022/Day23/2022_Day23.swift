@@ -4,10 +4,8 @@ public final class AoC_2022_Day23: Puzzle {
     private let grove: Grove
 
     public init(_ input: Input) throws {
-        let elves = try input.wholeInput.lines.enumerated().flatMap { row, line in
-            line.enumerated().compactMap { column, tile in
-                tile == "#" ? Position(row: row, column: column) : nil
-            }
+        let elves = try input.wholeInput.lines.coordinates(of: "#").map { x, y in
+            Position(row: y, column: x)
         }
         grove = Grove(elves: elves)
     }

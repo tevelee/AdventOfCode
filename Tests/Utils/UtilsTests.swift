@@ -60,3 +60,8 @@ private struct IntegerArithmetic {
     #expect(iterate(from: 5, times: 0) { $0 * 2 } == 5)
     #expect(iterate(from: 5, times: 3) { $0 * 2 } == 40)
 }
+
+@Test func coordinatesFollowRowOrderAcrossRaggedRows() {
+    let matches = ["", ".#.#", "#"].coordinates(of: "#")
+    #expect(matches.elementsEqual([(1, 1), (3, 1), (0, 2)], by: ==))
+}

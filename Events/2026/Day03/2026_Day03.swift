@@ -7,15 +7,7 @@ public final class AoC_2026_Day3: Puzzle {
     private lazy var maxY = positions.maxValue(of: \.y) ?? 0
 
     public init(_ input: Input) throws {
-        positionsInOrder = try input.wholeInput.lines.enumerated().flatMap { y, line in
-            line.enumerated().compactMap { x, character in
-                if character == "#" {
-                    Position(x: x, y: y)
-                } else {
-                    nil
-                }
-            }
-        }
+        positionsInOrder = try input.wholeInput.lines.coordinates(of: "#").map(Position.init)
         positions = Set(positionsInOrder)
     }
 
