@@ -9,17 +9,21 @@ public final class AoC_2022_Day25: Puzzle {
 
     public func solve() async throws -> String {
         var total = 0
-        for try await line in input.lines {
-            total += try line.reduce(0) { number, symbol in
-                guard let digit = Self.digits.firstIndex(of: symbol) else { throw ParseError() }
-                return number * 5 + (digit - 2)
-            }
+        for try await number in input.lines {
+            total += try Self.value(of: number)
         }
         return Self.snafu(from: total)
     }
 
     // Balanced base five uses digits from -2 through 2.
     private static let digits: [Character] = ["=", "-", "0", "1", "2"]
+
+    private static func value(of snafu: String) throws -> Int {
+        try snafu.reduce(0) { number, symbol in
+            guard let digit = digits.firstIndex(of: symbol) else { throw ParseError() }
+            return number * 5 + (digit - 2)
+        }
+    }
 
     private static func snafu(from number: Int) -> String {
         var result: [Character] = []
