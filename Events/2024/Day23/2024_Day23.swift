@@ -27,17 +27,8 @@ public final class AoC_2024_Day23: Puzzle {
     }
 
     public func solvePart2() -> String {
-        var graph = AdjacencyList()
-        let vertices = connections.mapValues { _ in graph.addVertex() }
-        let names = Dictionary(uniqueKeysWithValues: vertices.map { ($0.value, $0.key) })
-        for (computer, neighbors) in connections {
-            for neighbor in neighbors where neighbor != computer {
-                graph.addEdge(from: vertices[computer]!, to: vertices[neighbor]!)
-            }
-        }
-        let parties = graph.findCliques(using: .bronKerbosch())
-        let largest = parties.cliques(ofSize: parties.maximalCliqueSize)
-        return largest.map { $0.map { names[$0]! }.sorted() }
+        let network = InlineGraph(vertices: connections.keys) { connections[$0, default: []] }
+        return network.findCliques().maximumCliques.map { $0.sorted() }
             .min { $0.lexicographicallyPrecedes($1) }?.joined(separator: ",") ?? ""
     }
 }
