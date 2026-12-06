@@ -18,7 +18,7 @@ public final class AoC_2024_Day18 {
     }
 
     public func solvePart1(limit: Int) -> Int {
-        shortestPath(after: limit) ?? 0
+        distanceToExit(after: limit) ?? 0
     }
 
     public func solvePart2() -> String? {
@@ -46,11 +46,10 @@ public final class AoC_2024_Day18 {
     private var start: Position { Position(x: 0, y: 0) }
     private var exit: Position { Position(x: grid.width - 1, y: grid.height - 1) }
 
-    private func shortestPath(after count: Int) -> Int? {
+    private func distanceToExit(after count: Int) -> Int? {
         let corrupted = Set(bytes.prefix(count))
         guard !corrupted.contains(start), !corrupted.contains(exit) else { return nil }
-        let safeMemory = grid.filterVertices { !corrupted.contains($0) }
-        let distances = safeMemory.unweightedDistances(from: start, storingIn: grid.vertexMap(repeating: nil))
-        return distances[exit]
+        return grid.filterVertices { !corrupted.contains($0) }
+            .unweightedDistance(from: start, to: exit)
     }
 }
