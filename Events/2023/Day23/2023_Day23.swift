@@ -27,20 +27,8 @@ public final class AoC_2023_Day23: Puzzle {
     private func longestHike(respectingSlopes: Bool) -> Int {
         let junctions = trails.vertices().filter { $0 == entrance || $0 == exit || trails.outDegree(of: $0) != 2 }
         let index = Dictionary(uniqueKeysWithValues: junctions.enumerated().map { ($1, $0) })
-        let corridors = junctions.map { junction in
-            trails.outgoingEdges(of: junction).compactMap { edge -> Corridor? in
-                var previous = junction
-                var current = edge.destination
-                var length = 1
-                while true {
-                    if respectingSlopes && !canLeave(previous, toward: current) { return nil }
-                    if let destination = index[current] { return Corridor(destination: destination, length: length) }
-                    let next = trails.outgoingEdges(of: current).first { $0.destination != previous }!.destination
-                    previous = current
-                    current = next
-                    length += 1
-                }
-            }.sorted { $0.length > $1.length }
+        let corridors = junctions.map {
+            traceCorridors(from: $0, junctionIndex: index, respectingSlopes: respectingSlopes)
         }
 
         let finish = index[exit]!
@@ -77,6 +65,24 @@ public final class AoC_2023_Day23: Puzzle {
             }
             visited[hike.junction] = false
         } ?? 0
+    }
+
+    private func traceCorridors(
+        from junction: GridGraph.Vertex, junctionIndex: [GridGraph.Vertex: Int], respectingSlopes: Bool
+    ) -> [Corridor] {
+        trails.outgoingEdges(of: junction).compactMap { edge -> Corridor? in
+            var previous = junction
+            var current = edge.destination
+            var length = 1
+            while true {
+                if respectingSlopes && !canLeave(previous, toward: current) { return nil }
+                if let destination = junctionIndex[current] { return Corridor(destination: destination, length: length) }
+                let next = trails.outgoingEdges(of: current).first { $0.destination != previous }!.destination
+                previous = current
+                current = next
+                length += 1
+            }
+        }.sorted { $0.length > $1.length }
     }
 
     private func canLeave(_ tile: GridGraph.Vertex, toward next: GridGraph.Vertex) -> Bool {
