@@ -11,21 +11,9 @@ public final class AoC_2023_Day24: Puzzle {
     }
 
     public func solvePart1(_ range: ClosedRange<Double>) -> Int {
-        var intersections = 0
-        for (index, first) in hailstones.enumerated() {
-            for second in hailstones[(index + 1)...] {
-                let separation = second.position - first.position
-                let determinant = first.velocity.cross(second.velocity).z
-                guard determinant != 0 else { continue }
-                let firstTime = Double(separation.cross(second.velocity).z) / Double(determinant)
-                let secondTime = Double(separation.cross(first.velocity).z) / Double(determinant)
-                guard firstTime >= 0, secondTime >= 0 else { continue }
-                let x = Double(first.position.x) + firstTime * Double(first.velocity.x)
-                let y = Double(first.position.y) + firstTime * Double(first.velocity.y)
-                if range.contains(x) && range.contains(y) { intersections += 1 }
-            }
+        hailstones.allPairs().count { first, second in
+            first.crossesPathInXYPlane(of: second, within: range)
         }
-        return intersections
     }
 
     public func solvePart2() -> Int {
@@ -56,6 +44,18 @@ public final class AoC_2023_Day24: Puzzle {
 
 private struct Trajectory {
     let position, velocity: Vector
+
+    func crossesPathInXYPlane(of other: Self, within area: ClosedRange<Double>) -> Bool {
+        let separation = other.position - position
+        let determinant = velocity.cross(other.velocity).z
+        guard determinant != 0 else { return false }
+        let time = Double(separation.cross(other.velocity).z) / Double(determinant)
+        let otherTime = Double(separation.cross(velocity).z) / Double(determinant)
+        guard time >= 0, otherTime >= 0 else { return false }
+        let x = Double(position.x) + time * Double(velocity.x)
+        let y = Double(position.y) + time * Double(velocity.y)
+        return area.contains(x) && area.contains(y)
+    }
 
     func crossingPlane(normal: Vector) -> Collision? {
         // A point lies in the plane when (position + time * velocity) · normal = 0.
