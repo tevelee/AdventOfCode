@@ -20,8 +20,10 @@ public final class AoC_2023_Day5: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        let seedRanges = seeds.chunks(ofCount: 2).map {
-            $0.first! ..< ($0.first! + $0.last!)
+        let seedRanges = seeds.chunks(ofCount: 2).map { pair in
+            let start = pair.first!
+            let length = pair.last!
+            return start ..< (start + length)
         }
         let locations = maps.reduce(seedRanges) { $1.destinations(for: $0) }
         return locations.minValue(of: \.lowerBound) ?? 0
