@@ -122,7 +122,7 @@ let package = Package(
          .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
          .package(
              url: "https://github.com/tevelee/swift-graphs.git",
-             .upToNextMinor(from: "0.7.0"),
+             .upToNextMinor(from: "0.8.0"),
              traits: [.defaults, "GridGraph", "Optimization", "Advanced"]
          ),
          .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.40.0"),
