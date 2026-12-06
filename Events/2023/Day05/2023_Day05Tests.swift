@@ -53,6 +53,19 @@ private struct Day5 {
         #expect(problem.solvePart2() == 46)
     }
 
+    @Test(arguments: [(9, 1, 9), (10, 4, 50), (12, 4, 2), (14, 3, 2), (16, 2, 16), (9, 9, 2)])
+    func mapsOnlyTheFirstMatchingRange(start: Int, length: Int, minimum: Int) throws {
+        let almanac = """
+        seeds: \(start) \(length)
+
+        seed-to-location map:
+        50 10 4
+        0 12 4
+        """
+        let problem = try CurrentPuzzle(.text(almanac))
+        #expect(problem.solvePart2() == minimum)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
