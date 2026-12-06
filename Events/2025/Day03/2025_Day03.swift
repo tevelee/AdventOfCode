@@ -8,23 +8,23 @@ public final class AoC_2025_Day3: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        try await solve(numberOfDigits: 2)
+        try await totalOutputJoltage(using: 2)
     }
 
     public func solvePart2() async throws -> Int {
-        try await solve(numberOfDigits: 12)
+        try await totalOutputJoltage(using: 12)
     }
     
-    private func solve(numberOfDigits: Int) async throws -> Int {
+    private func totalOutputJoltage(using batteryCount: Int) async throws -> Int {
         try await banks.sum { bank in
-            Int(digits: maxDigits(from: bank[...], until: numberOfDigits))
+            Int(digits: highestJoltageDigits(in: bank[...], choosing: batteryCount))
         }
     }
     
-    private func maxDigits(from bank: ArraySlice<Int>, until limit: Int) -> [Int] {
-        if limit == 0 { return [] }
-        guard let value = bank.dropLast(limit - 1).max(),
-              let index = bank.firstIndex(of: value) else { return [] }
-        return [value] + maxDigits(from: bank[(index + 1)...], until: limit - 1)
+    private func highestJoltageDigits(in bank: ArraySlice<Int>, choosing count: Int) -> [Int] {
+        guard count > 0 else { return [] }
+        let candidates = bank.dropLast(count - 1)
+        guard let digit = candidates.max(), let index = candidates.firstIndex(of: digit) else { return [] }
+        return [digit] + highestJoltageDigits(in: bank[(index + 1)...], choosing: count - 1)
     }
 }
