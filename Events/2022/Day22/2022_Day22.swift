@@ -17,15 +17,15 @@ public final class AoC_2022_Day22: Puzzle {
     private lazy var initialState = State(tile: map.startingTile, facing: .right)
 
     public func solvePart1() -> Int {
-        solve(with: WrapAround(on: map))
+        password(using: WrapAround(on: map))
     }
 
     public func solvePart2() -> Int {
-        solve(with: Cube(from: map))
+        password(using: Cube(from: map))
     }
 
-    private func solve(with strategy: MovingStrategy) -> Int {
-        map.perform(instructions, initialState: initialState, movingStrategy: strategy).score
+    private func password(using strategy: MovingStrategy) -> Int {
+        map.perform(instructions, initialState: initialState, movingStrategy: strategy).password
     }
 }
 
@@ -51,24 +51,14 @@ private struct Position: Hashable, CustomStringConvertible {
 private struct Tile: Hashable {
     let position: Position
     let isWall: Bool
-
-    var score: Int {
-        1000 * (position.row + 1) + 4 * (position.column + 1)
-    }
 }
 
 private struct State: Hashable {
     var tile: Tile
     var facing: Direction
 
-    var score: Int {
-        tile.score + facing.rawValue
-    }
-
-    func applying(block: (inout State) -> Void) -> State {
-        var copy = self
-        block(&copy)
-        return copy
+    var password: Int {
+        1000 * (tile.position.row + 1) + 4 * (tile.position.column + 1) + facing.rawValue
     }
 }
 
@@ -85,7 +75,7 @@ private struct WrapAround: MovingStrategy {
 
     func moveForward(from state: State) -> State {
         let tile = moveForward(from: state.tile, in: state.facing)
-        return state.applying { $0.tile = tile }
+        return State(tile: tile, facing: state.facing)
     }
 
     private func moveForward(from tile: Tile, in direction: Direction) -> Tile {
