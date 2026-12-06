@@ -62,8 +62,6 @@ private struct DisplayEntry {
             }
         }
 
-        return try output.reduce(0) { value, pattern in
-            try value * 10 + digit(for: Set(pattern))
-        }
+        return try Int(digits: output.map { try digit(for: Set($0)) })
     }
 }
