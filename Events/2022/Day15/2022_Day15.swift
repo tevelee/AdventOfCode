@@ -29,7 +29,7 @@ public final class AoC_2022_Day15: Puzzle {
         // beyond the reach of at least one sensor.
         for sensor in sensors {
             for side in sensor.justOutsideCoverage {
-                if let beacon = uncoveredPosition(from: side.start, to: side.end, within: range) {
+                if let beacon = uncoveredPosition(on: side, within: range) {
                     return beacon.tuningFrequency
                 }
             }
@@ -37,21 +37,13 @@ public final class AoC_2022_Day15: Puzzle {
         return 0
     }
 
-    private func uncoveredPosition(from start: Position, to end: Position, within range: ClosedRange<Int>) -> Position? {
-        guard range.overlaps(min(start.x, end.x)...max(start.x, end.x)),
-              range.overlaps(min(start.y, end.y)...max(start.y, end.y)) else { return nil }
+    private func uncoveredPosition(on side: PerimeterSide, within range: ClosedRange<Int>) -> Position? {
+        guard range.overlaps(side.xRange), range.overlaps(side.yRange) else { return nil }
 
         // A sensor covering both ends of a straight segment covers everything between them.
-        if sensors.contains(where: { $0.covers(start) && $0.covers(end) }) { return nil }
-        if start == end { return start }
-
-        let dx = (end.x - start.x).signum()
-        let dy = (end.y - start.y).signum()
-        let half = abs(end.x - start.x) / 2
-        let middle = Position(x: start.x + dx * half, y: start.y + dy * half)
-        let next = Position(x: middle.x + dx, y: middle.y + dy)
-        return uncoveredPosition(from: start, to: middle, within: range)
-            ?? uncoveredPosition(from: next, to: end, within: range)
+        if sensors.contains(where: { $0.covers(side.start) && $0.covers(side.end) }) { return nil }
+        guard let (first, second) = side.halves else { return side.start }
+        return uncoveredPosition(on: first, within: range) ?? uncoveredPosition(on: second, within: range)
     }
 }
 
@@ -75,13 +67,31 @@ private struct Sensor {
         return (position.x - reach)..<(position.x + reach + 1)
     }
 
-    var justOutsideCoverage: [(start: Position, end: Position)] {
+    var justOutsideCoverage: [PerimeterSide] {
         let distance = radius + 1
         let north = Position(x: position.x, y: position.y - distance)
         let east = Position(x: position.x + distance, y: position.y)
         let south = Position(x: position.x, y: position.y + distance)
         let west = Position(x: position.x - distance, y: position.y)
-        return [(north, east), (east, south), (south, west), (west, north)]
+        return [.init(start: north, end: east), .init(start: east, end: south),
+                .init(start: south, end: west), .init(start: west, end: north)]
+    }
+}
+
+private struct PerimeterSide {
+    let start, end: Position
+
+    var xRange: ClosedRange<Int> { min(start.x, end.x)...max(start.x, end.x) }
+    var yRange: ClosedRange<Int> { min(start.y, end.y)...max(start.y, end.y) }
+
+    var halves: (Self, Self)? {
+        guard start != end else { return nil }
+        let dx = (end.x - start.x).signum()
+        let dy = (end.y - start.y).signum()
+        let half = abs(end.x - start.x) / 2
+        let middle = Position(x: start.x + dx * half, y: start.y + dy * half)
+        let next = Position(x: middle.x + dx, y: middle.y + dy)
+        return (Self(start: start, end: middle), Self(start: next, end: end))
     }
 }
 
