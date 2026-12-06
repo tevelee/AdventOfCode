@@ -75,9 +75,9 @@ private struct Keypad {
     func pressCosts(controlledBy controller: [Transition: Int]?) -> [Transition: Int] {
         routes.mapValues { alternatives in
             guard let controller else { return alternatives[0].count }
-            return alternatives.map { commands in
+            return alternatives.minValue { commands in
                 commands.sum { controller[$0]! }
-            }.min()!
+            }!
         }
     }
 
