@@ -1,55 +1,43 @@
+private import Algorithms
 import Utils
 
-public final class AoC_2023_Day6 {
-    private let input: Input
+public final class AoC_2023_Day6: Puzzle {
+    private let races: [Race]
+    private let combinedRace: Race
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        let lines = Array(try input.wholeInput.lines)
+        guard lines.count == 2 else { throw ParseError() }
+        let times = lines[0].words.dropFirst()
+        let distances = lines[1].words.dropFirst()
+        races = zip(times.compactMap(Int.init), distances.compactMap(Int.init)).map(Race.init)
+        guard let time = Int(times.joined()), let distance = Int(distances.joined()) else { throw ParseError() }
+        combinedRace = Race(time: time, bestDistance: distance)
     }
 
-    public func solvePart1() throws -> Int {
-        let (times, distances) = try parseSegments { $0.compactMap { Int($0) } }
-        let races = zip(times, distances).map(Race.init)
-        return races.product(of: numberOfWaysToBeat_procedual)
+    public func solvePart1() -> Int {
+        races.product(of: \.winningHoldTimes)
     }
 
-    public func solvePart2() throws -> Int {
-        let (time, distance) = try parseSegments { $0.joined() }
-        guard let time = Int(time), let distance = Int(distance) else { throw ParseError() }
-        let race = Race(time: time, bestDistance: distance)
-        return numberOfWaysToBeat_quadraticCalculation(race: race)
-    }
-
-    private func parseSegments<T>(_ transform: (Array<Substring>.SubSequence) -> T) throws -> (T, T) {
-        let lines = try Array(input.wholeInput.lines)
-        return (
-            parse(input: lines[0], transform: transform),
-            parse(input: lines[1], transform: transform)
-        )
-    }
-
-    private func parse<T>(input: String, transform: (Array<Substring>.SubSequence) -> T) -> T {
-        transform(input.split(separator: " ", omittingEmptySubsequences: true).dropFirst())
-    }
-
-    private func numberOfWaysToBeat_procedual(race: Race) -> Int {
-        (0...race.time).count { start in
-            start * (race.time - start) > race.bestDistance
-        }
-    }
-
-    private func numberOfWaysToBeat_quadraticCalculation(race: Race) -> Int {
-        // x * (t - x) > d
-        // -x^2 + t*x - d = 0
-        // t +/- sqrt(t^2 - 4*d) / 2
-        let s = sqrt(Double(race.time * race.time - 4 * (race.bestDistance + 1)))
-        let one = (Double(race.time) - s) / 2.0
-        let two = (Double(race.time) + s) / 2.0
-        return Int(two.rounded(.down)) - Int(one.rounded(.up)) + 1
+    public func solvePart2() -> Int {
+        combinedRace.winningHoldTimes
     }
 }
 
 private struct Race {
     let time: Int
     let bestDistance: Int
+
+    var winningHoldTimes: Int {
+        // Distance rises until halfway, then falls symmetrically. Dividing by
+        // travel time lets us test the record without multiplying large times.
+        func beatsRecord(holding hold: Int) -> Bool {
+            let travel = time - hold
+            return travel > 0 && hold > bestDistance / travel
+        }
+        let halfway = time / 2
+        guard beatsRecord(holding: halfway) else { return 0 }
+        let firstWinningHold = (0..<halfway).partitioningIndex(where: beatsRecord)
+        return time - 2 * firstWinningHold + 1
+    }
 }

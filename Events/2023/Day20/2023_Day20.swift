@@ -1,193 +1,210 @@
-private import Algorithms
+private import Collections
+import Graphs
 import Utils
 
-public final class AoC_2023_Day20 {
-    private let machine: Machine
+public final class AoC_2023_Day20: Puzzle {
+    private let network: PulseNetwork
 
     public init(_ input: Input) throws {
-        machine = try Machine(input: input)
+        network = try PulseNetwork(input.wholeInput)
     }
-    
+
     public func solvePart1() -> Int {
-        machine.reset()
-        for _ in 1...1000 {
-            machine.pushButton()
+        var memory = PulseMemory()
+        var low = 0, high = 0
+        for _ in 0..<1000 {
+            network.pressButton(memory: &memory) { delivery in
+                switch delivery.pulse {
+                case .low: low += 1
+                case .high: high += 1
+                }
+            }
         }
-        return machine.pulsesSent.product(of: \.value)
+        return low * high
     }
 
     public func solvePart2() -> Int {
-        numberOfIterationsRequired(
-            for: desiredModulePulseCombination(for: ["rx": .low])
-        )
-        .lowestCommonMultiple(of: \.value)
+        network.firstLowPulse(to: "rx")
     }
-
-    private func numberOfIterationsRequired(for desiredState: [String: Pulse]) -> [String: Int] {
-        machine.reset()
-        var numberOfIterationsRequiredPerModule = desiredState.mapValues { _ in 0 }
-        var iteration = 0
-        while numberOfIterationsRequiredPerModule.values.contains(0) {
-            iteration += 1
-            machine.pushButton { instruction in
-                if numberOfIterationsRequiredPerModule[instruction.destination] == 0, desiredState[instruction.destination] == instruction.pulse {
-                    numberOfIterationsRequiredPerModule[instruction.destination] = iteration
-                }
-            }
-        }
-        return numberOfIterationsRequiredPerModule
-    }
-
-    private func desiredModulePulseCombination(for desiredState: [String : Pulse]) -> [String : Pulse] {
-        var desiredState = desiredState
-        search: while true {
-            let inputs = desiredState.keys.flatMap(machine.inputs).sorted()
-            let pulseCombinations = Array(repeating: Pulse.allCases, count: inputs.count).flatMap { $0 }.uniquePermutations(ofCount: inputs.count)
-            for combination in pulseCombinations {
-                let modulePulseCombination = zip(inputs, combination).map { (module: $0, pulse: $1) }
-                let instructions = modulePulseCombination.map {
-                    Machine.Instruction(
-                        sender: machine.inputs(of: $0.module).first!,
-                        pulse: $0.pulse,
-                        destination: $0.module
-                    )
-                }
-                var canFulfillGoal = false
-                machine.reset()
-                machine.send(instructions: instructions) {
-                    if desiredState[$0.destination] == $0.pulse {
-                        canFulfillGoal = true
-                    }
-                }
-                desiredState = Dictionary(uniqueKeysWithValues: modulePulseCombination)
-                if canFulfillGoal {
-                    break search
-                }
-            }
-        }
-        return desiredState
-    }
-
-
 }
 
-private final class Machine {
-    private lazy var modules: [String: Module] = createModules()
-    private var inputs: [String: Set<String>] = [:]
-    private var outputs: [String: [String]] = [:]
-    private var types: [String: Character?] = [:]
-    var pulsesSent: [Pulse: Int] = [:]
+private enum Pulse { case low, high }
 
-    init(input: Input) throws {
-        for entry in try input.wholeInput.lines {
-            var (name, list) = try entry.split(" -> ").elements()
-            let output = list.split(", ")
-            let prefix: Character = if name.hasPrefix("&") || name.hasPrefix("%") {
-                name.removeFirst()
-            } else {
-                "-"
-            }
-            types[name] = prefix
-            outputs[name] = output
-            for module in output {
-                inputs[module, default: []].insert(name)
-            }
-        }
-    }
+private struct Delivery {
+    let sender: String
+    let pulse: Pulse
+    let destination: String
+}
 
-    private func createModules() -> [String: Module] {
-        types.map { name, prefix in
-            let factory = switch prefix {
-            case "%":
-                FlipFlop.init
-            case "&":
-                Conjunction.init
-            default:
-                Broadcaster.init
-            }
-            return factory(name, inputs[name, default: []], outputs[name]!)
-        }.keyed(by: \.name)
-    }
+private struct PulseMemory: Hashable {
+    var onFlipFlops: Set<String> = []
+    var highInputs: [String: Set<String>] = [:]
 
-    func reset() {
-        modules = createModules()
-    }
-
-    func pushButton(evaluate: ((Instruction) -> Void)? = nil) {
-        send(instructions: [Instruction(sender: "button", pulse: .low, destination: "broadcaster")], evaluate: evaluate)
-    }
-
-    func send(instructions: [Instruction], evaluate: ((Instruction) -> Void)? = nil) {
-        var instructions = instructions
-        while !instructions.isEmpty {
-            let instruction = instructions.removeFirst()
-            evaluate?(instruction)
-            pulsesSent[instruction.pulse, default: 0] += 1
-            if let module = modules[instruction.destination],
-               let pulse = module.handle(pulse: instruction.pulse, from: instruction.sender) {
-                instructions += module.outputs.map { Instruction(sender: instruction.destination, pulse: pulse, destination: $0) }
-            }
-        }
-    }
-
-    func inputs(of module: String) -> some Collection<String> {
-        modules.filter { $0.value.outputs.contains(module) }.keys
-    }
-
-    struct Instruction: CustomStringConvertible {
-        let sender: String
-        let pulse: Pulse
-        let destination: String
-
-        var description: String {
-            "\(sender) -\(pulse)-> \(destination)"
-        }
-    }
-
-    private class Module {
-        var name: String
-        var inputs: Set<String>
-        var outputs: [String]
-
-        init(name: String, inputs: Set<String>, outputs: [String]) {
-            self.name = name
-            self.inputs = inputs
-            self.outputs = outputs
-        }
-
-        func handle(pulse: Pulse, from module: String) -> Pulse? { nil }
-    }
-
-    private final class FlipFlop: Module {
-        private var isOn = false
-
-        override func handle(pulse: Pulse, from module: String) -> Pulse? {
-            switch pulse {
+    mutating func receive(_ delivery: Delivery, at module: PulseNetwork.Module) -> Pulse? {
+        let name = delivery.destination
+        switch module.kind {
+        case .broadcaster:
+            return delivery.pulse
+        case .flipFlop:
+            guard delivery.pulse == .low else { return nil }
+            if onFlipFlops.remove(name) != nil { return .low }
+            onFlipFlops.insert(name)
+            return .high
+        case .conjunction:
+            switch delivery.pulse {
+            case .high: highInputs[name, default: []].insert(delivery.sender)
             case .low:
-                isOn.toggle()
-                return isOn ? .high : .low
-            case .high:
-                return nil
+                highInputs[name]?.remove(delivery.sender)
+                if highInputs[name]?.isEmpty == true { highInputs[name] = nil }
+            }
+            let allInputsHigh = highInputs[name, default: []].count == module.inputs.count
+            return allInputsHigh ? .low : .high
+        }
+    }
+
+    mutating func include(_ independentBranch: Self) {
+        onFlipFlops.formUnion(independentBranch.onFlipFlops)
+        highInputs.merge(independentBranch.highInputs) { $0.union($1) }
+    }
+}
+
+private struct PulseNetwork {
+    struct Module {
+        enum Kind { case broadcaster, flipFlop, conjunction }
+        let kind: Kind
+        let outputs: [String]
+        var inputs: Set<String> = []
+    }
+
+    private let modules: [String: Module]
+
+    init(_ text: String) throws {
+        var modules: [String: Module] = [:]
+        for line in text.lines {
+            let (label, destinations) = try line.split(separator: " -> ").elements()
+            let kind: Module.Kind = switch label.first {
+            case "%": .flipFlop
+            case "&": .conjunction
+            default: .broadcaster
+            }
+            let name = kind == .broadcaster ? String(label) : String(label.dropFirst())
+            modules[name] = Module(kind: kind, outputs: destinations.split(separator: ", ").map(String.init))
+        }
+        for (name, module) in modules {
+            for destination in module.outputs {
+                modules[destination]?.inputs.insert(name)
+            }
+        }
+        self.modules = modules
+    }
+
+    private init(modules: [String: Module]) {
+        self.modules = modules
+    }
+
+    func pressButton(memory: inout PulseMemory, observe: (Delivery) -> Void) {
+        var queue: Deque = [Delivery(sender: "button", pulse: .low, destination: "broadcaster")]
+        while let delivery = queue.popFirst() {
+            observe(delivery)
+            guard let module = modules[delivery.destination],
+                  let pulse = memory.receive(delivery, at: module) else { continue }
+            for output in module.outputs {
+                queue.append(Delivery(sender: delivery.destination, pulse: pulse, destination: output))
             }
         }
     }
 
-    private final class Conjunction: Module {
-        private var memory: [String: Pulse] = [:]
-
-        override func handle(pulse: Pulse, from module: String) -> Pulse {
-            memory[module] = pulse
-            return inputs.allSatisfy { memory[$0, default: .low] == .high } ? .low : .high
+    private func deliversLow(to receiver: String, memory: inout PulseMemory) -> Bool {
+        var received = false
+        pressButton(memory: &memory) { delivery in
+            if delivery.destination == receiver && delivery.pulse == .low { received = true }
         }
+        return received
     }
 
-    private final class Broadcaster: Module {
-        override func handle(pulse: Pulse, from module: String) -> Pulse {
-            pulse
+    func firstLowPulse(to receiver: String) -> Int {
+        let senders = modules.compactMap { name, module in module.outputs.contains(receiver) ? name : nil }
+        guard !senders.isEmpty else { return 0 }
+        if senders.count == 1, let answer = firstLowFromIndependentCounters(gate: senders[0], receiver: receiver) {
+            return answer
         }
-    }
-}
 
-private enum Pulse: CaseIterable {
-    case low, high
+        var memory = PulseMemory()
+        var visited: Set<PulseMemory> = []
+        var press = 0
+        while visited.insert(memory).inserted {
+            press += 1
+            if deliversLow(to: receiver, memory: &memory) { return press }
+        }
+        return 0 // The entire machine repeated without delivering low.
+    }
+
+    private struct CounterCycle {
+        let start: Int
+        let period: Int
+        let memoryBeforeHigh: PulseMemory
+    }
+
+    // The live receiver has a single conjunction fed by independent counters. A low
+    // delivery is possible only where all their high-pulse presses coincide.
+    private func firstLowFromIndependentCounters(gate: String, receiver: String) -> Int? {
+        guard let cycles = independentCounterCycles(feeding: gate) else { return nil }
+
+        // Check the transient before using the repeating states.
+        let transient = cycles.maxValue(of: \.start) ?? 0
+        var memory = PulseMemory()
+        for step in 0..<transient {
+            if deliversLow(to: receiver, memory: &memory) { return step + 1 }
+        }
+        let interval = cycles.lowestCommonMultiple(of: \.period)
+        let firstAlignment = (transient / interval + 1) * interval
+
+        // Recreate that press and observe the actual FIFO delivery. All subsequent
+        // alignments begin in the same relevant state, including the gate's low inputs.
+        var aligned = PulseMemory()
+        for cycle in cycles { aligned.include(cycle.memoryBeforeHigh) }
+        return deliversLow(to: receiver, memory: &aligned) ? firstAlignment : 0
+    }
+
+    private func independentCounterCycles(feeding gate: String) -> [CounterCycle]? {
+        guard let conjunction = modules[gate], conjunction.kind == .conjunction,
+              !conjunction.inputs.isEmpty, !conjunction.inputs.contains("broadcaster"),
+              modules["broadcaster"]?.inputs.isEmpty == true else { return nil }
+
+        let upstream = LazyIncidenceGraph { (name: String) in modules[name]?.inputs ?? [] }
+            .filterVertices { $0 != "broadcaster" }
+        var claimedModules: Set<String> = []
+        var cycles: [CounterCycle] = []
+        for sender in conjunction.inputs {
+            let counterModules = upstream.reachableVertices(from: sender)
+            guard !counterModules.contains(gate), claimedModules.isDisjoint(with: counterModules) else { return nil }
+            claimedModules.formUnion(counterModules)
+            let branch = PulseNetwork(modules: modules.filter { $0.key == "broadcaster" || counterModules.contains($0.key) })
+            guard let cycle = try? branch.counterCycle(from: sender, to: gate) else { return nil }
+            cycles.append(cycle)
+        }
+        return cycles
+    }
+
+    private struct GateRetainedHigh: Error {}
+
+    private func counterCycle(from sender: String, to gate: String) throws -> CounterCycle? {
+        var sentHigh: [Bool] = []
+        let states = try Orbit(from: PulseMemory(), using: .firstVisit()) { before in
+            var after = before
+            var pulses: [Pulse] = []
+            pressButton(memory: &after) { delivery in
+                if delivery.sender == sender, delivery.destination == gate { pulses.append(delivery.pulse) }
+            }
+            guard pulses.last != .high else { throw GateRetainedHigh() }
+            sentHigh.append(pulses.contains(.high))
+            return after
+        }
+
+        // State i is the memory before press i + 1.
+        let highs = sentHigh.indices.dropFirst(states.cycleStart).filter { sentHigh[$0] }
+        guard highs.count == 1, let beforeHigh = highs.first,
+              (beforeHigh + 1).isMultiple(of: states.period) else { return nil }
+        return CounterCycle(start: states.cycleStart, period: states.period, memoryBeforeHigh: states[beforeHigh])
+    }
 }

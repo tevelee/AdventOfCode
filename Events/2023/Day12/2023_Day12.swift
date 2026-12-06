@@ -1,98 +1,63 @@
-private import Algorithms
+import Utils
 
-public final class AoC_2023_Day12 {
-    private let entries: AnyAsyncSequence<Entry>
+public final class AoC_2023_Day12: Puzzle {
+    private let records: AnyAsyncSequence<SpringRecord>
 
     public init(_ input: Input) {
-        entries = input.lines
-            .map { line in
-                guard let (pattern, rest) = line.words.headAndTail else { throw ParseError() }
-                return Entry(pattern: Array(pattern), groups: rest.joined().integers)
-            }
-            .eraseToAnyAsyncSequence()
+        records = input.lines.map { line in
+            let (springs, groups) = try line.words.elements()
+            return SpringRecord(springs: Array(springs), damagedGroups: groups.integers)
+        }
+        .eraseToAnyAsyncSequence()
     }
 
     public func solvePart1() async throws -> Int {
-        try await entries.sum(of: numberOfPossibleArrangements)
+        try await records.sum(of: \.arrangements)
     }
 
     public func solvePart2() async throws -> Int {
-        try await entries.map(\.unfolded).sum(of: numberOfPossibleArrangements)
+        try await records.sum(of: \.unfolded.arrangements)
     }
+}
 
-    private lazy var numberOfPossibleArrangements = memoize(_numberOfPossibleArrangements)
+private struct SpringRecord {
+    let springs: [Character]
+    let damagedGroups: [Int]
 
-    private func _numberOfPossibleArrangements(for entry: Entry) -> Int {
-        switch entry.pattern.first {
-        case ".":
-            processDot(entry)
-        case "?":
-            processQuestionMark(entry)
-        case "#":
-            processHash(for: entry)
-        case nil:
-            processEndOfPattern(for: entry)
-        default:
-            fatalError("invalid character")
-        }
-    }
-
-    private func processDot(_ entry: Entry) -> Int {
-        numberOfPossibleArrangements(Entry(pattern: entry.pattern.dropFirst(), groups: entry.groups))
-    }
-
-    private func processQuestionMark(_ entry: Entry) -> Int {
-        let withDot = numberOfPossibleArrangements(Entry(pattern: ["."] + entry.pattern.dropFirst(), groups: entry.groups))
-        let withHash = numberOfPossibleArrangements(Entry(pattern: ["#"] + entry.pattern.dropFirst(), groups: entry.groups))
-        return withDot + withHash
-    }
-
-    private func processHash(for entry: Entry) -> Int {
-        guard let sizeOfFirstGroup = entry.groups.first else {
-            return 0
-        }
-        let prefix = entry.pattern.prefix { $0 == "#" || $0 == "?" }
-        let sizeOfPrefix = prefix.count
-        if entry.pattern == prefix, sizeOfFirstGroup == sizeOfPrefix {
-            return numberOfPossibleArrangements(Entry(pattern: [], groups: entry.groups.dropFirst()))
-        }
-        guard sizeOfFirstGroup <= sizeOfPrefix, entry.pattern[safe: sizeOfFirstGroup] != "#" else {
-            return 0
-        }
-        return numberOfPossibleArrangements(
-            Entry(
-                pattern: entry.pattern.dropFirst(sizeOfFirstGroup + 1),
-                groups: entry.groups.dropFirst()
-            )
+    var unfolded: Self {
+        Self(
+            springs: Array(Array(repeating: springs, count: 5).joined(separator: ["?"])),
+            damagedGroups: Array(Array(repeating: damagedGroups, count: 5).joined())
         )
     }
 
-    private func processEndOfPattern(for entry: Entry) -> Int {
-        entry.groups.isEmpty ? 1 : 0
-    }
-}
+    var arrangements: Int {
+        let lastDamagedSpring = springs.lastIndex(of: "#")
+        var spaceForGroup = Array(repeating: 0, count: springs.count + 1)
+        for spring in springs.indices.reversed() where springs[spring] != "." {
+            spaceForGroup[spring] = 1 + spaceForGroup[spring + 1]
+        }
 
-private struct Entry: Hashable {
-    let pattern: ArraySlice<Character>
-    let groups: ArraySlice<Int>
+        // A suffix is determined by the next spring and the next damaged group.
+        var cache = Array(repeating: Array<Int?>(repeating: nil, count: springs.count), count: damagedGroups.count)
+        func count(from spring: Int, nextGroup: Int) -> Int {
+            guard nextGroup < damagedGroups.count else {
+                return spring > (lastDamagedSpring ?? -1) ? 1 : 0
+            }
+            guard spring < springs.count else { return 0 }
+            if let cached = cache[nextGroup][spring] { return cached }
 
-    var unfolded: Entry {
-        Entry(
-            pattern: pattern.repeated(5, separator: ["?"]),
-            groups: groups.repeated(5)
-        )
-    }
-}
+            var arrangements = springs[spring] == "#" ? 0 : count(from: spring + 1, nextGroup: nextGroup)
+            let length = damagedGroups[nextGroup]
+            let separator = spring + length
+            let groupFits = spaceForGroup[spring] >= length && (separator == springs.count || springs[separator] != "#")
+            if groupFits {
+                arrangements += count(from: separator + 1, nextGroup: nextGroup + 1)
+            }
+            cache[nextGroup][spring] = arrangements
+            return arrangements
+        }
 
-extension Entry {
-    init(pattern: [Character], groups: [Int]) {
-        self.pattern = pattern[...]
-        self.groups = groups[...]
-    }
-}
-
-private extension ArraySlice {
-    func repeated(_ times: Int, separator: Self = []) -> [Element] {
-        Array<Self>(repeating: self, count: times).interspersed(with: separator).flatMap { $0 }
+        return count(from: 0, nextGroup: 0)
     }
 }

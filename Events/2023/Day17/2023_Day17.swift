@@ -1,137 +1,90 @@
-import Utils
 import Graphs
+import Utils
 
-public final class AoC_2023_Day17 {
-    private let grid: [[Int]]
-    private let topLeft, bottomRight: Position
+private typealias Position = GridGraph.Vertex
+
+public final class AoC_2023_Day17: Puzzle {
+    private let heatLoss: [[Int]]
+    private let grid: GridGraph
+    private let destination: Position
 
     public init(_ input: Input) throws {
-        grid = try input.wholeInput.lines.map { Array($0).compactMap(\.wholeNumberValue) }
-        guard let first = grid.positions().first, let last = grid.positions().reversed().first else { throw ParseError() }
-        topLeft = first
-        bottomRight = last
+        heatLoss = try input.wholeInput.lines.map { $0.compactMap(\.wholeNumberValue) }
+        guard let lastRow = heatLoss.last, !lastRow.isEmpty,
+              heatLoss.allSatisfy({ $0.count == lastRow.count }) else { throw ParseError() }
+        grid = GridGraph(width: lastRow.count, height: heatLoss.count)
+        destination = Position(x: lastRow.count - 1, y: heatLoss.count - 1)
     }
 
     public func solvePart1() -> Int {
-        solve(range: 0...3)
+        leastHeatLoss(straightRun: 1...3)
     }
 
     public func solvePart2() -> Int {
-        solve(range: 4...10)
+        leastHeatLoss(straightRun: 4...10)
     }
 
-    private func solve(range: ClosedRange<Int>) -> Int {
-        let graph = LazyIncidenceGraph(neighbors: { (state: State) in
-            Direction.allCases.compactMap { direction in
-                if let existingDirection = state.direction, existingDirection != direction, state.length < range.lowerBound {
-                    return nil
-                }
-                if state.direction == direction, state.length == range.upperBound {
-                    return nil
-                }
-                if state.direction == direction.opposite {
-                    return nil
-                }
-
-                var position = state.position
-                position.move(in: direction)
-                guard self.isValid(position) else { return nil }
-
-                let length = direction == state.direction ? state.length : 0
-                return State(
-                    position: position,
-                    direction: direction,
-                    length: length + 1
-                )
-            }
-        })
-        .withEdgeProperty(for: Weight.self) { edge, _ in
-            Double(self.grid[edge.destination.position])
-        }
-        let path = graph
-        .shortestPath(
-            from: State(topLeft),
-            until: { [bottomRight] in
-                $0.position == bottomRight && $0.length >= range.lowerBound
-            },
-            using: .aStar(weight: .property(\.weight), heuristic: .init { destination, _ in
-                Double(abs(destination.position.x - self.bottomRight.x) + abs(destination.position.y - self.bottomRight.y))
-            })
+    private func leastHeatLoss(straightRun: ClosedRange<Int>) -> Int {
+        let city = LazyIncidenceGraph(edges: { self.runs(from: $0, lengths: straightRun) })
+        let start = Turn(block: Position(x: 0, y: 0), arrival: .start)
+        let losses = city.shortestDistances(
+            from: start, storingIn: HeatLosses(in: grid),
+            using: .dijkstra(weight: .init { run, _ in run.heatLoss })
         )
-        return path?
-        .vertices
-        .dropFirst()
-        .sum { self.grid[$0.position] } ?? 0
+        return losses.minimum(at: destination) ?? 0
     }
 
-    private func isValid(_ position: Position) -> Bool {
-        grid.indices.contains(position.y) && grid[position.y].indices.contains(position.x)
-    }
-}
-
-private struct State: Hashable {
-    let position: Position
-    let direction: Direction?
-    let length: Int
-}
-
-extension State {
-    init(_ position: Position) {
-        self.position = position
-        self.direction = nil
-        self.length = 0
-    }
-}
-
-private struct Position: Hashable {
-    var x, y: Int
-
-    mutating func move(in direction: Direction) {
-        switch direction {
-        case .up: y -= 1
-        case .left: x -= 1
-        case .down: y += 1
-        case .right: x += 1
+    // A turn-to-turn edge charges for every block the crucible enters on a straight run.
+    private func runs(from turn: Turn, lengths: ClosedRange<Int>) -> [Run] {
+        var runs: [Run] = []
+        for (direction, arrival) in Arrival.headings where arrival != turn.arrival {
+            let blocks = grid.ray(from: turn.block, by: GridGraph.delta(for: direction)).dropFirst()
+            var heat = 0
+            for (offset, block) in blocks.prefix(lengths.upperBound).enumerated() {
+                let length = offset + 1
+                heat += heatLoss[block.y][block.x]
+                if lengths.contains(length) {
+                    let nextTurn = Turn(block: block, arrival: arrival)
+                    runs.append(Run(source: turn, destination: nextTurn, heatLoss: heat))
+                }
+            }
         }
-    }
-
-    var coordinates: SIMD2<Double> {
-        SIMD2(Double(x), Double(y))
+        return runs
     }
 }
 
-private enum Direction: CaseIterable {
-    case up, left, down, right
-
-    var opposite: Direction {
-        switch self {
-        case .up: .down
-        case .left: .right
-        case .down: .up
-        case .right: .left
-        }
-    }
+private struct Run: EdgeProtocol {
+    let source, destination: Turn
+    let heatLoss: Int
 }
 
-private extension Array where Element: Collection, Element.Index == Int {
-    subscript(position: Position) -> Element.Element {
-        self[position.y][position.x]
-    }
-
-    func positions() -> some Collection<Position> {
-        self.lazy.enumerated().flatMap { y, line in
-            line.indices.lazy.map { Position(x: $0, y: y) }
-        }
-    }
+private struct Turn {
+    let block: Position
+    let arrival: Arrival
 }
 
-private enum Weight: EdgeProperty {
-    static let defaultValue = 0.0
+private enum Arrival: Int, CaseIterable {
+    case start, horizontal, vertical
+
+    static let headings: [(GridDirection, Arrival)] = [
+        (.up, .vertical), (.left, .horizontal), (.down, .vertical), (.right, .horizontal)
+    ]
 }
 
-private extension EdgeProperties {
-    var weight: Double {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+// The legal turns at a block depend on how the crucible arrived there.
+private struct HeatLosses: MutablePropertyMap {
+    private var byArrival: [GridGraph.VertexMap<Int?>]
+
+    init(in grid: GridGraph) {
+        byArrival = Array(repeating: grid.vertexMap(repeating: nil), count: Arrival.allCases.count)
+    }
+
+    subscript(turn: Turn) -> Int? {
+        get { byArrival[turn.arrival.rawValue][turn.block] }
+        set { byArrival[turn.arrival.rawValue][turn.block] = newValue }
+    }
+
+    func minimum(at block: Position) -> Int? {
+        byArrival.compactMap { $0[block] }.min()
     }
 }

@@ -1,7 +1,7 @@
 private import Algorithms
 import Utils
 
-public final class AoC_2023_Day18 {
+public final class AoC_2023_Day18: Puzzle {
     private let entries: [Entry]
 
     public init(_ input: Input) throws {
@@ -11,19 +11,19 @@ public final class AoC_2023_Day18 {
                   let length = Int(output.length) else {
                 return nil
             }
-            return Entry(direction: direction, length: length, color: String(output.color))
+            return Entry(move: Move(direction: direction, length: length), color: String(output.color))
         }
     }
 
     public func solvePart1() -> Int {
-        solve(entries.map { Move(direction: $0.direction, length: $0.length) })
+        lagoonCapacity(for: entries.map(\.move))
     }
 
     public func solvePart2() -> Int {
-        solve(entries.map { Move(hex: $0.color) })
+        lagoonCapacity(for: entries.map { Move(hex: $0.color) })
     }
 
-    private func solve(_ moves: [Move]) -> Int {
+    private func lagoonCapacity(for moves: [Move]) -> Int {
         let polygon = path(moves: moves).map { ($0.x, $0.y) }
         return numberOfPoints(inside: polygon) + circumference(of: polygon)
     }
@@ -51,14 +51,13 @@ extension Move {
     init(hex: String) {
         var characters = hex
         let direction = Direction.from(hexDigit: characters.removeLast())
-        let length = characters.compactMap(\.hexDigitValue).reduce(0) { $0 * 16 + $1 }
+        let length = Int(digits: characters.lazy.compactMap(\.hexDigitValue), radix: 16)
         self.init(direction: direction, length: length)
     }
 }
 
 private struct Entry {
-    let direction: Direction
-    let length: Int
+    let move: Move
     let color: String
 }
 

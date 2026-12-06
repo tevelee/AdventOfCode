@@ -1,208 +1,109 @@
-private import Algorithms
 import Utils
 
-public final class AoC_2023_Day19 {
-    private var workflows: [String: Workflow]
-    private let ratings: [Rating]
+public final class AoC_2023_Day19: Puzzle {
+    private let workflows: [String: [Rule]]
+    private let parts: [[Character: Int]]
 
     public init(_ input: Input) throws {
-        let paragraphs = try input.wholeInput.paragraphs
-        workflows = try paragraphs[0].map(Workflow.init).keyed(by: \.name)
-        ratings = paragraphs[1].map(Rating.init)
-
-        eliminateRedundantRules(in: &workflows)
+        let (flows, parts) = try input.wholeInput.paragraphs.elements()
+        workflows = try Dictionary(uniqueKeysWithValues: flows.map { line in
+            guard let match = line.wholeMatch(of: /(?<name>[a-z]+)\{(?<rules>[^}]+)\}/) else { throw ParseError() }
+            return (String(match.name), try match.rules.split(separator: ",").map(Rule.init))
+        })
+        self.parts = parts.map { line in
+            Dictionary(uniqueKeysWithValues: line.matches(of: /([xmas])=(\d+)/).map {
+                (Character(String($0.output.1)), Int($0.output.2)!)
+            })
+        }
     }
 
     public func solvePart1() -> Int {
-        ratings
-            .filter { isAccepted(rating: $0) }
-            .sum { $0.x + $0.m + $0.a + $0.s }
+        parts.filter(isAccepted).sum { $0.values.sum() }
+    }
+
+    private func isAccepted(_ part: [Character: Int]) -> Bool {
+        var decision = Decision.redirect("in")
+        while case .redirect(let name) = decision {
+            guard let rule = workflows[name]?.first(where: { $0.condition?.matches(part) ?? true }) else { return false }
+            decision = rule.decision
+        }
+        return decision == .accept
     }
 
     public func solvePart2() -> Int {
-        acceptableRanges(within: Ranges(all: 1...4000)).sum(of: \.numberOfCombinations)
+        acceptedCombinations(in: Dictionary(uniqueKeysWithValues: "xmas".map { ($0, 1..<4001) }), at: .redirect("in"))
     }
 
-    private func isAccepted(rating: Rating, for workflowName: String = "in") -> Bool {
-        guard let workflow = workflows[workflowName] else { return false }
-        let decision = workflow.rules.first { $0.evaluate(rating) }!.decision
-        return switch decision {
-        case .accept: true
-        case .reject: false
-        case .redirect(let name): isAccepted(rating: rating, for: name)
-        }
-    }
-
-    private func acceptableRanges(in workflow: String = "in", within ranges: Ranges) -> [Ranges] {
-        acceptableRanges(rules: workflows[workflow]!.rules, within: ranges)
-    }
-
-    private func acceptableRanges(rules: [Rule], within ranges: Ranges) -> [Ranges] {
-        var result: [Ranges] = []
-
-        var rules = rules
-        let rule = rules.removeFirst()
-
-        if let condition = rule.condition {
-            result += acceptableRanges(rule: rule, within: condition.operation == .lessThan
-                ? ranges.updated(condition.property) { $0.lowerBound ... condition.value - 1 }
-                : ranges.updated(condition.property) { condition.value + 1 ... $0.upperBound }
-            )
-            result += acceptableRanges(rules: rules, within: condition.operation == .lessThan
-                ? ranges.updated(condition.property) { condition.value ... $0.upperBound }
-                : ranges.updated(condition.property) { $0.lowerBound ... condition.value }
-            )
-        } else {
-            result += acceptableRanges(rule: rule, within: ranges)
-        }
-        return result
-    }
-
-    private func acceptableRanges(rule: Rule, within ranges: Ranges) -> [Ranges] {
-        switch rule.decision {
-        case .accept:
-            [ranges]
+    private func acceptedCombinations(in ranges: [Character: Range<Int>], at decision: Decision) -> Int {
+        switch decision {
+        case .reject: return 0
+        case .accept: return ranges.values.product(of: \.count)
         case .redirect(let name):
-            acceptableRanges(in: name, within: ranges)
-        case .reject:
-            []
-        }
-    }
-
-    private func eliminateRedundantRules(in workflows: inout [String: Workflow]) {
-        let redundant = redundantWorkflows(workflows)
-        if redundant.isEmpty { return }
-        for workflow in redundant {
-            let name = workflow.name
-            let decision = workflow.rules[0].decision
-            for workflow in workflows.values {
-                for (offset, rule) in workflow.rules.enumerated() where rule.decision == .redirect(name) {
-                    workflows[workflow.name]?.rules[offset].decision = decision
+            var remaining = ranges
+            var accepted = 0
+            for rule in workflows[name]! {
+                guard let condition = rule.condition else {
+                    return accepted + acceptedCombinations(in: remaining, at: rule.decision)
                 }
+                let (match, rest) = condition.split(remaining[condition.category]!)
+                if !match.isEmpty {
+                    var matched = remaining
+                    matched[condition.category] = match
+                    accepted += acceptedCombinations(in: matched, at: rule.decision)
+                }
+                if rest.isEmpty { break }
+                remaining[condition.category] = rest
             }
-            workflows[workflow.name] = nil
+            return accepted
         }
-        eliminateRedundantRules(in: &workflows)
-    }
-
-    private func redundantWorkflows(_ workflows: [String : Workflow]) -> [Workflow] {
-        workflows.values.filter { workflow in
-            workflow.rules.allSatisfy { $0.decision == workflow.rules[0].decision }
-        }
-    }
-}
-
-private struct Rating {
-    let x, m, a, s: Int
-}
-
-extension Rating {
-    init(rawString: String) {
-        let values = rawString.integers
-        x = values[0]
-        m = values[1]
-        a = values[2]
-        s = values[3]
-    }
-}
-
-private struct Workflow {
-    let name: String
-    var rules: [Rule]
-
-    init(rawString: String) throws {
-        guard let output = rawString.firstMatch(of: /(?<name>.*){(?<rules>.*)}/)?.output else { throw ParseError() }
-        name = String(output.name)
-        rules = output.rules.split(",").map(Rule.init)
     }
 }
 
 private struct Rule {
-    var condition: Condition?
-    var decision: Decision
+    let condition: Condition?
+    let decision: Decision
 
-    func evaluate(_ rating: Rating) -> Bool {
-        condition?.evaluate(rating) ?? true
+    init(_ rule: Substring) throws {
+        if let match = rule.wholeMatch(of: /([xmas])([<>])(\d+):([a-zA-Z]+)/) {
+            guard let category = match.output.1.first, let threshold = Int(match.output.3) else { throw ParseError() }
+            condition = Condition(category: category, comparison: match.output.2 == "<" ? .less : .greater, threshold: threshold)
+            decision = Decision(match.output.4)
+        } else {
+            condition = nil
+            decision = Decision(rule)
+        }
     }
 }
 
 private struct Condition {
-    let property: Character
-    var operation: Operation
-    let value: Int
+    enum Comparison { case less, greater }
 
-    func evaluate(_ rating: Rating) -> Bool {
-        let propertyValue: Int? = switch property {
-        case "x": rating.x
-        case "m": rating.m
-        case "a": rating.a
-        case "s": rating.s
-        default: nil
-        }
-        guard let propertyValue = propertyValue else { return false }
-        return switch operation {
-        case .lessThan: propertyValue < value
-        case .greaterThan: propertyValue > value
-        }
+    let category: Character
+    let comparison: Comparison
+    let threshold: Int
+
+    func matches(_ part: [Character: Int]) -> Bool {
+        guard let value = part[category] else { return false }
+        return comparison == .less ? value < threshold : value > threshold
     }
-}
 
-private enum Operation: Character {
-    case lessThan = "<"
-    case greaterThan = ">"
+    func split(_ range: Range<Int>) -> (matching: Range<Int>, remaining: Range<Int>) {
+        // A threshold outside the surviving interval sends the entire interval to one side.
+        let boundary = comparison == .greater && threshold < range.upperBound ? threshold + 1 : threshold
+        let split = max(range.lowerBound, min(range.upperBound, boundary))
+        let below = range.lowerBound..<split, above = split..<range.upperBound
+        return comparison == .less ? (below, above) : (above, below)
+    }
 }
 
 private enum Decision: Equatable {
-    case accept
-    case reject
-    case redirect(String)
+    case accept, reject, redirect(String)
 
-    init(rawString: String) {
-        switch rawString {
-        case "R": self = .reject
+    init(_ destination: Substring) {
+        switch destination {
         case "A": self = .accept
-        default: self = .redirect(rawString)
+        case "R": self = .reject
+        default: self = .redirect(String(destination))
         }
-    }
-}
-
-extension Rule {
-    init(rawString: String) {
-        if let output = rawString.firstMatch(of: /(?<property>[xmas])(?<operation>[<>])(?<value>\d+):(?<decision>R|A|.*)/)?.output,
-           let property = output.property.first,
-           let operation = output.operation.first,
-           let operation = Operation(rawValue: operation),
-           let value = Int(output.value) {
-            condition = Condition(property: property, operation: operation, value: value)
-            decision = Decision(rawString: String(output.decision))
-        } else {
-            condition = nil
-            decision = Decision(rawString: rawString)
-        }
-    }
-}
-
-private struct Ranges {
-    var x, m, a, s: ClosedRange<Int>
-
-    init(all range: ClosedRange<Int>) {
-        x = range
-        m = range
-        a = range
-        s = range
-    }
-
-    var numberOfCombinations: Int { x.count * m.count * a.count * s.count }
-
-    func updated(_ character: Character, with block: (ClosedRange<Int>) -> ClosedRange<Int>) -> Ranges {
-        var copy = self
-        switch character {
-        case "x": copy.x = block(copy.x)
-        case "m": copy.m = block(copy.m)
-        case "a": copy.a = block(copy.a)
-        case "s": copy.s = block(copy.s)
-        default: fatalError()
-        }
-        return copy
     }
 }
