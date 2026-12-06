@@ -29,16 +29,10 @@ public final class AoC_2025_Day2: Puzzle {
     
     public func solve(next: @escaping (Int, Int) -> Int) -> Int {
         ranges.sum { range in
-            AnySequence {
-                var currentValue = range.lowerBound - 1
-                return AnyIterator {
-                    let newValue = next(currentValue, range.upperBound)
-                    defer { currentValue = newValue }
-                    return newValue
-                }
-            }
-            .prefix { $0 <= range.upperBound }
-            .sum()
+            let first = next(range.lowerBound - 1, range.upperBound)
+            return sequence(first: first) { next($0, range.upperBound) }
+                .lazy.prefix { $0 <= range.upperBound }
+                .sum()
         }
     }
     
@@ -48,13 +42,14 @@ public final class AoC_2025_Day2: Puzzle {
         guard digits.count.isMultiple(of: repetitions) && !digits.allSatisfy({ $0 == 9 }) else {
             return nextInvalid(after: pow10(digits.count), repetitions: repetitions)
         }
-        let tens = pow10(digits.count / repetitions)
-        let segment = number / pow10(digits.count - digits.count / repetitions)
+        let segmentLength = digits.count / repetitions
+        let placeValue = pow10(segmentLength)
+        let segment = number / pow10(digits.count - segmentLength)
 
         func repeating(segment: Int) -> Int {
             var candidate = 0
             for _ in 1 ... repetitions {
-                candidate = candidate * tens + segment
+                candidate = candidate * placeValue + segment
             }
             return candidate
         }
