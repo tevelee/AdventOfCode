@@ -1,6 +1,6 @@
 extension Dictionary where Value: Hashable {
     @inlinable public var flipped: [Value: Key] {
-        Dictionary<Value, [Key]>(grouping: keys, by: { self[$0]! }).compactMapValues(\.first)
+        Dictionary<Value, Key>(lazy.map { ($0.value, $0.key) }, uniquingKeysWith: takeOldest)
     }
 }
 
