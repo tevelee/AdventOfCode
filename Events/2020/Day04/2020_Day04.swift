@@ -32,7 +32,7 @@ public final class AoC_2020_Day4: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        solve(validate: validate)
+        solve(validate: isValidPassport)
     }
 
     public func solve(validate: @escaping ([String: String]) -> Bool) -> Int {
@@ -43,12 +43,11 @@ public final class AoC_2020_Day4: Puzzle {
         Self.requiredFields.allSatisfy { passport[$0] != nil }
     }
 
-    private func validate(_ passport: [String: String]) -> Bool {
-        guard hasRequiredFields(passport) else { return false }
-        return passport.allSatisfy(validate)
+    private func isValidPassport(_ passport: [String: String]) -> Bool {
+        hasRequiredFields(passport) && passport.allSatisfy(isValidField)
     }
 
-    private func validate(field: String, value: String) -> Bool {
+    private func isValidField(_ field: String, value: String) -> Bool {
         switch field {
         case "byr": value.isYear(between: 1920...2002)
         case "iyr": value.isYear(between: 2010...2020)
@@ -56,7 +55,7 @@ public final class AoC_2020_Day4: Puzzle {
         case "hcl":
             value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy("abcdef0123456789".contains)
         case "ecl":
-            value.count == 3 && ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
+            ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
         case "pid":
             value.count == 9 && value.allSatisfy { $0.isASCII && $0.isNumber }
         case "hgt": value.isValidPassportHeight
