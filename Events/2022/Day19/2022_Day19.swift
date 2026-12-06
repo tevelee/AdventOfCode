@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2022_Day19 {
+public final class AoC_2022_Day19: Puzzle {
     private let blueprints: [Blueprint]
 
     public init(_ input: Input) throws {
@@ -8,233 +8,125 @@ public final class AoC_2022_Day19 {
     }
 
     public func solvePart1() -> Int {
-        let state = State(minutesRemaining: 24, robots: [.ore: 1])
-        return blueprints.sum { blueprint in
-            let result = maxGeodes(using: blueprint, at: state)
-            print(blueprint.id, result.score, result.builds.map(\.rawValue))
-            return blueprint.id * result.score
-        }
+        blueprints.sum { $0.id * $0.maximumGeodes(in: 24) }
     }
 
     public func solvePart2() -> Int {
-        let state = State(minutesRemaining: 32, robots: [.ore: 1])
-        return blueprints.prefix(3).product { blueprint in
-            let result = maxGeodes(using: blueprint, at: state)
-            print(blueprint.id, result.score, result.builds.map(\.rawValue))
-            return result.score
-        }
-    }
-
-    private struct State: Hashable {
-        var minutesRemaining: Int
-        var robots: Resources
-        var resources: Resources = [:]
-
-        var score: Int { resources[.geode] }
-
-        func apply(_ block: (inout State) -> Void) -> State {
-            var copy = self
-            block(&copy)
-            return copy
-        }
-
-        func hasRobot(building resource: Resource) -> Bool {
-            robots[resource] > 0
-        }
-
-        mutating func advance(minutes: Int) {
-            minutesRemaining -= minutes
-            resources += robots * minutes
-        }
-
-        mutating func build(robot: Resource, from blueprint: Blueprint) {
-            resources -= blueprint[robot]
-            robots[robot] += 1
-        }
-    }
-
-    private func maxGeodes(using blueprint: Blueprint, at state: State) -> (score: Int, builds: [Resource]) {
-        var max: (score: Int, builds: [Resource]) = (0, [])
-        maxGeodes(using: blueprint, at: state, max: &max)
-        return max
-    }
-
-    private func maxGeodes(using blueprint: Blueprint,
-                           at state: State,
-                           builds: [Resource] = [],
-                           max: inout (score: Int, builds: [Resource])) {
-        guard state.minutesRemaining > 0 else {
-            let score = state.score
-            if score > max.score {
-                max = (score, builds)
-            }
-            return
-        }
-        let bestCaseWhenWeCanBuildANewGeodeRobotEveryMinute = state.apply {
-            for _ in 1...state.minutesRemaining {
-                $0.advance(minutes: 1)
-                $0.build(robot: .geode, from: blueprint)
-            }
-        }
-        if bestCaseWhenWeCanBuildANewGeodeRobotEveryMinute.score < max.score {
-            return // early return if this branch can't possibly beat best score
-        }
-
-        maxGeodes(using: blueprint, at: state.apply {
-            $0.advance(minutes: state.minutesRemaining)
-        }, builds: builds, max: &max)
-        var robotsToBuildNext: [Resource] = Resource.allCases
-            .reversed()
-            .filter { blueprint.canBuild(robot: $0, usingRobots: state.robots) } // only chose robots that are available with given robots
-            .filter { $0 == .geode || state.robots[$0] < blueprint.max[$0] } // don't build more than necessary to build a new robot
-        if state.robots[.obsidian] > 0, let index = robotsToBuildNext.firstIndex(of: .ore) { // stop building ores once obsidian is available
-            robotsToBuildNext.remove(at: index)
-        }
-        for robotType in robotsToBuildNext {
-            let roundsNeeded = blueprint.roundsNeeded(toBuild: robotType, from: state.resources, with: state.robots)
-            if roundsNeeded > state.minutesRemaining {
-                continue
-            }
-            maxGeodes(using: blueprint, at: state.apply {
-                $0.advance(minutes: roundsNeeded)
-                $0.build(robot: robotType, from: blueprint)
-            }, builds: builds + [robotType], max: &max)
-        }
+        blueprints.prefix(3).product { $0.maximumGeodes(in: 32) }
     }
 }
 
-private struct ParseError: Error {}
-
 private struct Blueprint {
     let id: Int
-    private let costs: [Resource: Resources]
-    var max: Resources
+    let recipes: [(robot: Robot, cost: Materials)]
+    let maximumSpendPerMinute: Materials
 
     init(_ string: String) throws {
         let regex = /Blueprint (?<id>\d+): Each ore robot costs (?<ore>\d+) ore. Each clay robot costs (?<clay>\d+) ore. Each obsidian robot costs (?<obsidianOre>\d+) ore and (?<obsidianClay>\d+) clay. Each geode robot costs (?<geodeOre>\d+) ore and (?<geodeObsidian>\d+) obsidian./
         guard let output = string.wholeMatch(of: regex)?.output,
-              let id = Int(output.id),
-              let ore = Int(output.ore),
-              let clay = Int(output.clay),
-              let obsidianOre = Int(output.obsidianOre),
-              let obsidianClay = Int(output.obsidianClay),
-              let geodeOre = Int(output.geodeOre),
-              let geodeObsidian = Int(output.geodeObsidian) else {
-            throw ParseError()
+              let id = Int(output.id), let ore = Int(output.ore), let clay = Int(output.clay),
+              let obsidianOre = Int(output.obsidianOre), let obsidianClay = Int(output.obsidianClay),
+              let geodeOre = Int(output.geodeOre), let geodeObsidian = Int(output.geodeObsidian) else {
+            throw ParseError("Invalid robot blueprint: \(string)")
         }
         self.id = id
-        costs = [
-            .ore: [.ore: ore],
-            .clay: [.ore: clay],
-            .obsidian: [.ore: obsidianOre, .clay: obsidianClay],
-            .geode: [.ore: geodeOre, .obsidian: geodeObsidian]
+        recipes = [
+            (.geode, Materials(ore: geodeOre, obsidian: geodeObsidian)),
+            (.obsidian, Materials(ore: obsidianOre, clay: obsidianClay)),
+            (.clay, Materials(ore: clay)),
+            (.ore, Materials(ore: ore)),
         ]
-        max = [
-            .ore: costs.map { $0.value[.ore] }.max() ?? 0,
-            .clay: costs.map { $0.value[.clay] }.max() ?? 0,
-            .obsidian: costs.map { $0.value[.obsidian] }.max() ?? 0,
-            .geode: costs.map { $0.value[.geode] }.max() ?? 0,
-        ]
+        maximumSpendPerMinute = Materials(ore: max(ore, clay, obsidianOre, geodeOre), clay: obsidianClay, obsidian: geodeObsidian)
     }
 
-    subscript(resource: Resource) -> Resources {
-        costs[resource, default: Resources()]
+    func maximumGeodes(in minutes: Int) -> Int {
+        let initial = Factory(minutes: minutes, stock: Materials(), production: Materials(ore: 1), geodes: 0)
+        var builds: [Robot] = [], bestBuilds: [Robot] = []
+        let best = maximumScore(
+            from: initial, score: \.geodes, upperBound: \.optimisticGeodes,
+            onImprovement: { _, _ in withPuzzleTrace { bestBuilds = builds } }
+        ) { factory, visit in
+            for (robot, cost) in recipes {
+                guard let next = build(robot, costing: cost, in: factory) else { continue }
+                withPuzzleTrace { builds.append(robot) }
+                visit(next)
+                withPuzzleTrace { builds.removeLast() }
+            }
+        } ?? 0
+        withPuzzleTrace { print(id, best, bestBuilds.map(\.rawValue)) }
+        return best
     }
 
-    func canBuild(robot: Resource, usingRobots resources: Resources) -> Bool {
-        self[robot].types.allSatisfy { resources[$0] > 0 }
-    }
+    private func build(_ robot: Robot, costing cost: Materials, in factory: Factory) -> Factory? {
+        let material = robot.material
+        if let material, factory.production[keyPath: material] >= maximumSpendPerMinute[keyPath: material] { return nil }
+        guard let waiting = cost.waitingTime(with: factory.stock, production: factory.production) else { return nil }
+        let elapsed = waiting + 1
+        let remaining = factory.minutes - elapsed
+        guard remaining > 0 else { return nil }
 
-    func roundsNeeded(toBuild robot: Resource, from resources: Resources, with robots: Resources) -> Int {
-        for rounds in 0... where self[robot] <= resources + (robots * rounds)  {
-            return rounds + 1
-        }
-        return 1
+        var production = factory.production
+        if let material { production[keyPath: material] += 1 }
+        return Factory(
+            minutes: remaining,
+            stock: factory.stock + factory.production * elapsed - cost,
+            production: production,
+            geodes: factory.geodes + (robot == .geode ? remaining : 0)
+        )
     }
 }
 
-private enum Resource: String, Hashable, CaseIterable {
-    case ore
-    case clay
-    case obsidian
-    case geode
+private struct Factory {
+    let minutes: Int
+    let stock, production: Materials
+    /// Geodes guaranteed by the robots already built, including their remaining production.
+    let geodes: Int
+
+    var optimisticGeodes: Int {
+        // At most one new geode robot can start producing each minute.
+        geodes + minutes * (minutes - 1) / 2
+    }
 }
 
-private struct Resources: Hashable, ExpressibleByDictionaryLiteral {
-    private var values: [Resource: Int]
+private enum Robot: String {
+    case geode, obsidian, clay, ore
 
-    init(dictionaryLiteral elements: (Resource, Int)...) {
-        values = Dictionary(uniqueKeysWithValues: elements)
-    }
-
-    private init(values: [Resource: Int]) {
-        self.values = values
-    }
-
-    subscript(resource: Resource) -> Int {
-        get {
-            values[resource, default: 0]
-        }
-        set {
-            values[resource] = newValue
+    var material: WritableKeyPath<Materials, Int>? {
+        switch self {
+        case .ore: \.ore
+        case .clay: \.clay
+        case .obsidian: \.obsidian
+        case .geode: nil
         }
     }
+}
 
-    var types: some Sequence<Resource> {
-        values.keys
-    }
+private struct Materials {
+    var ore = 0
+    var clay = 0
+    var obsidian = 0
 
-    static func op(_ lhs: Resources, _ rhs: Resources, _ op: (inout Resources, Resources) -> Void) -> Resources {
-        var copy = lhs
-        op(&copy, rhs)
-        return copy
-    }
-
-    static func op(_ lhs: inout Resources, _ rhs: Resources, _ op: (inout Int, Int) -> Void) {
-        for resource in Resource.allCases {
-            op(&lhs[resource], rhs[resource])
+    func waitingTime(with stock: Self, production: Self) -> Int? {
+        func minutes(needed: Int, perMinute: Int) -> Int? {
+            guard needed > 0 else { return 0 }
+            guard perMinute > 0 else { return nil }
+            return (needed + perMinute - 1) / perMinute
         }
+        guard let ore = minutes(needed: ore - stock.ore, perMinute: production.ore),
+              let clay = minutes(needed: clay - stock.clay, perMinute: production.clay),
+              let obsidian = minutes(needed: obsidian - stock.obsidian, perMinute: production.obsidian) else { return nil }
+        return max(ore, clay, obsidian)
     }
 
-    static func - (lhs: Resources, rhs: Resources) -> Resources {
-        op(lhs, rhs, -=)
+    static func + (lhs: Self, rhs: Self) -> Self {
+        Self(ore: lhs.ore + rhs.ore, clay: lhs.clay + rhs.clay, obsidian: lhs.obsidian + rhs.obsidian)
     }
 
-    static func -= (lhs: inout Resources, rhs: Resources) {
-        op(&lhs, rhs, -=)
+    static func - (lhs: Self, rhs: Self) -> Self {
+        Self(ore: lhs.ore - rhs.ore, clay: lhs.clay - rhs.clay, obsidian: lhs.obsidian - rhs.obsidian)
     }
 
-    static func + (lhs: Resources, rhs: Resources) -> Resources {
-        op(lhs, rhs, +=)
-    }
-
-    static func += (lhs: inout Resources, rhs: Resources) {
-        op(&lhs, rhs, +=)
-    }
-
-    static func * (lhs: Resources, rhs: Resources) -> Resources {
-        op(lhs, rhs, *=)
-    }
-
-    static func *= (lhs: inout Resources, rhs: Resources) {
-        op(&lhs, rhs, *=)
-    }
-
-    static func <= (lhs: Resources, rhs: Resources) -> Bool {
-        Resource.allCases.allSatisfy { resource in
-            lhs[resource] <= rhs[resource]
-        }
-    }
-
-    static func * (lhs: Resources, rhs: Int) -> Resources {
-        var copy = lhs
-        copy *= rhs
-        return copy
-    }
-
-    static func *= (lhs: inout Resources, rhs: Int) {
-        for resource in Resource.allCases {
-            lhs[resource] *= rhs
-        }
+    static func * (lhs: Self, minutes: Int) -> Self {
+        Self(ore: lhs.ore * minutes, clay: lhs.clay * minutes, obsidian: lhs.obsidian * minutes)
     }
 }

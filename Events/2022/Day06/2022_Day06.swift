@@ -1,27 +1,23 @@
 import Algorithms
 
-public final class AoC_2022_Day6 {
-    let input: Input
+public final class AoC_2022_Day6: Puzzle {
+    private let signal: String
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        signal = try input.wholeInput
     }
 
-    public func solvePart1() throws -> Int {
-        try findFirstDistinctCharacterWindow(in: input.wholeInput, size: 4)
+    public func solvePart1() -> Int {
+        endOfFirstMarker(length: 4)
     }
 
-    public func solvePart2() throws -> Int {
-        try findFirstDistinctCharacterWindow(in: input.wholeInput, size: 14)
+    public func solvePart2() -> Int {
+        endOfFirstMarker(length: 14)
     }
 
-    private func findFirstDistinctCharacterWindow(in string: String, size: Int) -> Int {
-        string
-            .windows(ofCount: size)
-            .first { characters in
-                Set(characters).count == size
-            }?
-            .endIndex
-            .utf16Offset(in: string) ?? 0
+    private func endOfFirstMarker(length: Int) -> Int {
+        signal.windows(ofCount: length)
+            .first { Set($0).count == length }?
+            .endIndex.utf16Offset(in: signal) ?? 0
     }
 }

@@ -1,112 +1,70 @@
-import RegexBuilder
 import Utils
 
-public final class AoC_2022_Day5 {
-    private let input: Input
+public final class AoC_2022_Day5: Puzzle {
+    private let stacks: Stacks
+    private let moves: [Move]
 
-    public init(_ input: Input) {
-        self.input = input
+    public init(_ input: Input) throws {
+        let (drawing, procedure) = try input.wholeInput.paragraphs.elements()
+        stacks = try Stacks(drawing: drawing)
+        moves = try procedure.map(Move.init)
     }
 
-    public func solvePart1() throws -> String {
-        let (stacks, instructions) = try parseInput()
-        return stacks.applying(instructions.flatMap(\.flattened)).topLetters()
+    public func solvePart1() -> String {
+        stacks.applying(moves, with: .crateMover9000).topCrates
     }
 
-    public func solvePart2() throws -> String {
-        let (stacks, instructions) = try parseInput()
-        return stacks.applying(instructions).topLetters()
-    }
-
-    private func parseInput() throws -> (Stacks, [Instruction]) {
-        let paragraphs = try input.wholeInput.paragraphs
-        guard let stacksParagraph = paragraphs.first,
-              let instructionsParagraph = paragraphs.last else {
-            throw ParsingError()
-        }
-        let stacks = try Stacks(parsing: stacksParagraph)
-        let instructions = try instructionsParagraph.compactMap(Instruction.init)
-        return (stacks, instructions)
+    public func solvePart2() -> String {
+        stacks.applying(moves, with: .crateMover9001).topCrates
     }
 }
 
-private struct ParsingError: Error {}
+private enum Crane {
+    case crateMover9000, crateMover9001
+}
 
 private struct Stacks {
-    private var storage: [Int: [Character]]
+    private var crates: [Int: [Character]] = [:]
 
-    init(parsing lines: [String]) throws {
-        guard let lastLine = lines.last else {
-            throw ParsingError()
-        }
-        storage = Dictionary(grouping: lastLine.matches(of: /\d+/).map(\.range)) { Int(lastLine[$0])! }
-            .compactMapValues(\.first)
-            .mapValues { range in
-                lines.dropLast(1)
-                    .reversed()
-                    .compactMap { line in
-                        range.lowerBound < line.endIndex ? line[range.lowerBound] : nil
-                    }
-                    .filter { $0 != " " }
-            }
-    }
-
-    private mutating func apply(_ instruction: Instruction) {
-        if let characters = storage[instruction.origin]?.popLast(instruction.count) {
-            storage[instruction.destination]?.append(contentsOf: characters)
+    init(drawing: [String]) throws(ParseError) {
+        guard let labels = drawing.last else { throw ParseError("Missing stack labels") }
+        for label in labels.matches(of: /[0-9]+/) {
+            guard let number = Int(label.output) else { throw ParseError("Invalid stack number") }
+            let column = labels.distance(from: labels.startIndex, to: label.range.lowerBound)
+            crates[number] = drawing.dropLast().reversed().compactMap { $0[relativeIndex: column] }.filter { $0 != " " }
         }
     }
 
-    func applying(_ instructions: [Instruction]) -> Self {
+    func applying(_ moves: [Move], with crane: Crane) -> Self {
         var result = self
-        for instruction in instructions {
-            result.apply(instruction)
+        for move in moves where move.origin != move.destination {
+            guard let lifted = result.crates[move.origin]?.suffix(move.count) else { continue }
+            result.crates[move.origin]?.removeLast(move.count)
+            switch crane {
+            case .crateMover9000: result.crates[move.destination]?.append(contentsOf: lifted.reversed())
+            case .crateMover9001: result.crates[move.destination]?.append(contentsOf: lifted)
+            }
         }
         return result
     }
 
-    func topLetters() -> String {
-        String(storage.keys.sorted().compactMap { storage[$0]?.last })
+    var topCrates: String {
+        String(crates.keys.sorted().compactMap { crates[$0]?.last })
     }
 }
 
-private struct Instruction {
+private struct Move {
     let count: Int
     let origin: Int
     let destination: Int
 
-    var flattened: [Instruction] {
-        Array(repeating: Instruction(count: 1, origin: origin, destination: destination), count: count)
-    }
-}
-
-private extension Instruction {
-    init(parsing line: String) throws {
-        let count = Reference<Int>()
-        let origin = Reference<Int>()
-        let destination = Reference<Int>()
-        let regex = Regex {
-            "move "
-            Capture(.integer, as: count)
-            " from "
-            Capture(.integer, as: origin)
-            " to "
-            Capture(.integer, as: destination)
+    init(_ line: String) throws(ParseError) {
+        guard let match = line.wholeMatch(of: /move (?<count>[0-9]+) from (?<origin>[0-9]+) to (?<destination>[0-9]+)/),
+              let count = Int(match.count), let origin = Int(match.origin), let destination = Int(match.destination) else {
+            throw ParseError("Invalid crate move: \(line)")
         }
-
-        guard let values = try regex.wholeMatch(in: line) else {
-            throw ParsingError()
-        }
-        self.count = values[count]
-        self.origin = values[origin]
-        self.destination = values[destination]
-    }
-}
-
-private extension Array {
-    mutating func popLast(_ n: Int) -> ArraySlice<Element> {
-        let removed = self[(count - n)...]
-        removeLast(n)
-        return removed
+        self.count = count
+        self.origin = origin
+        self.destination = destination
     }
 }

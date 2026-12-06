@@ -1,56 +1,49 @@
 import RegexBuilder
 import Utils
 
-public final class AoC_2022_Day9 {
-    let input: Input
+public final class AoC_2022_Day9: Puzzle {
+    private let input: Input
 
     public init(_ input: Input) {
         self.input = input
     }
 
     public func solvePart1() async throws -> Int {
-        try await numberOfTailPositionsOfRope(size: 1)
+        try await tailPositionsVisited(knotCount: 2)
     }
 
     public func solvePart2() async throws -> Int {
-        try await numberOfTailPositionsOfRope(size: 9)
+        try await tailPositionsVisited(knotCount: 10)
     }
 
-    private func numberOfTailPositionsOfRope(size: Int) async throws -> Int {
-        var rope = try Rope(size: size)
-        var positions: Set<Position> = []
+    private func tailPositionsVisited(knotCount: Int) async throws -> Int {
+        var rope = Rope(knotCount: knotCount)
+        var visited: Set<Position> = []
         for try await line in input.lines {
             let (direction, steps) = try parse(line: line)
             for _ in 1...steps {
                 rope.drag(in: direction)
-                positions.insert(rope.tail)
+                visited.insert(rope.tail)
             }
         }
-        return positions.count
+        return visited.count
     }
 }
 
 private struct Rope {
-    var positions: [Position]
+    private var knots: [Position]
     var tail: Position {
-        positions[positions.endIndex - 1]
-    }
-    private(set) var head: Position {
-        get { positions[0] }
-        set { positions[0] = newValue }
+        knots.last!
     }
 
-    init(size: Int, at position: Position = Position(x: 0, y: 0)) throws {
-        guard size >= 1 else {
-            throw ParseError()
-        }
-        positions = Array(repeating: position, count: size + 1)
+    init(knotCount: Int) {
+        knots = Array(repeating: Position(x: 0, y: 0), count: knotCount)
     }
 
     mutating func drag(in direction: Direction) {
-        head.move(in: direction)
-        for index in positions.indices.dropFirst() {
-            positions[index].follow(positions[index - 1])
+        knots[0].move(in: direction)
+        for index in knots.indices.dropFirst() {
+            knots[index].follow(knots[index - 1])
         }
     }
 }
@@ -58,15 +51,13 @@ private struct Rope {
 private enum Direction: Character {
     case up = "U"
     case down = "D"
-    case `left` = "L"
-    case `right` = "R"
+    case left = "L"
+    case right = "R"
 }
 
-private struct Position: Hashable, CustomStringConvertible {
+private struct Position: Hashable {
     var x: Int
     var y: Int
-
-    var description: String { "(x: \(x), y: \(y))" }
 
     mutating func move(in direction: Direction) {
         switch direction {
@@ -81,17 +72,15 @@ private struct Position: Hashable, CustomStringConvertible {
         }
     }
 
-    mutating func follow(_ other: Position) {
-        let xDiff = other.x - x
-        let yDiff = other.y - y
-        if abs(xDiff) > 1 || abs(yDiff) > 1 {
-            x += xDiff.clamped(to: -1...1)
-            y += yDiff.clamped(to: -1...1)
-        }
+    mutating func follow(_ preceding: Position) {
+        let dx = preceding.x - x
+        let dy = preceding.y - y
+        let isTouching = abs(dx) <= 1 && abs(dy) <= 1
+        guard !isTouching else { return }
+        x += dx.signum()
+        y += dy.signum()
     }
 }
-
-private struct ParseError: Error {}
 
 private func parse(line: String) throws -> (direction: Direction, steps: Int) {
     let regex = Regex {
@@ -109,13 +98,7 @@ private func parse(line: String) throws -> (direction: Direction, steps: Int) {
         Capture(.integer)
     }
     guard let output = line.wholeMatch(of: regex)?.output else {
-        throw ParseError()
+        throw ParseError("Invalid rope motion: \(line)")
     }
     return (direction: output.1, steps: output.2)
-}
-
-private extension Int {
-    func clamped(to range: ClosedRange<Int>) -> Int {
-        Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
-    }
 }

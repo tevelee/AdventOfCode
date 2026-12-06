@@ -1,122 +1,61 @@
-import Algorithms
+import Utils
 
-public final class AoC_2022_Day7 {
-    let input: Input
+public final class AoC_2022_Day7: Puzzle {
+    private let directorySizes: [Int]
+    private let usedSpace: Int
 
-    public init(_ input: Input) {
-        self.input = input
-    }
-
-    public func solvePart1() throws -> Int {
-        let commandsAndOutputs = try input.wholeInput.lines
-        let folders = try parse(commandsAndOutputs)
-        let tree = try buildTree(from: folders)
-        return tree.directories
-            .filter { $0.size <= 100_000 }
-            .sum(of: \.size)
-    }
-
-    public func solvePart2() throws -> Int {
-        let commandsAndOutputs = try input.wholeInput.lines
-        let folders = try parse(commandsAndOutputs)
-        let tree = try buildTree(from: folders)
-        let fullSize = tree.size
-        let targetSize = 40_000_000
-        return tree.directories
-            .map(\.size)
-            .sorted()
-            .first { $0 > fullSize - targetSize } ?? fullSize
-    }
-}
-
-private struct ParseError: Error {}
-
-private func parse(_ lines: some Sequence<String>) throws -> [URL: [String]] {
-    var folders: [URL: [String]] = [:]
-    var currentCommand: String?
-    var pwd = URL(filePath: "~")
-
-    for line in lines {
-        if line.hasPrefix("$") {
-            currentCommand = line
-            if let folderName = (line.wholeMatch(of: /\$ cd (.*)/)?.output.1).map(String.init) {
-                if folderName == ".." {
-                    pwd.deleteLastPathComponent()
-                } else if folderName == "/" {
-                    pwd = URL(filePath: "")
+    public init(_ input: Input) throws {
+        let root = Directory()
+        var path = [root]
+        for line in try input.wholeInput.lines {
+            let current = path.last!
+            switch line {
+            case "$ cd /": path = [root]
+            case "$ cd ..": if path.count > 1 { path.removeLast() }
+            case "$ ls": break
+            default:
+                if line.hasPrefix("$ cd ") {
+                    path.append(current.directory(named: String(line.dropFirst(5))))
+                } else if line.hasPrefix("dir ") {
+                    _ = current.directory(named: String(line.dropFirst(4)))
                 } else {
-                    pwd.append(path: folderName)
+                    let fields = line.split(separator: " ", maxSplits: 1)
+                    guard fields.count == 2, let size = Int(fields[0]) else { throw ParseError() }
+                    current.files[String(fields[1])] = size
                 }
             }
-        } else if currentCommand == "$ ls" {
-            folders[pwd, default: []].append(line)
-        } else {
-            throw ParseError()
         }
+        var sizes: [Int] = []
+        usedSpace = root.collectSizes(into: &sizes)
+        directorySizes = sizes
     }
 
-    return folders
+    public func solvePart1() -> Int {
+        directorySizes.filter { $0 <= 100_000 }.sum()
+    }
+
+    public func solvePart2() -> Int {
+        let diskCapacity = 70_000_000
+        let requiredFreeSpace = 30_000_000
+        let spaceToFree = usedSpace - (diskCapacity - requiredFreeSpace)
+        return directorySizes.lazy.filter { $0 >= spaceToFree }.min() ?? 0
+    }
 }
 
-private func buildTree(root: URL = URL(filePath: "./"), from folders: [URL: [String]]) throws -> FileTree {
-    guard let contents = folders[root] else {
-        throw ParseError()
-    }
-    return try .directory(name: root.lastPathComponent, contents: contents.map { content in
-        if let folderName = content.wholeMatch(of: /dir (?<name>.*)/)?.output.name {
-            return try buildTree(root: root.appending(component: String(folderName)), from: folders)
-        } else if let file = content.wholeMatch(of: /(?<size>\d+) (?<name>.*)/)?.output, let size = Int(file.size) {
-            return .file(name: String(file.name), size: size)
-        } else {
-            throw ParseError()
-        }
-    })
-}
+private final class Directory {
+    var files: [String: Int] = [:]
+    private var children: [String: Directory] = [:]
 
-private enum FileTree: CustomStringConvertible {
-    case file(name: String, size: Int)
-    indirect case directory(name: String, contents: [FileTree])
-
-    var name: String {
-        switch self {
-        case .file(let name, _):
-            return name
-        case .directory(let name, _):
-            return name
-        }
+    func directory(named name: String) -> Directory {
+        if let existing = children[name] { return existing }
+        let directory = Directory()
+        children[name] = directory
+        return directory
     }
 
-    var size: Int {
-        switch self {
-        case .file(_, let size):
-            return size
-        case .directory(_, let contents):
-            return contents.sum(of: \.size)
-        }
-    }
-
-    var directories: [FileTree] {
-        switch self {
-        case .file:
-            return []
-        case .directory(_, let contents):
-            return [self] + contents.flatMap(\.directories)
-        }
-    }
-
-    var description: String {
-        description(currentLevel: 0).joined(separator: "\n")
-    }
-
-    private func description(currentLevel: Int, indentation: Int = 2) -> [String] {
-        let prefix = String(repeating: " ", count: indentation * currentLevel)
-        switch self {
-        case let .file(name, size):
-            return ["\(prefix)- \(name) (file, size=\(size))"]
-        case let .directory(name, contents):
-            return ["\(prefix)- \(name) (dir)"] + contents.flatMap {
-                $0.description(currentLevel: currentLevel + 1, indentation: indentation)
-            }
-        }
+    func collectSizes(into sizes: inout [Int]) -> Int {
+        let size = files.values.sum() + children.values.sum { $0.collectSizes(into: &sizes) }
+        sizes.append(size)
+        return size
     }
 }

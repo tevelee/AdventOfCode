@@ -1,151 +1,64 @@
-public final class AoC_2022_Day12 {
-    private let grid: [[Int]]
+import Graphs
+import Utils
+
+public final class AoC_2022_Day12: Puzzle {
+    private typealias Position = GridGraph.Vertex
     private let start: Position
-    private let end: Position
+    private let summit: Position
+    private let trailheads: [Position]
+    private let grid: GridGraph
+    private let elevations: [[Int]]
+    private static let lowestElevation = Int(UInt8(ascii: "a"))
 
     public init(_ input: Input) throws {
-        (grid, start, end) = try Self.parse(input: input)
+        var start: Position?
+        var summit: Position?
+        var trailheads: [Position] = []
+        elevations = try input.wholeInput.lines.enumerated().map { row, line in
+            try line.unicodeScalars.enumerated().map { column, character in
+                switch character {
+                case "S", "a":
+                    let trailhead = Position(x: column, y: row)
+                    trailheads.append(trailhead)
+                    if character == "S" { start = trailhead }
+                    return Self.lowestElevation
+                case "E":
+                    summit = Position(x: column, y: row)
+                    return Int(UInt8(ascii: "z"))
+                default:
+                    guard character.isASCII else { throw ParseError() }
+                    return Int(character.value)
+                }
+            }
+        }
+        guard let start, let summit else { throw ParseError() }
+        self.start = start
+        self.summit = summit
+        self.trailheads = trailheads
+        self.grid = GridGraph(covering: elevations)
     }
 
     public func solvePart1() -> Int? {
-        shortestPaths[start]
+        distancesToSummit[start]
     }
 
     public func solvePart2() -> Int? {
-        grid.positions
-            .filter { grid[$0] == Character("a").intValue }
-            .compactMap { shortestPaths[$0] }
-            .min()
+        let distances = distancesToSummit
+        return trailheads.lazy.compactMap { distances[$0] }.min()
     }
 
-    private lazy var shortestPaths: [Position: Int] = {
-        var cache: [Position: Int] = [end: 0]
-        exploreShortestPaths(from: end, on: grid, cache: &cache)
-        return cache
-    }()
-
-    private func exploreShortestPaths(from start: Position,
-                                      on grid: [[Int]],
-                                      cache: inout [Position: Int]) {
-        let current = cache[start]! + 1
-        for position in grid.neighbors(of: start) where grid[start] - grid[position] <= 1 {
-            if cache[position].map({ current < $0 }) ?? true {
-                cache[position] = current
-                exploreShortestPaths(from: position, on: grid, cache: &cache)
-            }
-        }
+    private func elevation(at position: Position) -> Int? {
+        elevations[position.y][safe: position.x]
     }
 
-    private static func parse(input: Input) throws -> (grid: [[Int]], start: Position, end: Position) {
-        var start: Position?
-        var end: Position?
-
-        let grid = try input.wholeInput.lines.enumerated().map { row, line in
-            line.enumerated().map { column, character in
-                let position = Position(row: row, column: column)
-                switch character {
-                case "S":
-                    start = position
-                    return Character("a").intValue
-                case "E":
-                    end = position
-                    return Character("z").intValue
-                default:
-                    return character.intValue
-                }
-            }
-        }
-
-        guard let start, let end else {
-            throw ParseError()
-        }
-
-        return (grid, start, end)
+    private func canDescend(from source: Position, to destination: Position) -> Bool {
+        guard let from = elevation(at: source), let to = elevation(at: destination) else { return false }
+        return from - to <= 1
     }
 
-    private func visualize() {
-        for values in grid {
-            for value in values {
-                print(Unicode.Scalar(value)!, terminator: "")
-            }
-            print()
-        }
-
-        print()
-
-        var cache: [Position: [Position]] = [end: []]
-        paths(from: end, on: grid, cache: &cache)
-        let path = [start] + cache[start]!
-        for (row, values) in grid.enumerated() {
-            for column in values.indices {
-                let position = Position(row: row, column: column)
-                if position == end {
-                    print("E", terminator: "")
-                } else if let index = path.firstIndex(of: position) {
-                    let from = path[index]
-                    let to = path[index + 1]
-                    switch (to.row - from.row, to.column - from.column) {
-                    case (1, 0): print("v", terminator: "")
-                    case (-1, 0): print("^", terminator: "")
-                    case (0, 1): print(">", terminator: "")
-                    case (0, -1): print("<", terminator: "")
-                    default: fatalError()
-                    }
-                } else {
-                    print(".", terminator: "")
-                }
-            }
-            print()
-        }
-
-        func paths(from start: Position, on grid: [[Int]], cache: inout [Position: [Position]]) {
-            let current = [start] + cache[start]!
-            for position in grid.neighbors(of: start) where grid[start] - grid[position] <= 1 {
-                if cache[position].map({ current.count < $0.count }) ?? true {
-                    cache[position] = current
-                    paths(from: position, on: grid, cache: &cache)
-                }
-            }
-        }
-    }
-}
-
-private struct ParseError: Error {}
-
-private extension Character {
-    var intValue: Int {
-        unicodeScalars.first.map {  Int($0.value) } ?? 0
-    }
-}
-
-private struct Position: Hashable, CustomStringConvertible {
-    let row: Int
-    let column: Int
-
-    var description: String { "(\(row),\(column))" }
-}
-
-private extension Array where Element: Collection, Element.Index == Int {
-    var positions: [Position] {
-        enumerated().flatMap { row, line in
-            line.indices.map { Position(row: row, column: $0) }
-        }
-    }
-
-    subscript(position: Position) -> Element.Element {
-        self[position.row][position.column]
-    }
-
-    subscript(safe position: Position) -> Element.Element? {
-        self[safe: position.row]?[safe: position.column]
-    }
-
-    func neighbors(of position: Position) -> some Sequence<Position> {
-        [
-            Position(row: position.row, column: position.column + 1),
-            Position(row: position.row, column: position.column - 1),
-            Position(row: position.row + 1, column: position.column),
-            Position(row: position.row - 1, column: position.column)
-        ].filter { self[safe: $0] != nil }
-    }
+    private lazy var distancesToSummit = grid.shortestDistances(
+        from: summit,
+        storingIn: grid.vertexMap(repeating: nil),
+        using: .bfs().allowingTraversal(canDescend)
+    )
 }
