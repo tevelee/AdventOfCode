@@ -19,7 +19,7 @@ public final class AoC_2022_Day13: Puzzle {
         var sum = 0
         for try await (index, pair) in packets.chunks(ofCount: 2).enumerated() {
             let (left, right) = try pair.elements()
-            if left.compared(to: right) != .orderedDescending {
+            if left.comesBeforeOrTies(right) {
                 sum += index + 1
             }
         }
@@ -34,8 +34,8 @@ public final class AoC_2022_Day13: Puzzle {
         var firstPosition = 1
         var secondPosition = 2
         for try await packet in packets {
-            if packet.compared(to: first) != .orderedDescending { firstPosition += 1 }
-            if packet.compared(to: second) != .orderedDescending { secondPosition += 1 }
+            if packet.comesBeforeOrTies(first) { firstPosition += 1 }
+            if packet.comesBeforeOrTies(second) { secondPosition += 1 }
         }
         return firstPosition * secondPosition
     }
@@ -55,7 +55,11 @@ private enum Packet: Decodable {
         }
     }
 
-    func compared(to other: Packet) -> ComparisonResult {
+    func comesBeforeOrTies(_ other: Packet) -> Bool {
+        compared(to: other) != .orderedDescending
+    }
+
+    private func compared(to other: Packet) -> ComparisonResult {
         switch (self, other) {
         case let (.integer(left), .integer(right)):
             if left == right { return .orderedSame }
