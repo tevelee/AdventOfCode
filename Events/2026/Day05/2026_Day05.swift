@@ -18,8 +18,8 @@ public final class AoC_2026_Day5: Puzzle {
     public func solvePart2() -> Int {
         LazyIncidenceGraph(neighbors: nextDisplays)
             .filterVertices { $0 < 10_000 }
-            .search(from: 0, using: .bfs())
-            .sum(of: \.currentVertex)
+            .reachableVertices(from: 0)
+            .sum()
     }
 
     private func nextDisplays(from display: Int) -> [Int] {
