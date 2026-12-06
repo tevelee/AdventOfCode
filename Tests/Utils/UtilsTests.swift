@@ -55,3 +55,8 @@ private struct IntegerArithmetic {
         #expect(!(1...3).intersects(with: 4...8))
     }
 }
+
+@Test func iterationAppliesExactlyTheRequestedSteps() {
+    #expect(iterate(from: 5, times: 0) { $0 * 2 } == 5)
+    #expect(iterate(from: 5, times: 3) { $0 * 2 } == 40)
+}

@@ -10,7 +10,7 @@ public final class AoC_2026_Day5: Puzzle {
     }
 
     public func solvePart1() -> Int {
-        (0..<3).reduce(Set([0])) { displays, _ in
+        iterate(from: Set([0]), times: 3) { displays in
             displays.union(displays.flatMap(nextDisplays))
         }.sum()
     }
