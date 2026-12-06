@@ -1,8 +1,3 @@
-import PuzzleTestSupport
-import Utils
+import Testing
 
-extension Puzzle {
-    init(fileID: String = #fileID) throws {
-        try self.init(.live(in: .module, fileID: fileID))
-    }
-}
+@Suite("2015") enum Year2015 {}

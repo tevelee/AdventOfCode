@@ -162,38 +162,39 @@ package struct FetchEvents: AsyncParsableCommand {
     private func testFileTemplate(for id: PuzzleDay) -> String {
         let examples = id.scoredParts.map { part in
             #"""
-                @Test
-                func part\#(part)_intro() async throws {
-                    let problem = CurrentPuzzle(example)
-                    #expect(try await problem.solvePart\#(part)() == 0)
-                }
+                    @Test
+                    func part\#(part)_intro() async throws {
+                        let problem = CurrentPuzzle(example)
+                        #expect(try await problem.solvePart\#(part)() == 0)
+                    }
             """#
         }.joined(separator: "\n\n")
         let liveExpectations = id.scoredParts.map { part in
-            "        #expect(try await problem.solvePart\(part)() == 0)"
+            "            #expect(try await problem.solvePart\(part)() == 0)"
         }.joined(separator: "\n")
 
         return #"""
         import \#(id.moduleName)
-        import PuzzleTestSupport
         import Testing
         import Utils
         
         private typealias CurrentPuzzle = \#(id.className)
         
-        @Suite(.disabled("Puzzle solution pending"))
-        private struct Day\#(id.day) {
-            private let example: Input = ""
+        extension Year\#(id.year) {
+            @Suite(.disabled("Puzzle solution pending"))
+            struct Day\#(id.day) {
+                private let example: Input = ""
 
         \#(examples)
-        
-            @Test(.tags(.live))
-            func live() async throws {
-                let problem = try CurrentPuzzle()
+
+                @Test(.tags(.live))
+                func live() async throws {
+                    let problem = try CurrentPuzzle()
         \#(liveExpectations)
+                }
             }
         }
-        
+
         """#
     }
 }

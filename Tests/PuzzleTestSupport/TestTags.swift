@@ -1,5 +1,5 @@
 import Testing
 
 extension Tag {
-    @Tag package static var live: Tag
+    @Tag static var live: Tag
 }

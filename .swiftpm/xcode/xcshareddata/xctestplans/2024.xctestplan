@@ -1,0 +1,13 @@
+{
+  "configurations": [
+    { "id": "2638E180-F833-40C1-99CE-77D08E32179D", "name": "2024", "options": {} }
+  ],
+  "defaultOptions": {},
+  "testTargets": [
+    {
+      "target": { "containerPath": "container:", "identifier": "AdventOfCodeTests", "name": "AdventOfCodeTests" },
+      "selectedTests": { "suites": [{ "name": "Year2024" }] }
+    }
+  ],
+  "version": 2
+}

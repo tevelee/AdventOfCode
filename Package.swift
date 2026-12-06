@@ -9,11 +9,18 @@ private let utilsAndAsyncAlgorithms: [Target.Dependency] = [
 ]
 private let lapack: [SwiftSetting] = [.swiftLanguageMode(.v6), .define("ACCELERATE_NEW_LAPACK")]
 
+private struct Event {
+    let target: Target
+    let testSources: [String]
+    let inputs: [Resource]
+    let excludedFromTests: [String]
+}
+
 private func event(
     _ year: Int, solutions solutionDays: [Int], tests testDays: [Int]? = nil,
     inputs inputDays: [Int]? = nil, part1: [Int]? = nil, part2: [Int]? = nil,
     hasImports: Bool = false, hasTestSupport: Bool = true
-) -> [Target] {
+) -> Event {
     func paths(_ days: [Int], suffix: String) -> [String] {
         days.map { day in
             let directory = String(format: "Day%02d", day)
@@ -38,8 +45,8 @@ private func event(
     default: [.swiftLanguageMode(.v6)]
     }
 
-    return [
-        .target(
+    return Event(
+        target: .target(
             name: "AoC-\(year)",
             dependencies: dependencies,
             path: path,
@@ -47,19 +54,13 @@ private func event(
             sources: solutions,
             swiftSettings: swiftSettings
         ),
-        .testTarget(
-            name: "AoC-\(year)-Tests",
-            dependencies: [.target(name: "AoC-\(year)"), .target(name: "PuzzleTestSupport")],
-            path: path,
-            exclude: statements + solutions,
-            sources: tests,
-            resources: inputs.map { .copy($0) },
-            swiftSettings: [.swiftLanguageMode(.v6)]
-        ),
-    ]
+        testSources: tests.map { "\(path)/\($0)" },
+        inputs: inputs.map { .copy("\(path)/\($0)") },
+        excludedFromTests: (statements + solutions).map { "\(path)/\($0)" }
+    )
 }
 
-private let eventTargets: [Target] = [
+private let events = [
     // Begin puzzle inventory
     event(2026, solutions: Array(1...6), inputs: Array(1...12)),
     event(2025, solutions: Array(1...12)),
@@ -74,7 +75,7 @@ private let eventTargets: [Target] = [
     event(2016, solutions: Array(1...25)),
     event(2015, solutions: Array(1...25)),
     // End puzzle inventory
-].flatMap { $0 }
+]
 
 let package = Package(
     name: "AdventOfCode",
@@ -100,7 +101,7 @@ let package = Package(
          ),
          .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.40.0"),
     ],
-    targets: eventTargets + [
+    targets: events.map(\.target) + [
         .executableTarget(
             name: "Puzzles",
             dependencies: [
@@ -120,18 +121,14 @@ let package = Package(
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
-        .target(
-            name: "PuzzleTestSupport",
-            dependencies: ["Utils"],
-            path: "Tests/PuzzleTestSupport"
-        ),
         .testTarget(
-            name: "Utils-Tests",
-            dependencies: ["Utils"],
-            path: "Tests/Utils",
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            name: "AdventOfCodeTests",
+            dependencies: events.map { .target(name: $0.target.name) } + ["Utils", "FetchEvents"],
+            path: ".",
+            exclude: ["Sources", "Benchmarks", "DEVELOPMENT.md", "README.md"] + events.flatMap(\.excludedFromTests),
+            sources: ["Tests"] + events.flatMap(\.testSources),
+            resources: events.flatMap(\.inputs)
         ),
-
         .executableTarget(
             name: "FetchEvents",
             dependencies: [
@@ -140,7 +137,6 @@ let package = Package(
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
-        .testTarget(name: "FetchEventsTests", dependencies: ["FetchEvents"]),
         .executableTarget(name: "RunBenchmarks"),
     ]
 )

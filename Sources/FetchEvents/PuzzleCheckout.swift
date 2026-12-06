@@ -25,7 +25,7 @@ package struct PuzzleCheckout {
                     try text.write(to: url, atomically: true, encoding: .utf8)
                 }
             }
-            try createIfMissing("\(day.year)_TestSupport.swift", in: day.eventDirectory(in: root), text: Self.eventTestSupport)
+            try createIfMissing("\(day.year)_TestSupport.swift", in: day.eventDirectory(in: root), text: Self.testSuite(for: day.year))
             try createIfMissing("\(day.fileStem).swift", in: folder, text: solution)
             try createIfMissing("\(day.fileStem)Tests.swift", in: folder, text: tests)
             if let input, try needsInput(for: day) {
@@ -56,17 +56,14 @@ package struct PuzzleCheckout {
         try manifest?.refresh(for: root.appending(component: "Events"))
     }
 
-    private static let eventTestSupport = """
-        import PuzzleTestSupport
-        import Utils
+    private static func testSuite(for year: Int) -> String {
+        """
+        import Testing
 
-        extension Puzzle {
-            init(fileID: String = #fileID) throws {
-                try self.init(.live(in: .module, fileID: fileID))
-            }
-        }
+        @Suite("\(year)") enum Year\(year) {}
 
         """
+    }
 }
 
 private struct PackageManifest {
