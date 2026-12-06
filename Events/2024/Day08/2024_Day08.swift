@@ -1,3 +1,4 @@
+import Algorithms
 import Graphs
 import Utils
 
@@ -21,22 +22,25 @@ public final class AoC_2024_Day8: Puzzle {
     }
 
     public func solvePart1() -> Int {
-        var antinodes: Set<Position> = []
-        for (first, second) in pairs {
-            let reflections = [first.reflected(across: second), second.reflected(across: first)]
-            antinodes.formUnion(reflections.filter(roof.contains))
+        countAntinodes { first, second in
+            [first.reflected(across: second), second.reflected(across: first)].filter(roof.contains)
         }
-        return antinodes.count
     }
 
     public func solvePart2() -> Int {
-        var antinodes: Set<Position> = []
-        for (first, second) in pairs {
+        countAntinodes { first, second in
             let step = first.smallestStep(toward: second)
-            antinodes.formUnion(roof.ray(from: first, by: step))
-            antinodes.formUnion(roof.ray(from: first, by: (-step.dx, -step.dy)))
+            return chain(roof.ray(from: first, by: step), roof.ray(from: first, by: (-step.dx, -step.dy)))
         }
-        return antinodes.count
+    }
+
+    private func countAntinodes<Points: Sequence<Position>>(forPair locate: (Position, Position) -> Points) -> Int {
+        guard !pairs.isEmpty else { return 0 }
+        var marked = roof.vertexMap(repeating: false)
+        for (first, second) in pairs {
+            for point in locate(first, second) { marked[point] = true }
+        }
+        return roof.vertices().count { marked[$0] }
     }
 }
 

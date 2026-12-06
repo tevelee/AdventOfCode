@@ -7,16 +7,23 @@ extension GridGraph {
     }
 
     /// Visits the starting cell and successive in-bounds cells along a nonzero vector.
-    @inlinable package func ray(from start: Vertex, by step: (dx: Int, dy: Int)) -> some Sequence<Vertex> {
+    @inlinable package func ray(from start: Vertex, by step: (dx: Int, dy: Int)) -> some RandomAccessCollection<Vertex> {
         precondition(step != (0, 0))
-        return sequence(first: start) { point in
-            let (x, xOverflow) = point.x.addingReportingOverflow(step.dx)
-            let (y, yOverflow) = point.y.addingReportingOverflow(step.dy)
-            return xOverflow || yOverflow ? nil : Vertex(x: x, y: y)
-        }.lazy.prefix(while: contains)
+        func stepsToEdge(from position: Int, by delta: Int, size: Int) -> Int {
+            if delta > 0 { return (size - 1 - position) / delta }
+            if delta < 0 { return -(position / delta) }
+            return .max
+        }
+        let count = contains(start) ? 1 + min(
+            stepsToEdge(from: start.x, by: step.dx, size: width),
+            stepsToEdge(from: start.y, by: step.dy, size: height)
+        ) : 0
+        return (0..<count).lazy.map { offset in
+            Vertex(x: start.x + offset * step.dx, y: start.y + offset * step.dy)
+        }
     }
 
-    @inlinable package func ray(from start: Vertex, toward direction: GridDirection) -> some Sequence<Vertex> {
+    @inlinable package func ray(from start: Vertex, toward direction: GridDirection) -> some RandomAccessCollection<Vertex> {
         ray(from: start, by: Self.delta(for: direction))
     }
 
