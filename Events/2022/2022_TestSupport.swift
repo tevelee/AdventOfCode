@@ -1,6 +1,8 @@
-import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Utils
 
-func file(_ fileName: String, fileExtension: String = "txt") throws -> Input {
-    try .contentsOfFile(XCTUnwrap(Bundle.module.url(forResource: fileName, withExtension: fileExtension)))
+extension Puzzle {
+    init(fileID: String = #fileID) throws {
+        try self.init(.live(in: .module, fileID: fileID))
+    }
 }

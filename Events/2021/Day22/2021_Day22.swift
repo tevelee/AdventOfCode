@@ -1,151 +1,88 @@
-import Algorithms
 import Utils
-import RegexBuilder
 
-public final class AoC_2021_Day22 {
+public final class AoC_2021_Day22: Puzzle {
     private let lines: Lines
 
-    public init(_ inputFileURL: URL) {
-        lines = inputFileURL.lines.eraseToAnyAsyncSequence()
+    public init(_ input: Input) {
+        lines = input.lines
     }
 
-    public init(_ input: String) {
-        lines = input.lines.async.eraseToAnyAsyncSequence()
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
+    }
+
+    public convenience init(_ input: String) {
+        self.init(.text(input))
     }
 
     public func solvePart1() async throws -> Int {
-        try await solve(bounds: Cuboid(all: -50 ... 50))
+        let initializationRegion = Cuboid(x: -50...50, y: -50...50, z: -50...50)
+        return try await reboot(within: initializationRegion)
     }
 
     public func solvePart2() async throws -> Int {
-        try await solve(bounds: nil)
+        try await reboot(within: nil)
     }
 
-    private func solve(bounds: Cuboid?) async throws -> Int {
-        var on: [Cuboid] = []
-        var off: [Cuboid] = []
-
-        for try await line in lines.compactMap({ try Self.parse(line: $0) }) where line.ranges.overlaps(bounds) {
-            let cuboid = line.ranges.clamped(to: bounds)
-            let originalOff = off
-            if line.isOn {
-                for other in on where other.overlaps(cuboid) {
-                    off.append(cuboid.clamped(to: other))
-                }
-                for other in originalOff where other.overlaps(cuboid) {
-                    on.append(cuboid.clamped(to: other))
-                }
-                on.append(cuboid)
+    private func reboot(within bounds: Cuboid?) async throws -> Int {
+        var signedCounts: [Cuboid: Int] = [:]
+        for try await line in lines {
+            let step = try RebootStep(line)
+            let region: Cuboid
+            if let bounds {
+                guard let intersection = step.region.intersection(with: bounds) else { continue }
+                region = intersection
             } else {
-                for other in on where other.overlaps(cuboid) {
-                    off.append(cuboid.clamped(to: other))
-                }
-                for other in originalOff where other.overlaps(cuboid) {
-                    on.append(cuboid.clamped(to: other))
+                region = step.region
+            }
+
+            // Cancel the contribution of every previous region inside the new one.
+            var changes = step.turnsOn ? [region: 1] : [:]
+            for (previous, signedCount) in signedCounts {
+                if let overlap = region.intersection(with: previous) {
+                    changes[overlap, default: 0] -= signedCount
                 }
             }
+            for (cuboid, change) in changes {
+                signedCounts[cuboid, default: 0] += change
+                if signedCounts[cuboid] == 0 { signedCounts.removeValue(forKey: cuboid) }
+            }
+        }
+        return signedCounts.sum { cuboid, signedCount in cuboid.volume * signedCount }
+    }
+
+    private struct RebootStep {
+        let turnsOn: Bool
+        let region: Cuboid
+
+        init(_ line: String) throws {
+            let (action, coordinates) = try line.split(separator: " ").elements()
+            let (x, y, z) = try coordinates.split(separator: ",").elements()
+            guard action == "on" || action == "off" else { throw ParsingError() }
+            turnsOn = action == "on"
+            region = try Cuboid(x: Self.range(x, after: "x="),
+                                y: Self.range(y, after: "y="),
+                                z: Self.range(z, after: "z="))
         }
 
-        return on.sum(of: \.numberOfPoints) - off.sum(of: \.numberOfPoints)
+        private static func range(_ field: Substring, after axis: String) throws -> ClosedRange<Int> {
+            guard field.hasPrefix(axis) else { throw ParsingError() }
+            let (start, end) = try field.dropFirst(axis.count).split(separator: "..").elements()
+            guard let lower = Int(start), let upper = Int(end), lower <= upper else { throw ParsingError() }
+            return lower...upper
+        }
     }
 
     private struct ParsingError: Error {}
 
-    private static func parse(line: String) throws -> (isOn: Bool, ranges: Cuboid) {
-        let number = TryCapture {
-            Optionally {
-                "-"
-            }
-            OneOrMore(.digit)
-        } transform: {
-            Int($0)
+    private struct Cuboid: Hashable {
+        let x, y, z: ClosedRange<Int>
+
+        var volume: Int { x.count * y.count * z.count }
+
+        func intersection(with other: Cuboid) -> Cuboid? {
+            guard x.overlaps(other.x), y.overlaps(other.y), z.overlaps(other.z) else { return nil }
+            return Cuboid(x: x.clamped(to: other.x), y: y.clamped(to: other.y), z: z.clamped(to: other.z))
         }
-        let regex = Regex {
-            Capture {
-                ChoiceOf {
-                    "on"
-                    "off"
-                }
-            } transform: {
-                $0 == "on"
-            }
-            " x="
-            number
-            ".."
-            number
-            ",y="
-            number
-            ".."
-            number
-            ",z="
-            number
-            ".."
-            number
-        }
-        guard let output = line.wholeMatch(of: regex)?.output else {
-            throw ParsingError()
-        }
-        return (output.1, Cuboid(x: output.2...output.3,
-                                 y: output.4...output.5,
-                                 z: output.6...output.7))
-    }
-}
-
-private struct ThreeDimensional<T> {
-    let x, y, z: T
-
-    init(all value: T) {
-        x = value
-        y = value
-        z = value
-    }
-
-    init(x: T, y: T, z: T) {
-        self.x = x
-        self.y = y
-        self.z = z
-    }
-
-    func map<K>(transform: @escaping (T) -> K) -> ThreeDimensional<K> {
-        .init(x: transform(x),
-              y: transform(y),
-              z: transform(z))
-    }
-}
-
-extension ThreeDimensional: Equatable where T: Equatable {}
-extension ThreeDimensional: Hashable where T: Hashable {}
-
-private typealias Cuboid = ThreeDimensional<ClosedRange<Int>>
-
-extension Cuboid {
-    func clamped(to other: Cuboid) -> Cuboid {
-        Cuboid(x: x.clamped(to: other.x),
-               y: y.clamped(to: other.y),
-               z: z.clamped(to: other.z))
-    }
-
-    func overlaps(_ other: Cuboid) -> Bool {
-        x.overlaps(other.x) &&
-        y.overlaps(other.y) &&
-        z.overlaps(other.z)
-    }
-
-    func clamped(to other: Cuboid?) -> Cuboid {
-        guard let other = other else {
-            return self
-        }
-        return clamped(to: other)
-    }
-
-    func overlaps(_ other: Cuboid?) -> Bool {
-        guard let other = other else {
-            return true
-        }
-        return overlaps(other)
-    }
-
-    var numberOfPoints: Int {
-        x.count * y.count * z.count
     }
 }

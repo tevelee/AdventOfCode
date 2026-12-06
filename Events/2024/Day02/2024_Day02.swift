@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day2 {
+public final class AoC_2024_Day2: Puzzle {
     private let reports: AnyAsyncSequence<[Int]>
 
     public init(_ input: Input) {
@@ -8,36 +8,30 @@ public final class AoC_2024_Day2 {
     }
 
     public func solvePart1() async throws -> Int {
-        try await reports.count(where: Self.isValidReport)
+        try await reports.count { $0.isSafe() }
     }
 
     public func solvePart2() async throws -> Int {
         try await reports.count { levels in
-            levels.indices.contains { index in
-                Self.isValidReport(levels.removing(index))
-            }
+            levels.indices.contains { levels.isSafe(omitting: $0) }
         }
-    }
-
-    private static func isValidReport(_ levels: [Int]) -> Bool {
-        isValidReport(levels) { $1 - $0 }
-        ||
-        isValidReport(levels) { $0 - $1 }
-    }
-
-    private static func isValidReport(_ levels: [Int], differenceAlgorithm: @escaping (Int, Int) -> Int) -> Bool {
-        levels.adjacentPairs().lazy.map(differenceAlgorithm).allSatisfy(isValidDifference)
-    }
-
-    private static func isValidDifference(_ diff: Int) -> Bool {
-        (1...3).contains(diff)
     }
 }
 
-private extension RangeReplaceableCollection {
-    func removing(_ index: Index) -> Self {
-        var modified = self
-        modified.remove(at: index)
-        return modified
+private extension [Int] {
+    func isSafe(omitting skipped: Index? = nil) -> Bool {
+        var previous: Int?
+        var allowedSteps: ClosedRange<Int>?
+        for index in indices where index != skipped {
+            let level = self[index]
+            if let previous {
+                let steps = allowedSteps ?? (level > previous ? 1...3 : -3 ... -1)
+                let (change, overflow) = level.subtractingReportingOverflow(previous)
+                guard !overflow, steps.contains(change) else { return false }
+                allowedSteps = steps
+            }
+            previous = level
+        }
+        return true
     }
 }

@@ -1,135 +1,125 @@
-import Algorithms
+import Utils
 
-public final class AoC_2021_Day16 {
-    private let input: String
+public final class AoC_2021_Day16: Puzzle {
+    private let packet: Packet
+
+    public init(_ input: Input) throws {
+        packet = try Packet(transmission: input.wholeInput)
+    }
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
-        self.input = input
-    }
-
-    enum Operator: Int {
-        case sum = 0
-        case product = 1
-        case min = 2
-        case max = 3
-        case greaterThan = 5
-        case lessThan = 6
-        case equalTo = 7
-    }
-
-    enum Value {
-        case literal(version: Int, value: Int)
-        indirect case `operator`(type: Operator, version: Int, content: [Value])
-
-        var version: Int {
-            switch self {
-                case let .literal(version, _):
-                    return version
-                case let .`operator`(_, version, content):
-                    return content.map(\.version).reduce(version, +)
-            }
-        }
-
-        var evaluate: Int {
-            switch self {
-                case let .literal(_, value):
-                    return value
-                case let .`operator`(.sum, _, content):
-                    return content.map(\.evaluate).sum()
-                case let .`operator`(.product, _, content):
-                    return content.map(\.evaluate).product()
-                case let .`operator`(.min, _, content):
-                    return content.map(\.evaluate).min() ?? 0
-                case let .`operator`(.max, _, content):
-                    return content.map(\.evaluate).max() ?? 0
-                case let .`operator`(.greaterThan, _, content):
-                    return content[0].evaluate > content[1].evaluate ? 1 : 0
-                case let .`operator`(.lessThan, _, content):
-                    return content[0].evaluate < content[1].evaluate ? 1 : 0
-                case let .`operator`(.equalTo, _, content):
-                    return content[0].evaluate == content[1].evaluate ? 1 : 0
-            }
+        do {
+            packet = try Packet(transmission: input)
+        } catch {
+            preconditionFailure("Invalid packet transmission: \(error)")
         }
     }
 
     public func solvePart1() -> Int {
-        parse().version
+        packet.versionSum
     }
 
     public func solvePart2() -> Int {
-        parse().evaluate
+        packet.value
+    }
+}
+
+private enum Packet {
+    case literal(version: Int, value: Int)
+    case operation(version: Int, Operator, subpackets: [Packet])
+
+    enum Operator: Int {
+        case sum = 0, product, minimum, maximum
+        case greaterThan = 5, lessThan, equalTo
     }
 
-    private func parse() -> Value {
-        let binary = input
-            .compactMap(\.hexDigitValue)
-            .map { String($0, radix: 2, uppercase: false) }
-            .map { $0.leftPadding(toLength: 4, withPad:"0") }
-            .flatMap { $0 }
-        let result = parse(Substring(binary))
-        return result.value
-    }
-
-    private func parse(_ input: Substring) -> (value: Value, remainder: Substring) {
-        var input = input
-        let version = input.scan(3).binary
-        let id = input.scan(3).binary
-
-        if id == 4 {
-            var result = ""
-            var isLast = false
-            repeat {
-                isLast = input.first == "0"
-                result += input.scan(5).suffix(4)
-            } while !isLast
-            return (.literal(version: version, value: result.binary), input)
-        } else {
-            let typeID = input.scan(1)
-            let condition: () -> Bool
-            var subpackets: [Value] = []
-
-            if typeID == "0" {
-                let bodyLength = input.scan(15).binary
-                let finalLength = input.count - bodyLength
-                condition = { input.count > finalLength }
-            } else {
-                let packetCount = input.scan(11).binary
-                condition = { subpackets.count < packetCount }
-            }
-
-            while condition() {
-                let result = parse(input)
-                subpackets.append(result.value)
-                input = result.remainder
-            }
-
-            return (.operator(type: Operator(rawValue: id)!, version: version, content: subpackets), input)
+    var versionSum: Int {
+        switch self {
+        case let .literal(version, _): version
+        case let .operation(version, _, subpackets): version + subpackets.sum(of: \.versionSum)
         }
     }
-}
 
-private extension Substring {
-    mutating func scan(_ length: Int) -> Substring {
-        let value = prefix(length)
-        removeFirst(length)
-        return value
+    var value: Int {
+        switch self {
+        case let .literal(_, value): value
+        case let .operation(_, .sum, packets): packets.sum(of: \.value)
+        case let .operation(_, .product, packets): packets.product(of: \.value)
+        case let .operation(_, .minimum, packets): packets.minValue(of: \.value) ?? 0
+        case let .operation(_, .maximum, packets): packets.maxValue(of: \.value) ?? 0
+        case let .operation(_, .greaterThan, packets): packets[0].value > packets[1].value ? 1 : 0
+        case let .operation(_, .lessThan, packets): packets[0].value < packets[1].value ? 1 : 0
+        case let .operation(_, .equalTo, packets): packets[0].value == packets[1].value ? 1 : 0
+        }
+    }
+
+    init(transmission: String) throws(ParseError) {
+        let digits = ContiguousArray(transmission.compactMap { $0.hexDigitValue.map(UInt8.init) })
+        var bits = 0..<(digits.count * 4)
+        self = try Self.decode(digits.span, bits: &bits)
+    }
+
+    private static func decode(_ digits: Span<UInt8>, bits: inout Range<Int>) throws(ParseError) -> Self {
+        func read(_ width: Int) throws(ParseError) -> Int {
+            digits.integer(in: try bits.take(width))
+        }
+
+        let version = try read(3)
+        let typeID = try read(3)
+        guard let operation = Operator(rawValue: typeID) else {
+            var value = 0
+            var hasNextGroup: Bool
+            repeat {
+                hasNextGroup = try read(1) == 1
+                let digit = try read(4)
+                guard value <= Int.max / 16 else { throw ParseError("Literal exceeds Int") }
+                value = value * 16 + digit
+            } while hasNextGroup
+            return .literal(version: version, value: value)
+        }
+
+        var subpackets: [Packet] = []
+        let lengthIsInBits = try read(1) == 0
+        if lengthIsInBits {
+            let bitCount = try read(15)
+            var body = try bits.take(bitCount)
+            while !body.isEmpty {
+                subpackets.append(try decode(digits, bits: &body))
+            }
+        } else {
+            let packetCount = try read(11)
+            for _ in 0..<packetCount {
+                subpackets.append(try decode(digits, bits: &bits))
+            }
+        }
+        switch operation {
+        case .greaterThan, .lessThan, .equalTo:
+            guard subpackets.count == 2 else { throw ParseError("Comparison requires two operands") }
+        default: break
+        }
+        return .operation(version: version, operation, subpackets: subpackets)
     }
 }
 
-private extension StringProtocol {
-    var binary: Int {
-        Int(self, radix: 2) ?? 0
+private extension Range<Int> {
+    mutating func take(_ width: Int) throws(ParseError) -> Self {
+        guard width <= count else { throw ParseError("Incomplete packet") }
+        let field = lowerBound..<(lowerBound + width)
+        self = field.upperBound..<upperBound
+        return field
     }
 }
 
-private extension String {
-    func leftPadding(toLength: Int, withPad: String = " ") -> String {
-        guard toLength > count else { return self }
-        let padding = String(repeating: withPad, count: toLength - count)
-        return padding + self
+private extension Span<UInt8> {
+    func integer(in bits: Range<Int>) -> Int {
+        bits.reduce(0) { value, bit in
+            let digit = self[bit / 4]
+            let shift = 3 - bit % 4
+            return value * 2 + Int((digit >> shift) & 1)
+        }
     }
 }

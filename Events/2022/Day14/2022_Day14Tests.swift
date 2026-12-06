@@ -1,29 +1,39 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day14: XCTestCase {
-    func test_day14_intro() throws {
-        let problem = try AoC_2022_Day14("""
-        498,4 -> 498,6 -> 496,6
-        503,4 -> 502,4 -> 502,9 -> 494,9
-        """)
-        let part1 = try problem.solvePart1()
-        XCTAssertEqual(part1, 24)
-        let part2 = try problem.solvePart2()
-        XCTAssertEqual(part2, 93)
+private typealias CurrentPuzzle = AoC_2022_Day14
+
+private struct Day14 {
+    private let example: Input = """
+    498,4 -> 498,6 -> 496,6
+    503,4 -> 502,4 -> 502,9 -> 494,9
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 24)
     }
 
-    func test_day14() throws {
-        let problem = try AoC_2022_Day14(file("2022_Day14"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 93)
+    }
 
-        var answer = 683
-        var result = try problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day14 / Part1 solution: \(answer)")
+    @Test
+    func sandStopsWhenRockShelfBlocksTheSource() throws {
+        let scan: Input = "499,1 -> 501,1"
+        let problem = try CurrentPuzzle(scan)
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 1)
+    }
 
-        answer = 28821
-        result = try problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day14 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 683)
+        #expect(problem.solvePart2() == 28_821)
     }
 }

@@ -1,34 +1,51 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day20: XCTestCase {
-    func test_day20_intro() throws {
-        let problem = try AoC_2022_Day20("""
-        1
-        2
-        -3
-        3
-        -2
-        0
-        4
-        """)
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 3)
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 1623178306)
+private typealias CurrentPuzzle = AoC_2022_Day20
+
+private struct Day20 {
+    private let example: Input = """
+    1
+    2
+    -3
+    3
+    -2
+    0
+    4
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 3)
     }
 
-    func test_day20() throws {
-        let problem = try AoC_2022_Day20(file("2022_Day20"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 1_623_178_306)
+    }
 
-        var answer = 13883
-        var result = problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day20 / Part1 solution: \(answer)")
+    @Test
+    func equalNumbersKeepTheirOriginalTurns() throws {
+        let problem = try CurrentPuzzle("""
+        0
+        -2
+        -2
+        4
+        1
+        -1
+        7
+        """)
+        #expect(problem.solvePart1() == 10)
+        #expect(problem.solvePart2() == 9_739_069_836)
+    }
 
-        answer = 19185967576920
-        result = problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day20 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 13_883)
+        #expect(problem.solvePart2() == 19_185_967_576_920)
     }
 }

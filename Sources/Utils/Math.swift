@@ -1,25 +1,29 @@
 import Foundation
 import Algorithms
 
-@inlinable public func pow(_ value: Int, base: Int = 2) -> Int {
-    if base == 0 {
-        precondition(value != 0)
-        return 1
-    }
-    return Array(repeating: base, count: value).product()
+@inlinable public func pow(_ exponent: Int, base: Int = 2) -> Int {
+    precondition(exponent >= 0 && (exponent != 0 || base != 0))
+    if exponent == 0 { return 1 }
+    if exponent == 1 { return base }
+    let halfPower = pow(exponent / 2, base: base)
+    let square = halfPower * halfPower
+    return exponent.isMultiple(of: 2) ? square : square * base
 }
 
 @inlinable public func product3<C: Collection>(_ c1: C, _ c2: C, _ c3: C) -> [(C.Element, C.Element, C.Element)] {
-    product(product(c1, c2), c3).map(join)
+    product(product(c1, c2), c3).map { pair, third in (pair.0, pair.1, third) }
 }
 
 @inlinable public func nonNegativeModulo(of lhs: Int, by rhs: Int) -> Int {
-    let result = lhs % rhs
-    return result >= 0 ? result : result + rhs
+    if rhs == -1 { return 0 }
+    let remainder = lhs % rhs
+    if remainder >= 0 { return remainder }
+    return rhs > 0 ? remainder + rhs : remainder - rhs
 }
 
 @inlinable public func floorDiv(_ x: Int, _ y: Int) -> Int {
-    (x - nonNegativeModulo(of: x, by: y)) / y
+    let (quotient, remainder) = x.quotientAndRemainder(dividingBy: y)
+    return remainder != 0 && (remainder < 0) != (y < 0) ? quotient - 1 : quotient
 }
 
 // MARK: LCM
@@ -30,11 +34,12 @@ import Algorithms
 }
 
 @inlinable public func lowestCommonMultiple(of numbers: some Sequence<Int>) -> Int {
-    numbers.reduce(lowestCommonMultiple) ?? numbers.product()
+    numbers.reduce(1, lowestCommonMultiple)
 }
 
 @inlinable public func lowestCommonMultiple(_ a: Int, _ b: Int) -> Int {
-    a * b / greatestCommonDivisor(a, b)
+    guard a != 0, b != 0 else { return 0 }
+    return abs((a / greatestCommonDivisor(a, b)) * b)
 }
 
 extension Sequence {
@@ -43,7 +48,7 @@ extension Sequence {
     }
 
     @inlinable public func lowestCommonMultiple(of property: (Element) -> Int) -> Int {
-        map(property).lowestCommonMultiple()
+        lazy.map(property).lowestCommonMultiple()
     }
 }
 
@@ -55,18 +60,21 @@ extension Sequence {
 }
 
 @inlinable public func greatestCommonDivisor(of numbers: some Sequence<Int>) -> Int {
-    numbers.reduce(greatestCommonDivisor) ?? 1
+    Int(numbers.lazy.map(\.magnitude).reduce(commonDivisor) ?? 1)
 }
 
 @inlinable public func greatestCommonDivisor(_ a: Int, _ b: Int) -> Int {
-    var num1 = a
-    var num2 = b
-    while num2 != 0 {
-        let temp = num2
-        num2 = num1 % num2
-        num1 = temp
+    Int(commonDivisor(a.magnitude, b.magnitude))
+}
+
+@usableFromInline
+internal func commonDivisor(_ a: UInt, _ b: UInt) -> UInt {
+    var dividend = a
+    var divisor = b
+    while divisor != 0 {
+        (dividend, divisor) = (divisor, dividend % divisor)
     }
-    return num1
+    return dividend
 }
 
 extension Sequence {
@@ -75,7 +83,7 @@ extension Sequence {
     }
 
     @inlinable public func greatestCommonDivisor(of property: (Element) -> Int) -> Int {
-        map(property).greatestCommonDivisor()
+        lazy.map(property).greatestCommonDivisor()
     }
 }
 

@@ -1,35 +1,47 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day3: XCTestCase {
-    func test_day3_intro() async throws {
-        let problem = AoC_2021_Day3("""
-        00100
-        11110
-        10110
-        10111
-        10101
-        01111
-        00111
-        11100
-        10000
-        11001
-        00010
-        01010
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 198)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 230)
+private typealias CurrentPuzzle = AoC_2021_Day3
+
+private struct Day3 {
+    private let example: Input = """
+    00100
+    11110
+    10110
+    10111
+    10101
+    01111
+    00111
+    11100
+    10000
+    11001
+    00010
+    01010
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 198)
     }
 
-    func test_day3() async throws {
-        let problem = try AoC_2021_Day3(url(for: "2021_Day03"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 3277364)
-        print("Day3 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 5736383)
-        print("Day3 / Part2 solution: \(part2)")
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 230)
+    }
+
+    @Test
+    func ratingsKeepTheOnlyPresentBitThenBreakATie() async throws {
+        let problem = CurrentPuzzle("10\n11")
+        #expect(try await problem.solvePart2() == 6)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 3_277_364)
+        #expect(try await problem.solvePart2() == 5_736_383)
     }
 }

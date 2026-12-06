@@ -1,29 +1,39 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day19: XCTestCase {
-    func test_day19_intro() async throws {
-        let problem = try AoC_2022_Day19("""
-        Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.
-        Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsidian robot costs 3 ore and 8 clay. Each geode robot costs 3 ore and 12 obsidian.
-        """)
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 33)
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 56 * 62)
+private typealias CurrentPuzzle = AoC_2022_Day19
+
+private struct Day19 {
+    private let example: Input = """
+    Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.
+    Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsidian robot costs 3 ore and 8 clay. Each geode robot costs 3 ore and 12 obsidian.
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 33)
     }
 
-    func test_day19() async throws {
-        let problem = try AoC_2022_Day19(file("2022_Day19"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 56 * 62)
+    }
 
-        var answer = 1150
-        var result = problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day19 / Part1 solution: \(answer)")
+    @Test
+    func oreRobotsCanStillBeUsefulAfterObsidianProductionStarts() throws {
+        let problem = try CurrentPuzzle("""
+        Blueprint 1: Each ore robot costs 2 ore. Each clay robot costs 1 ore. Each obsidian robot costs 3 ore and 1 clay. Each geode robot costs 8 ore and 4 obsidian.
+        """)
+        #expect(problem.solvePart1() == 65)
+    }
 
-        answer = 37367
-        result = problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day19 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 1150)
+        #expect(problem.solvePart2() == 37_367)
     }
 }

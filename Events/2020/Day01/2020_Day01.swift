@@ -1,31 +1,33 @@
+public final class AoC_2020_Day1: Puzzle {
+    private let input: Input
 
-public final class AoC_2020_Day1 {
-    let inputFileURL: URL
+    public init(_ input: Input) {
+        self.input = input
+    }
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
-        for try await line1 in inputFileURL.lines.compactMap({ Int($0) }) {
-            for try await line2 in inputFileURL.lines.compactMap({ Int($0) }) {
-                if line1 + line2 == 2020 {
-                    return line1 * line2
-                }
-            }
+        var earlierExpenses: Set<Int> = []
+        for try await expense in input.lines.compactMap(Int.init) {
+            let complement = 2020 - expense
+            if earlierExpenses.contains(complement) { return expense * complement }
+            earlierExpenses.insert(expense)
         }
         return 0
     }
 
     public func solvePart2() async throws -> Int {
-        for try await line1 in inputFileURL.lines.compactMap({ Int($0) }) {
-            for try await line2 in inputFileURL.lines.compactMap({ Int($0) }) {
-                for try await line3 in inputFileURL.lines.compactMap({ Int($0) }) {
-                    if line1 + line2 + line3 == 2020 {
-                        return line1 * line2 * line3
-                    }
-                }
+        var earlierExpenses: Set<Int> = []
+        var pairProductsBySum: [Int: Int] = [:]
+        for try await expense in input.lines.compactMap(Int.init) {
+            if let product = pairProductsBySum[2020 - expense] { return expense * product }
+            for other in earlierExpenses {
+                pairProductsBySum[expense + other] = expense * other
             }
+            earlierExpenses.insert(expense)
         }
         return 0
     }

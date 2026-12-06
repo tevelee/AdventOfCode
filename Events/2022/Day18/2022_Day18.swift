@@ -1,92 +1,65 @@
 import Algorithms
+import AsyncAlgorithms
+import Graphs
 import Utils
 
-public final class AoC_2022_Day18 {
+public final class AoC_2022_Day18: Puzzle {
     private let input: Input
 
-    public init(_ input: Input) throws {
+    public init(_ input: Input) {
         self.input = input
     }
 
     public func solvePart1() async throws -> Int {
-        try await uncoveredSurfaces(of: input.lines.map(Position.init).eraseToAnyAsyncSequence())
+        var lava: Set<Cube> = []
+        var surface = 0
+        for try await cube in input.lines.map(Cube.init) {
+            guard lava.insert(cube).inserted else { continue }
+            let sharedFaces = cube.neighbors.count(where: lava.contains)
+            surface += 6 - 2 * sharedFaces
+        }
+        return surface
     }
 
     public func solvePart2() async throws -> Int {
-        let positions = try await Set(input.lines.map(Position.init).collect())
-
-        let x = positions.map(\.x).minAndMax().map { ClosedRange(uncheckedBounds: (lower: $0.min - 1, upper: $0.max + 1)) }!
-        let y = positions.map(\.y).minAndMax().map { ClosedRange(uncheckedBounds: (lower: $0.min - 1, upper: $0.max + 1)) }!
-        let z = positions.map(\.z).minAndMax().map { ClosedRange(uncheckedBounds: (lower: $0.min - 1, upper: $0.max + 1)) }!
-        let outerSurface = x.count * y.count * 2 + x.count * z.count * 2 + y.count * z.count * 2
-
-        let outerPositions = explore(from: Position(x: x.lowerBound, y: y.lowerBound, z: z.lowerBound), excluding: positions) {
-            x.contains($0.x) && y.contains($0.y) && z.contains($0.z)
+        let lava = try await Set(input.lines.map(Cube.init))
+        guard !lava.isEmpty else { return 0 }
+        func paddedBounds(_ coordinate: KeyPath<Cube, Int>) -> ClosedRange<Int> {
+            let (min, max) = lava.lazy.map { $0[keyPath: coordinate] }.minAndMax()!
+            return (min - 1)...(max + 1)
         }
-        let uncovered = try await uncoveredSurfaces(of: outerPositions.async.eraseToAnyAsyncSequence())
-        return uncovered - outerSurface
+        let x = paddedBounds(\.x), y = paddedBounds(\.y), z = paddedBounds(\.z)
+        func isAir(_ cube: Cube) -> Bool {
+            x.contains(cube.x) && y.contains(cube.y) && z.contains(cube.z) && !lava.contains(cube)
+        }
+        let outside = Cube(x: x.lowerBound, y: y.lowerBound, z: z.lowerBound)
+        let steam = reachableVertices(from: outside) { air, visit in
+            for neighbor in air.neighbors where isAir(neighbor) { visit(neighbor) }
+        }
+        return lava.sum { $0.neighbors.count(where: steam.contains) }
     }
 
-    private func uncoveredSurfaces(of inputPositions: AnyAsyncSequence<Position>) async throws -> Int {
-        var uncoveredSurfaces = 0
-        var positions: Set<Position> = []
-        for try await position in inputPositions {
-            let numberOfTouchingNeighbors = position.neighbors.intersection(positions).count
-            uncoveredSurfaces += 6 - numberOfTouchingNeighbors * 2
-            positions.insert(position)
-        }
-        return uncoveredSurfaces
-    }
+    private struct Cube: Hashable {
+        let x, y, z: Int
 
-    private func explore(from origin: Position,
-                         excluding excluded: Set<Position>,
-                         constraint: (Position) -> Bool) -> Set<Position> {
-        var visited: Set<Position> = []
-        var toVisit = [origin]
-        while let position = toVisit.popLast() {
-            for neighbor in position.neighbors where constraint(neighbor) && !visited.contains(neighbor) && !excluded.contains(neighbor) {
-                toVisit.append(neighbor)
+        init(x: Int, y: Int, z: Int) {
+            self.x = x
+            self.y = y
+            self.z = z
+        }
+
+        init(_ coordinates: String) throws {
+            let (x, y, z) = try coordinates.split(separator: ",").elements()
+            guard let x = Int(x), let y = Int(y), let z = Int(z) else {
+                throw ParseError("Invalid lava cube coordinates: \(coordinates)")
             }
-            visited.insert(position)
+            self.init(x: x, y: y, z: z)
         }
-        return visited
-    }
-}
 
-private struct ParsingError: Error {}
+        private static let faceOffsets = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)]
 
-private struct Position: Hashable {
-    var x, y, z: Int
-
-    private func apply(_ block: (inout Position) -> Void) -> Position {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-
-    var neighbors: Set<Position> {
-        [
-            apply { $0.x += 1 },
-            apply { $0.x -= 1 },
-            apply { $0.y += 1 },
-            apply { $0.y -= 1 },
-            apply { $0.z += 1 },
-            apply { $0.z -= 1 }
-        ]
-    }
-}
-
-private extension Position {
-    @Sendable
-    init(parsing line: String) throws {
-        guard let output = line.wholeMatch(of: /(\d+),(\d+),(\d+)/)?.output,
-              let x = Int(output.1),
-              let y = Int(output.2),
-              let z = Int(output.3) else {
-            throw ParsingError()
+        var neighbors: some Sequence<Cube> {
+            Self.faceOffsets.lazy.map { dx, dy, dz in Cube(x: x + dx, y: y + dy, z: z + dz) }
         }
-        self.x = x
-        self.y = y
-        self.z = z
     }
 }

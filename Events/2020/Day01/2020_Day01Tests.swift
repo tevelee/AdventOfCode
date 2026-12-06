@@ -1,14 +1,47 @@
 import AoC_2020
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day1: XCTestCase {
-    func test_day1() async throws {
-        let problem = try AoC_2020_Day1(url(for: "2020_Day01"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 1007331)
-        print("Day1 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 48914340)
-        print("Day1 / Part2 solution: \(part2)")
+private typealias CurrentPuzzle = AoC_2020_Day1
+
+private struct Day1 {
+    private let example: Input = """
+    1721
+    979
+    366
+    299
+    675
+    1456
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 514_579)
+    }
+
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 241_861_950)
+    }
+
+    @Test
+    func part1_requiresTwoEntries() async throws {
+        let problem = CurrentPuzzle("1010")
+        #expect(try await problem.solvePart1() == 0)
+    }
+
+    @Test
+    func part2_allowsRepeatedExpensesFromSeparateEntries() async throws {
+        let problem = CurrentPuzzle("500\n500\n1020")
+        #expect(try await problem.solvePart2() == 255_000_000)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 1_007_331)
+        #expect(try await problem.solvePart2() == 48_914_340)
     }
 }

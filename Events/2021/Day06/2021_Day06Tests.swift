@@ -1,20 +1,34 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day6: XCTestCase {
-    func test_day6_intro() {
-        let problem = AoC_2021_Day6("3,4,3,1,2")
-        XCTAssertEqual(problem.solvePart1(), 5934)
-        XCTAssertEqual(problem.solvePart2(), 26984457539)
+private typealias CurrentPuzzle = AoC_2021_Day6
+
+private struct Day6 {
+    private let example: Input = "3,4,3,1,2"
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 5934)
     }
 
-    func test_day6() throws {
-        let problem = try AoC_2021_Day6(url(for: "2021_Day06"))
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 352195)
-        print("Day6 / Part1 solution: \(part1)")
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 1600306001288)
-        print("Day6 / Part2 solution: \(part2)")
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 26_984_457_539)
+    }
+
+    @Test
+    func fishWithTimerZeroSpawnsOnFirstDay() {
+        let problem = CurrentPuzzle("0")
+        #expect(problem.solvePart1() == 1_421)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 352_195)
+        #expect(problem.solvePart2() == 1_600_306_001_288)
     }
 }

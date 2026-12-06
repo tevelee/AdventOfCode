@@ -1,26 +1,26 @@
 private import Collections
 import Utils
 
-public final class AoC_2023_Day15 {
-    private let values: AnyAsyncSequence<[Character]>
+public final class AoC_2023_Day15: Puzzle {
+    private let steps: AnyAsyncSequence<[Character]>
 
     public init(_ input: Input) {
-        values = input.characters.filter { $0 != "\n" }.split(by: ",").eraseToAnyAsyncSequence()
+        steps = input.characters.filter { $0 != "\n" }.split(by: ",").eraseToAnyAsyncSequence()
     }
 
     public func solvePart1() async throws -> Int {
-        try await values.sum(of: hash)
+        try await steps.sum(of: hash)
     }
 
     public func solvePart2() async throws -> Int {
         var boxes: [Int: OrderedDictionary<String, Int>] = [:]
-        for try await value in values {
-            if let index = value.firstIndex(of: "-") {
-                let name = String(value[..<index])
-                boxes[hash(for: name), default: [:]][name] = nil
-            } else if let index = value.firstIndex(of: "="), let focalLength = value[index + 1].wholeNumberValue {
-                let name = String(value[..<index])
-                boxes[hash(for: name), default: [:]][name] = focalLength
+        for try await step in steps {
+            if let index = step.firstIndex(of: "-") {
+                let label = String(step[..<index])
+                boxes[hash(for: label), default: [:]][label] = nil
+            } else if let index = step.firstIndex(of: "="), let focalLength = step[index + 1].wholeNumberValue {
+                let label = String(step[..<index])
+                boxes[hash(for: label), default: [:]][label] = focalLength
             }
         }
         return boxes.sum { boxIndex, lenses in

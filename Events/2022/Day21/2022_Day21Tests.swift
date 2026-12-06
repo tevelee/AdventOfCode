@@ -1,42 +1,57 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day21: XCTestCase {
-    func test_day21_intro() throws {
-        let problem = try AoC_2022_Day21("""
-        root: pppw + sjmn
-        dbpl: 5
-        cczh: sllz + lgvd
-        zczc: 2
-        ptdq: humn - dvpt
-        dvpt: 3
-        lfqf: 4
-        humn: 5
-        ljgn: 2
-        sjmn: drzm * dbpl
-        sllz: 4
-        pppw: cczh / lfqf
-        lgvd: ljgn * ptdq
-        drzm: hmdt - zczc
-        hmdt: 32
-        """)
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 152)
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 301)
+private typealias CurrentPuzzle = AoC_2022_Day21
+
+private struct Day21 {
+    private let example: Input = """
+    root: pppw + sjmn
+    dbpl: 5
+    cczh: sllz + lgvd
+    zczc: 2
+    ptdq: humn - dvpt
+    dvpt: 3
+    lfqf: 4
+    humn: 5
+    ljgn: 2
+    sjmn: drzm * dbpl
+    sllz: 4
+    pppw: cczh / lfqf
+    lgvd: ljgn * ptdq
+    drzm: hmdt - zczc
+    hmdt: 32
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 152)
     }
 
-    func test_day21() throws {
-        let problem = try AoC_2022_Day21(file("2022_Day21"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 301)
+    }
 
-        var answer = 158731561459602
-        var result = problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day21 / Part1 solution: \(answer)")
+    @Test(arguments: [("-", 13, 5, 8), ("/", 18, 3, 6)])
+    func solvesForRightOperand(operation: String, left: Int, target: Int, human: Int) throws {
+        let input = """
+        root: target + branch
+        target: \(target)
+        branch: left \(operation) humn
+        left: \(left)
+        humn: 2
+        """
+        let problem = try CurrentPuzzle(.text(input))
+        #expect(problem.solvePart2() == human)
+    }
 
-        answer = 3769668716709
-        result = problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day21 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 158_731_561_459_602)
+        #expect(problem.solvePart2() == 3_769_668_716_709)
     }
 }

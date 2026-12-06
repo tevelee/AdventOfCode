@@ -1,60 +1,68 @@
+public final class AoC_2021_Day12: Puzzle {
+    private let passages: [Cave: Set<Cave>]
 
-public final class AoC_2021_Day12 {
-    let neighbors: [String: Set<String>]
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ contents: String) {
-        let connections = contents.lines
-            .map { $0.split(separator: "-").map(String.init) }
-            .map { ($0[0], $0[1]) }
-        neighbors = connections.reduce(into: [:]) { result, connection in
-            if connection.1 != "start" && connection.0 != "end" {
-                result[connection.0, default: []].insert(connection.1)
-            }
-            if connection.0 != "start" && connection.1 != "end" {
-                result[connection.1, default: []].insert(connection.0)
-            }
+        var passages: [Cave: Set<Cave>] = [:]
+        for line in contents.lines {
+            let caves = line.split(separator: "-").map(Cave.init)
+            passages[caves[0], default: []].insert(caves[1])
+            passages[caves[1], default: []].insert(caves[0])
         }
+        self.passages = passages
     }
 
     public func solvePart1() -> Int {
-        numberOfTraversals()
+        pathsToEnd(canRevisitSmallCave: false)
     }
 
     public func solvePart2() -> Int {
-        numberOfTraversals(maxVisitsForOne: 2)
+        pathsToEnd(canRevisitSmallCave: true)
     }
 
-    private func numberOfTraversals(from: String = "start", maxVisitsForOne: Int? = nil, smallCavesVisited: [String: Int] = [:]) -> Int {
-        guard from != "end" else {
-            return 1
+    private func pathsToEnd(canRevisitSmallCave: Bool) -> Int {
+        let start = Visit(cave: .start, canRevisitSmallCave: canRevisitSmallCave)
+        return memoizedValue(for: start) { [passages] visit, pathsFrom in
+            passages[visit.cave, default: []].sum { neighbor in
+                if neighbor == .end { return 1 }
+                return visit.entering(neighbor).map(pathsFrom) ?? 0
+            }
         }
-
-        var smallCavesVisited = smallCavesVisited
-        if from.isLowercase {
-            smallCavesVisited[from, default: 0] += 1
-        }
-
-        var count = 0
-        for node in neighbors[from, default: []] where canVisit(node, maxVisitsForOne: maxVisitsForOne, smallCavesVisited: smallCavesVisited) {
-            count += numberOfTraversals(from: node, maxVisitsForOne: maxVisitsForOne, smallCavesVisited: smallCavesVisited)
-        }
-        return count
     }
 
-    private func canVisit(_ node: String, maxVisitsForOne: Int?, smallCavesVisited: [String: Int]) -> Bool {
-        if let maxVisitsForOne = maxVisitsForOne, !smallCavesVisited.values.contains(maxVisitsForOne) {
-            return true
-        }
-        return smallCavesVisited[node, default: 0] < 1
-    }
-}
+    private enum Cave: Hashable {
+        case start, end, small(String), large(String)
 
-private extension String {
-    var isLowercase: Bool {
-        allSatisfy(\.isLowercase)
+        init(_ name: Substring) {
+            switch name {
+            case "start": self = .start
+            case "end": self = .end
+            default: self = name.allSatisfy(\.isLowercase) ? .small(String(name)) : .large(String(name))
+            }
+        }
+    }
+
+    private struct Visit: Hashable {
+        var cave: Cave
+        var smallCaves: Set<Cave> = []
+        var canRevisitSmallCave: Bool
+
+        func entering(_ neighbor: Cave) -> Visit? {
+            guard neighbor != .start else { return nil }
+            var next = self
+            next.cave = neighbor
+            if case .small = neighbor, !next.smallCaves.insert(neighbor).inserted {
+                guard canRevisitSmallCave else { return nil }
+                next.canRevisitSmallCave = false
+            }
+            return next
+        }
     }
 }

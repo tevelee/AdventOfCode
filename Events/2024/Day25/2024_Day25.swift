@@ -1,6 +1,8 @@
 import Utils
 
-public final class AoC_2024_Day25 {
+public final class AoC_2024_Day25: Puzzle {
+    private static let columns = 0..<5
+
     let keys: [[Int]]
     let locks: [[Int]]
 
@@ -10,11 +12,12 @@ public final class AoC_2024_Day25 {
         var locks: [[Int]] = []
         for block in blocks {
             let isKey = block.first == "....."
-            let values = (0 ..< 5).map { i in block.count { Array($0)[i] == "#" } - 1 }
+            let rows = block.map(Array.init)
+            let heights = Self.columns.map { column in rows.count { $0[column] == "#" } - 1 }
             if isKey {
-                keys.append(values)
+                keys.append(heights)
             } else {
-                locks.append(values)
+                locks.append(heights)
             }
         }
         self.keys = keys
@@ -24,7 +27,7 @@ public final class AoC_2024_Day25 {
     public func solve() -> Int {
         locks.sum { lock in
             keys.count { key in
-                (0 ..< 5).allSatisfy { lock[$0] + key[$0] <= 5 }
+                Self.columns.allSatisfy { column in lock[column] + key[column] <= 5 }
             }
         }
     }

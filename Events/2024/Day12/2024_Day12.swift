@@ -1,134 +1,63 @@
 import Graphs
 import Utils
 
-public final class AoC_2024_Day12 {
-    private let grid: Grid
+public final class AoC_2024_Day12: Puzzle {
+    private let regions: [Region]
 
     public init(_ input: Input) throws {
-        grid = try Grid(fields: input.wholeInput.lines.map(Array.init))
+        let garden: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        let grid = GridGraph(covering: garden)
+
+        func plant(at plot: Plot) -> Character? {
+            garden[plot.y][safe: plot.x]
+        }
+
+        let plots = grid.filterVertices { plant(at: $0) != nil }
+        let connectedPlots = plots.filterEdges { plant(at: $0.source) == plant(at: $0.destination) }
+        let plotsByRegion = connectedPlots.connectedComponents(using: .unionFind()).components
+        regions = plotsByRegion.map { Region(Set($0)) }
     }
 
     public func solvePart1() -> Int {
-        polygons.sum { $0.area * $0.perimeter }
+        regions.sum { $0.area * $0.perimeter }
     }
 
     public func solvePart2() -> Int {
-        polygons.sum { $0.area * $0.numberOfSides }
-    }
-
-    private lazy var polygons: [GridPolygon] = {
-        var remainingPositions = Set(grid.positions)
-        var result: [GridPolygon] = []
-        while let position = remainingPositions.first {
-            let positions = itemsThatBelongToTheSameArea(position)
-            result.append(GridPolygon(positions: Set(positions)))
-            remainingPositions.subtract(positions)
-        }
-        return result
-    }()
-
-    private func itemsThatBelongToTheSameArea(_ position: Position) -> some Sequence<Position> {
-        LazyIncidenceGraph(neighbors: grid.neighborsWithSameValue).traverse(from: position, using: .dfs()).vertices
+        regions.sum { $0.area * $0.sides }
     }
 }
 
-private struct Grid {
-    let fields: [[Character]]
-    private let numberOfRows: Int
-    private let numberOfColumns: Int
+private struct Region {
+    let area: Int
+    let perimeter: Int
+    let sides: Int
 
-    init(fields: [[Character]]) {
-        numberOfRows = fields.count
-        numberOfColumns = fields.first?.count ?? 0
-        self.fields = fields
-    }
+    init(_ plots: Set<Plot>) {
+        var perimeter = 0
+        var corners = 0
+        for plot in plots {
+            let north = plots.contains(plot.moved(.up))
+            let south = plots.contains(plot.moved(.down))
+            let west = plots.contains(plot.moved(.left))
+            let east = plots.contains(plot.moved(.right))
+            perimeter += [north, south, west, east].count { !$0 }
 
-    var positions: [Position] {
-        fields.enumerated().flatMap { row, line in
-            line.indices.map { Position(row: row, column: $0) }
-        }
-    }
-
-    func neighbors(of position: Position) -> [Position] {
-        [
-            position.apply { $0.row += 1 },
-            position.apply { $0.row -= 1 },
-            position.apply { $0.column += 1 },
-            position.apply { $0.column -= 1 }
-        ].filter(contains)
-    }
-
-    func neighborsWithSameValue(of position: Position) -> [Position] {
-        neighbors(of: position).filter { self[$0] == self[position] }
-    }
-
-    subscript(position: Position) -> Character {
-        fields[position.row][position.column]
-    }
-
-    private func contains(position: Position) -> Bool {
-        (0 ..< numberOfColumns).contains(position.column) && (0 ..< numberOfRows).contains(position.row)
-    }
-}
-
-private struct Position: Hashable, CustomStringConvertible {
-    var row, column: Int
-
-    var description: String { "(\(column),\(row))" }
-
-    func isNeighbor(of position: Position) -> Bool {
-        switch (abs(column - position.column), abs(row - position.row)) {
-            case (1, 0), (0, 1): true
-            default: false
-        }
-    }
-
-    var corners: [Position] {
-        [
-            self,
-            apply { $0.row += 1 },
-            apply { $0.column += 1 },
-            apply {
-                $0.row += 1
-                $0.column += 1
+            func corner(_ first: Bool, _ second: Bool, diagonal: Plot) -> Int {
+                switch (first, second) {
+                case (false, false): 1 // Convex corner
+                case (true, true) where !plots.contains(diagonal): 1 // Concave corner
+                default: 0
+                }
             }
-        ]
-    }
-
-    func apply(_ block: (inout Self) -> Void) -> Self {
-        var copy = self
-        block(&copy)
-        return copy
+            corners += corner(north, west, diagonal: plot.moved(.upLeft))
+            corners += corner(north, east, diagonal: plot.moved(.upRight))
+            corners += corner(south, west, diagonal: plot.moved(.downLeft))
+            corners += corner(south, east, diagonal: plot.moved(.downRight))
+        }
+        self.area = plots.count
+        self.perimeter = perimeter
+        self.sides = corners
     }
 }
 
-private struct GridPolygon {
-    let positions: Set<Position>
-
-    var area: Int {
-        positions.count
-    }
-
-    var perimeter: Int {
-        positions.sum { position in
-            4 - positions.count(where: position.isNeighbor)
-        }
-    }
-
-    var numberOfSides: Int {
-        numberOfCorners
-    }
-
-    var numberOfCorners: Int {
-        let corners = positions.flatMap(\.corners).grouped(by: \.self).mapValues(\.count)
-        let uniqueCorners = corners.filter { !$0.value.isMultiple(of: 2) }.count
-        let touchingCorners = corners.filter { $0.value == 2 }.count { corner, _ in
-            let positions = corner.corners
-                .map { Position(row: $0.row - 1, column: $0.column - 1) }
-                .filter(positions.contains)
-            let (p1, p2) = try! positions.elements()
-            return !p1.isNeighbor(of: p2)
-        }
-        return uniqueCorners + touchingCorners * 2
-    }
-}
+private typealias Plot = GridGraph.Vertex

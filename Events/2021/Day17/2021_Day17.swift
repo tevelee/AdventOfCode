@@ -1,118 +1,65 @@
-import Algorithms
-import RegexBuilder
+public final class AoC_2021_Day17: Puzzle {
+    private let targetX: ClosedRange<Int>
+    private let targetY: ClosedRange<Int>
+    private lazy var hits = successfulThrows()
 
-public final class AoC_2021_Day17 {
-    struct Point: Equatable {
-        var x: Int
-        var y: Int
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
     }
-
-    struct TargetArea {
-        let x: ClosedRange<Int>
-        let y: ClosedRange<Int>
-
-        func contains(point: Point) -> Bool {
-            x.contains(point.x) && y.contains(point.y)
-        }
-    }
-
-    let targetArea: TargetArea
-    let startingPoint = Point(x: 0, y: 0)
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
-        let number = TryCapture {
-            Optionally {
-                "-"
-            }
-            OneOrMore(.digit)
-        } transform: {
-            Int($0)
-        }
-        let regex = Regex {
-            "target area: x="
-            number
-            ".."
-            number
-            ", y="
-            number
-            ".."
-            number
-            Optionally {
-                One(.newlineSequence)
-            }
-        }
-        let dimensions = input.wholeMatch(of: regex)!.output
-        targetArea = TargetArea(x: dimensions.1 ... dimensions.2, y: dimensions.3 ... dimensions.4)
+        let dimensions = input.trimmingCharacters(in: .whitespacesAndNewlines)
+            .wholeMatch(of: /target area: x=(-?\d+)\.\.(-?\d+), y=(-?\d+)\.\.(-?\d+)/)!.output
+        targetX = Int(dimensions.1)!...Int(dimensions.2)!
+        targetY = Int(dimensions.3)!...Int(dimensions.4)!
     }
 
     public func solvePart1() -> Int {
-        velocities()
-            .compactMap(heightByThrowing)
-            .max()!
+        hits.peakHeight
     }
 
     public func solvePart2() -> Int {
-        velocities()
-            .compactMap(heightByThrowing)
-            .count
+        hits.count
     }
 
-    private func velocities() -> [Point] {
-        product(0...targetArea.x.max()!, targetArea.y.min()!...abs(targetArea.y.min()!)).map(Point.init)
-    }
+    private func successfulThrows() -> (peakHeight: Int, count: Int) {
+        // At step t, 2y = t * (2 * initialVelocityY - t + 1).
+        // For nonzero y, the last possible hit is therefore at step 2 * abs(y).
+        let verticalLimit = 2 * max(abs(targetY.lowerBound), abs(targetY.upperBound))
+        let horizontalLimit = max(abs(targetX.lowerBound), abs(targetX.upperBound))
+        let lastStep = max(verticalLimit, targetY.contains(0) ? max(1, horizontalLimit) : 0)
+        var highestVelocity = 0
+        var count = 0
 
-    private func heightByThrowing(initialVelocity: Point) -> Int? {
-        var point = startingPoint
-        var velocity = initialVelocity
-        var maxHeight = 0
-        //var points: [Point] = []
-        while point.x < targetArea.x.max()! && point.y > targetArea.y.min()! {
-            if point.y > maxHeight {
-                maxHeight = point.y
-            }
-            point = Point(x: point.x + velocity.x, y: point.y + velocity.y)
-            //points.append(point)
-            velocity.x = change(value: velocity.x, by: 1, toward: 0)
-            velocity.y -= 1
-            if targetArea.contains(point: point) {
-                //visualize(points)
-                return maxHeight
-            }
-        }
-        return nil
-    }
-
-    private func change(value: Int, by difference: Int, toward goal: Int) -> Int {
-        guard value != goal else { return value }
-        if value > goal {
-            return value - difference
-        } else {
-            return value + difference
-        }
-    }
-
-    private func visualize(_ points: [Point]) {
-        print(points)
-        for y in stride(from: points.map(\.y).max()!, through: targetArea.y.min()!, by: -1) {
-            for x in 0 ... targetArea.x.upperBound {
-                let point = Point(x: x, y: y)
-                let character: Character
-                if x == 0 && y == 0 {
-                    character = "S"
-                } else if points.contains(point) {
-                    character = "#"
-                } else if targetArea.contains(point: point) {
-                    character = "T"
-                } else {
-                    character = "."
+        for initialX in min(0, targetX.lowerBound)...max(0, targetX.upperBound) {
+            var x = 0
+            var velocityX = initialX
+            var verticalHits: Set<Int> = []
+            for step in 1...lastStep {
+                x += velocityX
+                velocityX -= velocityX.signum()
+                guard targetX.contains(x) else {
+                    if velocityX == 0 { break }
+                    continue
                 }
-                print(character, terminator: "")
+                precondition(velocityX != 0 || !targetY.contains(0), "This target admits infinitely many launch velocities")
+                guard let velocities = initialVerticalVelocities(hittingTargetAt: step) else { continue }
+                verticalHits.formUnion(velocities)
+                highestVelocity = max(highestVelocity, velocities.upperBound)
             }
-            print()
+            count += verticalHits.count
         }
+        return (highestVelocity * (highestVelocity + 1) / 2, count)
+    }
+
+    private func initialVerticalVelocities(hittingTargetAt step: Int) -> ClosedRange<Int>? {
+        let fall = step * (step - 1) / 2
+        let lowest = Int(ceil(Double(targetY.lowerBound + fall) / Double(step)))
+        let highest = Int(floor(Double(targetY.upperBound + fall) / Double(step)))
+        return lowest <= highest ? lowest...highest : nil
     }
 }

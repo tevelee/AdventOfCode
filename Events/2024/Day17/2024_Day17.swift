@@ -1,6 +1,6 @@
 import Utils
 
-public final class AoC_2024_Day17 {
+public final class AoC_2024_Day17: Puzzle {
     private let registers: Registers
     private let rawProgram: [Int]
     private let program: [(Instruction, Operand)]
@@ -30,18 +30,19 @@ public final class AoC_2024_Day17 {
     }
 
     public func solvePart2() -> Int {
-        var value = 0
-        repeat {
-            for offset in 0... {
-                let newValue = value * 8 + offset
-                let output = run(overridingRegisterA: newValue)
-                if rawProgram.hasSuffix(output) {
-                    value = newValue
-                    break
+        // Each pass through the quine's loop consumes one octal digit of A.
+        // Reconstruct A from the last output, retaining every matching prefix.
+        var candidates = [0]
+        for start in rawProgram.indices.reversed() {
+            let suffix = rawProgram[start...]
+            candidates = candidates.flatMap { prefix in
+                (0..<8).compactMap { digit in
+                    let value = prefix * 8 + digit
+                    return run(overridingRegisterA: value).elementsEqual(suffix) ? value : nil
                 }
             }
-        } while rawProgram != run(overridingRegisterA: value)
-        return value
+        }
+        return candidates.min()!
     }
 
     private func run(overridingRegisterA value: Int) -> [Int] {
@@ -50,14 +51,14 @@ public final class AoC_2024_Day17 {
 
     private func run(using registers: Registers) -> [Int] {
         var registers = registers
-        var cursor = 0
+        var instructionIndex = 0
         var result: [Int] = []
-        while cursor < program.count {
-            let (instruction, operand) = program[cursor]
-            if let output = instruction.perform(operand: operand, registers: &registers, cursor: &cursor) {
+        while instructionIndex < program.count {
+            let (instruction, operand) = program[instructionIndex]
+            instructionIndex += 1
+            if let output = instruction.perform(operand: operand, registers: &registers, instructionIndex: &instructionIndex) {
                 result.append(output)
             }
-            cursor += 1
         }
         return result
     }
@@ -88,13 +89,13 @@ private enum Instruction: UInt8 {
         }
     }
 
-    func perform(operand: Operand, registers: inout Registers, cursor: inout Int) -> Int? {
+    func perform(operand: Operand, registers: inout Registers, instructionIndex: inout Int) -> Int? {
         let operandValue = operand.value(registers: registers)
         switch self {
             case .adv: registers.a /= pow(operandValue, base: 2)
             case .bxl: registers.b ^= operandValue
             case .bst: registers.b = operandValue % 8
-            case .jnz: if registers.a != 0 { cursor = operandValue / 2 - 1 }
+            case .jnz: if registers.a != 0 { instructionIndex = operandValue / 2 }
             case .bxc: registers.b = registers.b ^ registers.c
             case .out: return operandValue % 8
             case .bdv: registers.b = registers.a / pow(operandValue, base: 2)
@@ -119,14 +120,8 @@ private enum Operand {
 
     func value(registers: Registers) -> Int {
         switch self {
-            case .value(let value): return Int(value)
-            case .register(let keyPath): return registers[keyPath: keyPath]
+            case .value(let value): Int(value)
+            case .register(let keyPath): registers[keyPath: keyPath]
         }
-    }
-}
-
-private extension Sequence where Element: Equatable {
-    func hasSuffix(_ other: some Sequence<Element>) -> Bool {
-        reversed().hasPrefix(other.reversed())
     }
 }

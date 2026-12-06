@@ -1,20 +1,36 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day17: XCTestCase {
-    func test_day17_intro() {
-        let problem = AoC_2021_Day17("target area: x=20..30, y=-10..-5")
-        XCTAssertEqual(problem.solvePart1(), 45)
-        XCTAssertEqual(problem.solvePart2(), 112)
+private typealias CurrentPuzzle = AoC_2021_Day17
+
+private struct Day17 {
+    private let example: Input = "target area: x=20..30, y=-10..-5"
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 45)
     }
 
-    func test_day17() throws {
-        let problem = try AoC_2021_Day17(url(for: "2021_Day17"))
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 35511)
-        print("Day17 / Part1 solution: \(part1)")
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 3282)
-        print("Day17 / Part2 solution: \(part2)")
+    @Test
+    func targetReachedAfterHorizontalMotionStops() throws {
+        let target: Input = "target area: x=-1..-1, y=-2..-2"
+        let problem = try CurrentPuzzle(target)
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 2)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 112)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 35_511)
+        #expect(problem.solvePart2() == 3282)
     }
 }

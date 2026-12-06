@@ -1,33 +1,45 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day10: XCTestCase {
-    func test_day10_intro() async throws {
-        let problem = AoC_2021_Day10("""
-        [({(<(())[]>[[{[]{<()<>>
-        [(()[<>])]({[<{<<[]>>(
-        {([(<{}[<>[]}>{[]{[(<()>
-        (((({<>}<{<{<>}{[]{[]{}
-        [[<[([]))<([[{}[[()]]]
-        [{[{({}]{}}([{[{{{}}([]
-        {<[[]]>}<{[{[{[]{()[[[]
-        [<(<(<(<{}))><([]([]()
-        <{([([[(<>()){}]>(<<{{
-        <{([{{}}[<[[[<>{}]]]>[]]
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 26397)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 288957)
+private typealias CurrentPuzzle = AoC_2021_Day10
+
+private struct Day10 {
+    private let example: Input = """
+    [({(<(())[]>[[{[]{<()<>>
+    [(()[<>])]({[<{<<[]>>(
+    {([(<{}[<>[]}>{[]{[(<()>
+    (((({<>}<{<{<>}{[]{[]{}
+    [[<[([]))<([[{}[[()]]]
+    [{[{({}]{}}([{[{{{}}([]
+    {<[[]]>}<{[{[{[]{()[[[]
+    [<(<(<(<{}))><([]([]()
+    <{([([[(<>()){}]>(<<{{
+    <{([{{}}[<[[[<>{}]]]>[]]
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 26_397)
     }
 
-    func test_day10() async throws {
-        let problem = try AoC_2021_Day10(url(for: "2021_Day10"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 268845)
-        print("Day10 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 4038824534)
-        print("Day10 / Part2 solution: \(part2)")
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 288_957)
+    }
+
+    @Test
+    func unexpectedClosingBracketEndsTheLine() async throws {
+        let problem = CurrentPuzzle("]>")
+        #expect(try await problem.solvePart1() == 57)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 268_845)
+        #expect(try await problem.solvePart2() == 4_038_824_534)
     }
 }

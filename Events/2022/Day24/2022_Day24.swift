@@ -1,180 +1,99 @@
-import Utils
 import Graphs
+import Utils
 
-public final class AoC_2022_Day24 {
-    private let startPosition, endPosition: Position
-    private let width, height: Int
-    private let blizzards: [Blizzard]
+public final class AoC_2022_Day24: Puzzle {
+    private let entrance, exit: Int
+    private let moves: [[Int]]
+    private let horizontalWinds, verticalWinds: [[Bool]]
+    private let period: Int
 
     public init(_ input: Input) throws {
-        let lines = try input.wholeInput.lines
-        guard let firstLine = lines.first,
-            let startColumn = Array(firstLine).firstIndex(where: { $0 == "." }),
-            let lastLine = lines.reversed().first,
-            let endColumn = Array(lastLine).firstIndex(where: { $0 == "." })else {
+        let map: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        guard map.count >= 3, let first = map.first, first.count >= 3,
+              map.allSatisfy({ $0.count == first.count }),
+              let start = first.firstIndex(of: "."), let finish = map.last?.firstIndex(of: ".") else {
             throw ParseError()
         }
-        let width = firstLine.count - 2
-        let height = lines.count - 2
-        let startPosition = Position(row: -1, column: startColumn - 1)
-        let endPosition = Position(row: height, column: endColumn - 1)
 
-        var blizzards: [Blizzard] = []
-        for (row, line) in lines.dropFirst().dropLast().enumerated() {
-            for (column, character) in line.dropFirst().dropLast().enumerated() {
-                if let direction = Direction(rawValue: character) {
-                    let position = Position(row: row, column: column)
-                    let blizzard = Blizzard(startPosition: position, direction: direction)
-                    blizzards.append(blizzard)
+        let stride = first.count
+        let cells = map.count * stride
+        entrance = start
+        exit = (map.count - 1) * stride + finish
+        let grid = GridGraph(width: stride, height: map.count).filterVertices { map[$0.y][$0.x] != "#" }
+        var moves = Array(repeating: [Int](), count: cells)
+        for position in grid.vertices() {
+            let square = position.y * stride + position.x
+            moves[square] = [square] // Waiting in place is also a move.
+            for edge in grid.outgoingEdges(of: position) {
+                moves[square].append(edge.destination.y * stride + edge.destination.x)
+            }
+        }
+        self.moves = moves
+
+        (horizontalWinds, verticalWinds) = Self.forecastBlizzards(in: map, rowLength: stride)
+        period = lowestCommonMultiple(horizontalWinds.count, verticalWinds.count)
+    }
+
+    private static func forecastBlizzards(in map: [[Character]], rowLength: Int) -> (horizontal: [[Bool]], vertical: [[Bool]]) {
+        let width = rowLength - 2, height = map.count - 2
+        let cells = map.count * rowLength
+        // Horizontal winds repeat after one valley width, vertical winds after one height.
+        var horizontal = Array(repeating: Array(repeating: false, count: cells), count: width)
+        var vertical = Array(repeating: Array(repeating: false, count: cells), count: height)
+        for y in 1...height {
+            for x in 1...width {
+                switch map[y][x] {
+                case "<", ">":
+                    let direction = map[y][x] == ">" ? 1 : -1
+                    for time in 0..<width {
+                        let column = 1 + nonNegativeModulo(of: x - 1 + direction * time, by: width)
+                        horizontal[time][y * rowLength + column] = true
+                    }
+                case "^", "v":
+                    let direction = map[y][x] == "v" ? 1 : -1
+                    for time in 0..<height {
+                        let row = 1 + nonNegativeModulo(of: y - 1 + direction * time, by: height)
+                        vertical[time][row * rowLength + x] = true
+                    }
+                default: break
                 }
             }
         }
-        (self.blizzards, self.width, self.height, self.startPosition, self.endPosition) = (blizzards, width, height, startPosition, endPosition)
+        return (horizontal, vertical)
     }
 
-    private lazy var path = shortestPath(from: State(position: startPosition), to: State(position: endPosition))
-
-    private func shortestPath(from source: State, to destination: State) -> Int {
-        let graph = LazyIncidenceGraph(neighbors: { (state: State) in
-            self.possibleMoves(from: state, to: destination)
-                .filter { !self.hasBlizzard(at: $0, afterNumberOfMoves: state.numberOfMoves + 1) }
-                .map { State(position: $0, numberOfMoves: state.numberOfMoves + 1) }
-        })
-        .withEdgeProperty(for: Weight.self) { edge, _ in
-            Double(edge.source.position.distance(to: edge.destination.position) + edge.destination.numberOfMoves)
-        }
-        let path = graph
-        .shortestPath(
-            from: source,
-            until: { $0.position == destination.position },
-            using: .aStar(weight: .property(\.weight), heuristic: .distance(to: destination, using: .manhattan(\.position.coordinates)))
-        )
-        return path
-        .map { $0.vertices.count - 1 } ?? 0
-    }
+    private lazy var firstArrival = arrivalTime(from: entrance, to: exit, departingAt: 0)
 
     public func solvePart1() -> Int {
-        path
+        firstArrival ?? 0
     }
 
     public func solvePart2() -> Int {
-        let back = shortestPath(from: State(position: endPosition, numberOfMoves: path),
-                                to: State(position: startPosition))
-        let forth = shortestPath(from: State(position: startPosition, numberOfMoves: path + back),
-                                 to: State(position: endPosition))
-
-        return path + back + forth
+        guard let firstArrival,
+              let returnArrival = arrivalTime(from: exit, to: entrance, departingAt: firstArrival) else { return 0 }
+        return arrivalTime(from: entrance, to: exit, departingAt: returnArrival) ?? 0
     }
 
-    private func hasBlizzard(at position: Position, afterNumberOfMoves count: Int) -> Bool {
-        blizzards.contains { $0.advanced(count: count, width: width, height: height) == position }
-    }
-
-    private func possibleMoves(from state: State, to destination: State) -> [Position] {
-        let position = state.position
-        var result: [Position] = []
-        if position.row < height - 1 {
-            result.append(position.apply { $0.advance(in: .down) })
-        }
-        if position.column < width - 1 {
-            result.append(position.apply { $0.advance(in: .right) })
-        }
-        if position.row > 0 {
-            result.append(position.apply { $0.advance(in: .up) })
-        }
-        if position.column > 0 {
-            result.append(position.apply { $0.advance(in: .left) })
-        }
-        result = result.filter(isValid)
-        result.append(position) // wait in place
-        if destination.position.distance(to: position) == 1, !result.contains(destination.position) {
-            result.insert(destination.position, at: 0)
-        }
-        return result
-    }
-
-    private func isValid(position: Position) -> Bool {
-        (0..<width).contains(position.column) && (0..<height).contains(position.row)
-    }
-}
-
-private struct ParseError: Error {}
-
-private struct Blizzard: Hashable {
-    let startPosition: Position
-    let direction: Direction
-
-    func advanced(count: Int, width: Int, height: Int) -> Position {
-        startPosition.apply { position in
-            switch direction {
-            case .up:
-                position.row = nonNegativeModulo(of: position.row - count, by: height)
-            case .down:
-                position.row = nonNegativeModulo(of: position.row + count, by: height)
-            case .left:
-                position.column = nonNegativeModulo(of: position.column - count, by: width)
-            case .right:
-                position.column = nonNegativeModulo(of: position.column + count, by: width)
+    private func arrivalTime(from source: Int, to destination: Int, departingAt departure: Int) -> Int? {
+        var visited = Array(repeating: Array(repeating: false, count: moves.count), count: period)
+        visited[departure % period][source] = true
+        var frontier = [source]
+        var minute = departure
+        while !frontier.isEmpty {
+            minute += 1
+            let phase = minute % period
+            let horizontal = horizontalWinds[minute % horizontalWinds.count]
+            let vertical = verticalWinds[minute % verticalWinds.count]
+            var next: [Int] = []
+            for square in frontier {
+                for move in moves[square] where !horizontal[move] && !vertical[move] && !visited[phase][move] {
+                    if move == destination { return minute }
+                    visited[phase][move] = true
+                    next.append(move)
+                }
             }
+            frontier = next
         }
-    }
-}
-
-private struct State: Hashable {
-    let position: Position
-    var numberOfMoves: Int = 0
-}
-
-private struct Position: Hashable, CustomStringConvertible {
-    var row: Int
-    var column: Int
-
-    func apply(_ block: (inout Position) -> Void) -> Position {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-
-    func distance(to other: Position) -> Int {
-        abs(other.row - row) + abs(other.column - column)
-    }
-
-    var coordinates: SIMD2<Double> {
-        SIMD2(Double(column), Double(row))
-    }
-
-    mutating func advance(in direction: Direction) {
-        switch direction {
-        case .up:
-            row -= 1
-        case .down:
-            row += 1
-        case .left:
-            column -= 1
-        case .right:
-            column += 1
-        }
-    }
-
-    var description: String { "(\(row),\(column))" }
-}
-
-private enum Direction: Character, CustomStringConvertible {
-    case right = ">"
-    case down = "v"
-    case left = "<"
-    case up = "^"
-
-    var description: String { String(rawValue) }
-}
-
-private enum Weight: EdgeProperty {
-    static let defaultValue = 0.0
-}
-
-private extension EdgeProperties {
-    var weight: Double {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+        return nil
     }
 }

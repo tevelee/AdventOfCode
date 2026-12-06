@@ -1,36 +1,51 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day5: XCTestCase {
-    func test_day5_intro() throws {
-        let problem = AoC_2022_Day5("""
-            [D]
-        [N] [C]
-        [Z] [M] [P]
-         1   2   3
+private typealias CurrentPuzzle = AoC_2022_Day5
 
-        move 1 from 2 to 1
-        move 3 from 1 to 3
-        move 2 from 2 to 1
-        move 1 from 1 to 2
-        """)
-        let part1 = try problem.solvePart1()
-        XCTAssertEqual(part1, "CMZ")
-        let part2 = try problem.solvePart2()
-        XCTAssertEqual(part2, "MCD")
+private struct Day5 {
+    private let example: Input = """
+        [D]
+    [N] [C]
+    [Z] [M] [P]
+     1   2   3
+
+    move 1 from 2 to 1
+    move 3 from 1 to 3
+    move 2 from 2 to 1
+    move 1 from 1 to 2
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == "CMZ")
     }
 
-    func test_day5() throws {
-        let problem = try AoC_2022_Day5(file("2022_Day05"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == "MCD")
+    }
 
-        var answer = "WHTLRMZRC"
-        var result = try problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day5 / Part1 solution: \(answer)")
+    @Test
+    func movingCratesOntoTheirOwnStackPreservesTheirOrder() throws {
+        let problem = try CurrentPuzzle("""
+        [A]
+        [B]
+         1
 
-        answer = "GMPMLWNMG"
-        result = try problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day5 / Part2 solution: \(answer)")
+        move 2 from 1 to 1
+        """)
+        #expect(problem.solvePart1() == "A")
+        #expect(problem.solvePart2() == "A")
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == "WHTLRMZRC")
+        #expect(problem.solvePart2() == "GMPMLWNMG")
     }
 }

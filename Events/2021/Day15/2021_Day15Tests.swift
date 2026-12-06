@@ -1,31 +1,49 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day15: XCTestCase {
-    func test_day15_intro() {
-        let problem = AoC_2021_Day15("""
-        1163751742
-        1381373672
-        2136511328
-        3694931569
-        7463417111
-        1319128137
-        1359912421
-        3125421639
-        1293138521
-        2311944581
-        """)
-        XCTAssertEqual(problem.solvePart1(), 40)
-        XCTAssertEqual(problem.solvePart2(), 315)
+private typealias CurrentPuzzle = AoC_2021_Day15
+
+private struct Day15 {
+    private let example: Input = """
+    1163751742
+    1381373672
+    2136511328
+    3694931569
+    7463417111
+    1319128137
+    1359912421
+    3125421639
+    1293138521
+    2311944581
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 40)
     }
 
-    func test_day15() throws {
-        let problem = try AoC_2021_Day15(url(for: "2021_Day15"))
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 415)
-        print("Day15 / Part1 solution: \(part1)")
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 2864)
-        print("Day15 / Part2 solution: \(part2)")
+    @Test
+    func part1_rectangularCave() throws {
+        let cave: Input = """
+        191
+        111
+        """
+        let problem = try CurrentPuzzle(cave)
+        #expect(problem.solvePart1() == 3)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 315)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 415)
+        #expect(problem.solvePart2() == 2864)
     }
 }

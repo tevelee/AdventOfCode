@@ -1,36 +1,50 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day20: XCTestCase {
-    func test_day20_intro() async throws {
-        let problem = AoC_2021_Day20("""
-        ..#.#..#####.#.#.#.###.##.....###.##.#..###.####..#####..#....#..#..##..##
-        #..######.###...####..#..#####..##..#.#####...##.#.#..#.##..#.#......#.###
-        .######.###.####...#.##.##..#..#..#####.....#.#....###..#.##......#.....#.
-        .#..#..##..#...##.######.####.####.#.#...#.......#..#.#.#...####.##.#.....
-        .#..#...##.#.##..#...##.#.##..###.#......#.#.......#.#.#.####.###.##...#..
-        ...####.#..#..#.##.#....##..#.####....##...##..#...#......#.#.......#.....
-        ..##..####..#...#.#.#...##..#.#..###..#####........#..####......#..#
+private typealias CurrentPuzzle = AoC_2021_Day20
 
-        #..#.
-        #....
-        ##..#
-        ..#..
-        ..###
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 35)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 3351)
+private struct Day20 {
+    private let example: Input = """
+    ..#.#..#####.#.#.#.###.##.....###.##.#..###.####..#####..#....#..#..##..##
+    #..######.###...####..#..#####..##..#.#####...##.#.#..#.##..#.#......#.###
+    .######.###.####...#.##.##..#..#..#####.....#.#....###..#.##......#.....#.
+    .#..#..##..#...##.######.####.####.#.#...#.......#..#.#.#...####.##.#.....
+    .#..#...##.#.##..#...##.#.##..###.#......#.#.......#.#.#.####.###.##...#..
+    ...####.#..#..#.##.#....##..#.####....##...##..#...#......#.#.......#.....
+    ..##..####..#...#.#.#...##..#.#..###..#####........#..####......#..#
+
+    #..#.
+    #....
+    ##..#
+    ..#..
+    ..###
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 35)
     }
 
-    func test_day20() async throws {
-        let problem = try AoC_2021_Day20(url(for: "2021_Day20"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 5044)
-        print("Day20 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 18074)
-        print("Day20 / Part2 solution: \(part2)")
+    @Test
+    func litCornerOfImageMovesAcrossDarkBackground() {
+        let copyBottomRightPixel = String(repeating: ".#", count: 256)
+        let problem = CurrentPuzzle(copyBottomRightPixel + "\n\n#")
+        #expect(problem.solvePart1() == 1)
+        #expect(problem.solvePart2() == 1)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 3351)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 5044)
+        #expect(problem.solvePart2() == 18_074)
     }
 }

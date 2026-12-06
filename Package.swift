@@ -28,6 +28,7 @@ private func event(
     let statements = paths(part1 ?? solutionDays, suffix: "_Part1.md") + paths(part2 ?? solutionDays, suffix: "_Part2.md")
     let dependencies: [Target.Dependency] = switch year {
     case 2026: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]
+    case 2022: utilsAndAsyncAlgorithms + [.product(name: "BigInt", package: "BigInt")]
     case 2020...2025: utilsAndAsyncAlgorithms
     default: ["Utils"]
     }
@@ -66,7 +67,7 @@ private let eventTargets: [Target] = [
     event(2023, solutions: Array(1...25), hasImports: true),
     event(2022, solutions: Array(1...25), hasImports: true),
     event(2021, solutions: Array(1...25), hasImports: true),
-    event(2020, solutions: Array(1...25), tests: Array(1...6), part2: Array(1...24), hasImports: true),
+    event(2020, solutions: Array(1...25), part2: Array(1...24), hasImports: true),
     event(2019, solutions: Array(1...25)),
     event(2018, solutions: Array(1...25)),
     event(2017, solutions: Array(1...25)),
@@ -90,8 +91,13 @@ let package = Package(
          .package(url: "https://github.com/apple/swift-async-algorithms.git", from: "1.0.0"),
          .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
          .package(url: "https://github.com/apple/swift-collections.git", from: "1.0.0"),
+         .package(url: "https://github.com/attaswift/BigInt.git", from: "5.7.0"),
          .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
-         .package(url: "https://github.com/tevelee/swift-graphs.git", .upToNextMinor(from: "0.4.4")),
+         .package(
+             url: "https://github.com/tevelee/swift-graphs.git",
+             .upToNextMinor(from: "0.8.0"),
+             traits: [.defaults, "GridGraph", "Optimization", "Advanced"]
+         ),
     ],
     targets: eventTargets + [
         .target(

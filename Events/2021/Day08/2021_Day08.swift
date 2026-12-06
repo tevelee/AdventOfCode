@@ -1,69 +1,67 @@
-import Algorithms
 import Utils
 
-public final class AoC_2021_Day8 {
-    let lines: Lines
+public final class AoC_2021_Day8: Puzzle {
+    private let lines: Lines
 
-    public init(_ inputFileURL: URL) {
-        lines = inputFileURL.lines.eraseToAnyAsyncSequence()
+    public init(_ input: Input) {
+        lines = input.lines
     }
 
-    public init(_ input: String) {
-        lines = input.lines.async.eraseToAnyAsyncSequence()
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
+    }
+
+    public convenience init(_ input: String) {
+        self.init(.text(input))
     }
 
     public func solvePart1() async throws -> Int {
-        try await lines.sum { line in
-            let segments = line.replacingOccurrences(of: "\n", with: "").split(separator: "|")
-            let outputValues = segments[1].words
-            return outputValues.map(\.count).filter([2,3,4,7].contains).count
-        }
+        try await lines.map(DisplayEntry.init).sum(of: \.uniqueDigitCount)
     }
 
     public func solvePart2() async throws -> Int {
-        try await lines.map { line -> String in
-            let segments = line.replacingOccurrences(of: "\n", with: "").split(separator: "|")
-            let clues = segments[0].words.sorted { $0.count < $1.count }.map(Set.init)
-            let outputValues = segments[1].words
-            let mapping = Self.mapping(for: clues)
-            let numbers = outputValues
-                .compactMap { character in character.compactMap { mapping[$0] } }
-                .compactMap { digit in Self.digits[Set(digit)] }
-            return String(numbers)
-        }
-        .compactMap { Int($0) }
-        .sum()
+        try await lines.map(DisplayEntry.init).map { try $0.decodedOutput() }.sum()
+    }
+}
+
+private struct DisplayEntry {
+    private let signals: [String]
+    private let output: [String]
+
+    init(_ line: String) throws {
+        let (signals, output) = try line.split(separator: "|").elements()
+        self.signals = signals.words
+        self.output = output.words
     }
 
-    private static let digits: [Set<Character>: Character] = [
-        Set("abcefg"): "0",
-        Set("cf"): "1",
-        Set("acdeg"): "2",
-        Set("acdfg"): "3",
-        Set("bcdf"): "4",
-        Set("abdfg"): "5",
-        Set("abdefg"): "6",
-        Set("acf"): "7",
-        Set("abcdefg"): "8",
-        Set("abcdfg"): "9"
-    ]
+    var uniqueDigitCount: Int {
+        output.count { [2, 3, 4, 7].contains($0.count) }
+    }
 
-    private static func mapping(for clues: [Set<Character>]) -> [Character: Character] {
-        var segments: [Character: Character] = [:]
-        let one = clues[0]
-        let seven = clues[1]
-        let four = clues[2]
-        let eight = clues[9]
-        segments["a"] = seven.subtracting(one).first!
-        let nine = clues.first { $0.count == 6 && four.subtracting($0).isEmpty }!
-        segments["e"] = eight.subtracting(nine).first!
-        let three = clues.first { $0.count == 5 && one.subtracting($0).isEmpty }!
-        segments["b"] = four.subtracting(three).first!
-        segments["g"] = nine.subtracting(four).first { $0 != segments["a"] }!
-        segments["d"] = eight.subtracting(one).subtracting(segments.values).first!
-        let five = clues.first { $0.count == 5 && $0.contains(segments["b"]!) && !$0.contains(segments["e"]!) }!
-        segments["c"] = one.subtracting(five).first!
-        segments["f"] = one.first { $0 != segments["c"] }!
-        return segments.flipped
+    func decodedOutput() throws -> Int {
+        let patterns = signals.map(Set.init)
+        guard let one = patterns.first(where: { $0.count == 2 }),
+              let four = patterns.first(where: { $0.count == 4 }),
+              let six = patterns.first(where: { $0.count == 6 && !one.isSubset(of: $0) }) else {
+            throw ParseError()
+        }
+
+        func digit(for pattern: Set<Character>) throws -> Int {
+            switch pattern.count {
+            case 2: 1
+            case 3: 7
+            case 4: 4
+            case 7: 8
+            case 5 where one.isSubset(of: pattern): 3
+            case 5 where pattern.isSubset(of: six): 5
+            case 5: 2
+            case 6 where pattern == six: 6
+            case 6 where four.isSubset(of: pattern): 9
+            case 6: 0
+            default: throw ParseError()
+            }
+        }
+
+        return try Int(digits: output.map { try digit(for: Set($0)) })
     }
 }

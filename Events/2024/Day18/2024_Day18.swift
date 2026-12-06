@@ -1,68 +1,58 @@
+import Collections
 import Graphs
 import Utils
 
 public final class AoC_2024_Day18 {
-    private typealias Position = SIMD2<Int>
-    private let range: ClosedRange<Int>
-    private let positions: [Position]
-
-    private lazy var topLeft = Position(x: range.lowerBound, y: range.lowerBound)
-    private lazy var bottomRight = Position(x: range.upperBound, y: range.upperBound)
+    private typealias Position = GridGraph.Vertex
+    private let bytes: [Position]
+    private let grid: GridGraph
+    private let offset: Int
 
     public init(_ input: Input, range: ClosedRange<Int>) throws {
-        self.range = range
-        positions = try input.wholeInput.lines.map(\.integers).map(Position.init)
+        offset = range.lowerBound
+        grid = GridGraph(width: range.count, height: range.count)
+        bytes = try input.wholeInput.lines.map { line in
+            let (x, y) = try line.integers.elements()
+            return Position(x: x - range.lowerBound, y: y - range.lowerBound)
+        }
     }
 
     public func solvePart1(limit: Int) -> Int {
-        shortestPath(limit: limit) ?? 0
+        distanceToExit(after: limit) ?? 0
     }
 
     public func solvePart2() -> String? {
-        (0 ... positions.count)
-            .reversed()
-            .first { shortestPath(limit: $0) != nil }
-            .map { "\(positions[$0].x),\(positions[$0].y)" }
+        // A byte only corrupts its cell the first time it falls.
+        let falls = OrderedSet(bytes.filter(grid.contains))
+        var regions = DisjointSets<Position>()
+        func restore(_ cell: Position) {
+            regions.insert(cell)
+            for edge in grid.outgoingEdges(of: cell) {
+                regions.union(cell, edge.destination)
+            }
+        }
+
+        for cell in grid.vertices() where !falls.contains(cell) { restore(cell) }
+        guard !regions.areConnected(start, exit) else { return nil }
+
+        // The fall that first cut the route is the first removal that opens it again.
+        for cell in falls.reversed() {
+            restore(cell)
+            if regions.areConnected(start, exit) { return "\(cell.x + offset),\(cell.y + offset)" }
+        }
+        return nil
     }
 
-    private func shortestPath(limit: Int) -> Int? {
-        let positions = Set(positions.prefix(limit))
-        return LazyIncidenceGraph(neighbors: { self.neighbors($0).filter { !positions.contains($0) } })
-            .shortestPath(from: topLeft, to: bottomRight, using: .dijkstra(weight: .unit))?
-            .edges
-            .count
-    }
+    private var start: Position { Position(x: 0, y: 0) }
+    private var exit: Position { Position(x: grid.width - 1, y: grid.height - 1) }
 
-    private func neighbors(_ position: Position) -> some Sequence<Position> {
-        [
-            position.apply { $0.x += 1 },
-            position.apply { $0.x -= 1 },
-            position.apply { $0.y += 1 },
-            position.apply { $0.y -= 1 }
-        ]
-        .filter(isWithinBounds)
-    }
-
-    private func isWithinBounds(_ position: Position) -> Bool {
-        range.contains(position.x) && range.contains(position.y)
-    }
-}
-
-private extension SIMD2 {
-    func apply(block: (inout Self) -> Void) -> Self {
-        var copy = self
-        block(&copy)
-        return copy
-    }
-}
-
-private enum Weight: EdgeProperty {
-    static let defaultValue: UInt = 0
-}
-
-private extension EdgeProperties {
-    var weight: UInt {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+    private func distanceToExit(after count: Int) -> Int? {
+        let corrupted = Set(bytes.prefix(count))
+        func isSafe(_ cell: Position) -> Bool { !corrupted.contains(cell) }
+        guard isSafe(start), isSafe(exit) else { return nil }
+        return grid.unweightedDistance(
+            from: start, to: exit,
+            using: .bfs().allowingTraversal { _, next in isSafe(next) }
+        )
     }
 }

@@ -1,66 +1,60 @@
-private import Algorithms
 private import RegexBuilder
 
-public final class AoC_2023_Day2 {
-    fileprivate let games: [Game]
+public final class AoC_2023_Day2: Puzzle {
+    private let games: [Game]
 
     public init(_ input: Input) throws {
-        games = try input.wholeInput.lines.compactMap(Game.init)
+        let game = Regex {
+            "Game "
+            integerCapture()
+            #/: (.*)/#
+        }
+        let red = /(\d+) red/, green = /(\d+) green/, blue = /(\d+) blue/
+        func cubes(in subset: Substring) -> CubeSet {
+            func count(_ color: Regex<(Substring, Substring)>) -> Int {
+                subset.firstMatch(of: color).flatMap { Int($0.1) } ?? 0
+            }
+            return CubeSet(red: count(red), green: count(green), blue: count(blue))
+        }
+        games = try input.wholeInput.lines.compactMap { line in
+            guard let (_, id, subsets) = line.wholeMatch(of: game)?.output else { return nil }
+            return Game(id: id, subsets: subsets.split(separator: "; ").map(cubes))
+        }
     }
 
     public func solvePart1() -> Int {
-        games.filter { game in
-            game.sessions.allSatisfy {
-                $0.red <= 12 && $0.green <= 13 && $0.blue <= 14
-            }
-        }
-        .sum(of: \.id)
+        let bag = CubeSet(red: 12, green: 13, blue: 14)
+        return games.filter { $0.isPossible(with: bag) }.sum(of: \.id)
     }
 
     public func solvePart2() -> Int {
-        games.sum { game in
-            let (red, green, blue) = game.sessions.reduce((red: 0, green: 0, blue: 0)) { result, session in
-                (max(result.red, session.red), max(result.green, session.green), max(result.blue, session.blue))
-            }
-            return red * green * blue
-        }
+        games.sum(of: \.minimumBag.power)
+    }
+}
+
+private struct CubeSet {
+    let red, green, blue: Int
+
+    var power: Int { red * green * blue }
+
+    func contains(_ other: Self) -> Bool {
+        red >= other.red && green >= other.green && blue >= other.blue
+    }
+
+    func including(_ other: Self) -> Self {
+        Self(red: max(red, other.red), green: max(green, other.green), blue: max(blue, other.blue))
     }
 }
 
 private struct Game {
     let id: Int
-    let sessions: [Session]
+    let subsets: [CubeSet]
 
-    struct Session {
-        let red: Int
-        let green: Int
-        let blue: Int
+    func isPossible(with bag: CubeSet) -> Bool {
+        subsets.allSatisfy(bag.contains)
     }
 
-    init?(raw: String) {
-        guard let match = raw.wholeMatch(of: /Game (?<id>\d+): (?<sessions>.*)/),
-            let id = Int(match.id) else { return nil }
-        self.id = id
-        self.sessions = match.sessions.split(separator: "; ").map { rawSession in
-            Session(
-                red: Self.parseNumber(of: "red", from: rawSession),
-                green: Self.parseNumber(of: "green", from: rawSession),
-                blue: Self.parseNumber(of: "blue", from: rawSession)
-            )
-        }
-    }
-
-    private static func parseNumber(of color: String, from input: Substring, defaultValue: Int = 0) -> Int {
-        input.firstMatch(of: Regex {
-            Capture {
-                OneOrMore {
-                    .digit
-                }
-            } transform: { value in
-                Int(value)
-            }
-            " "
-            color
-        })?.output.1 ?? defaultValue
+    var minimumBag: CubeSet {
+        subsets.reduce(CubeSet(red: 0, green: 0, blue: 0)) { $0.including($1) }
     }
 }

@@ -1,6 +1,8 @@
-import AoC_2020
-import XCTest
+import PuzzleTestSupport
+import Utils
 
-func url(for fileName: String, fileExtension: String = "txt") throws -> URL {
-    try XCTUnwrap(Bundle.module.url(forResource: fileName, withExtension: fileExtension))
+extension Puzzle {
+    init(fileID: String = #fileID) throws {
+        try self.init(.live(in: .module, fileID: fileID))
+    }
 }

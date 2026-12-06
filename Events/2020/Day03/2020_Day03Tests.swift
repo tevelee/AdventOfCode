@@ -1,14 +1,64 @@
 import AoC_2020
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day3: XCTestCase {
-    func test_day3() async throws {
-        let problem = try AoC_2020_Day3(url(for: "2020_Day03"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 299)
-        print("Day3 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 3621285278)
-        print("Day3 / Part2 solution: \(part2)")
+private typealias CurrentPuzzle = AoC_2020_Day3
+
+private struct Day3 {
+    private let example: Input = """
+    ..##.......
+    #...#...#..
+    .#....#..#.
+    ..#.#...#.#
+    .#...##..#.
+    ..#.##.....
+    .#.#.#....#
+    .#........#
+    #.##...#...
+    #...##....#
+    .#..#...#.#
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 7)
+    }
+
+    @Test
+    func rightOneDownOne() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.treesEncountered(right: 1) == 2)
+    }
+
+    @Test
+    func rightFiveDownOne() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.treesEncountered(right: 5) == 3)
+    }
+
+    @Test
+    func rightSevenDownOne() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.treesEncountered(right: 7) == 4)
+    }
+
+    @Test
+    func rightOneDownTwo() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.treesEncountered(right: 1, down: 2) == 2)
+    }
+
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 336)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 299)
+        #expect(try await problem.solvePart2() == 3_621_285_278)
     }
 }

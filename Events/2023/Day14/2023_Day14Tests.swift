@@ -3,25 +3,41 @@ import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2023_Day14
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day14 {
+    private let example: Input = """
+    O....#....
+    O.OO#....#
+    .....##...
+    OO.#O....O
+    .O.....O#.
+    O.#..O.#.#
+    ..O..#O..O
+    .......O..
+    #....###..
+    #OO..#....
+    """
+
     @Test
-    func intro() throws {
-        let problem = try CurrentPuzzle("""
-        O....#....
-        O.OO#....#
-        .....##...
-        OO.#O....O
-        .O.....O#.
-        O.#..O.#.#
-        ..O..#O..O
-        .......O..
-        #....###..
-        #OO..#....
-        """)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 136)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 64)
+    }
+
+    @Test
+    func part2_sameLoadFromDifferentRockPositions() throws {
+        let problem = try CurrentPuzzle("""
+        ....
+        .#OO
+        ..#O
+        """)
+        #expect(problem.solvePart2() == 6)
     }
 
     @Test(.tags(.live))

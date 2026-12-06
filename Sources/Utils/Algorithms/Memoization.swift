@@ -1,14 +1,20 @@
 @inlinable public func memoize<In: Hashable, Out>(_ factory: @escaping (In) -> Out) -> (In) -> Out {
-    var memo: [In: Out] = [:]
-    return {
-        if let result = memo[$0] {
-            return result
-        } else {
-            let result = factory($0)
-            memo[$0] = result
-            return result
-        }
+    memoize(recursive: { input, _ in factory(input) })
+}
+
+/// Returns a function that evaluates an acyclic recurrence. Recursive lookups and
+/// subsequent calls to the returned function share the same cached results.
+@inlinable public func memoize<State: Hashable, Value>(
+    recursive evaluate: @escaping (State, (State) -> Value) -> Value
+) -> (State) -> Value {
+    var cache: [State: Value] = [:]
+    func value(for state: State) -> Value {
+        if let known = cache[state] { return known }
+        let result = evaluate(state, value)
+        cache.updateValue(result, forKey: state)
+        return result
     }
+    return value
 }
 
 @inlinable public func memoize<each In: Hashable, Out>(_ factory: @escaping (repeat each In) -> Out) -> (repeat each In) -> Out {

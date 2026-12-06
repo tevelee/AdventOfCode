@@ -1,32 +1,84 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day6: XCTestCase {
-    func test_day6_intro() throws {
-        try XCTAssertEqual(AoC_2022_Day6("mjqjpqmgbljsphdztnvjfqwrcgsmlb").solvePart1(), 7)
-        try XCTAssertEqual(AoC_2022_Day6("bvwbjplbgvbhsrlpgdmjqwftvncz").solvePart1(), 5)
-        try XCTAssertEqual(AoC_2022_Day6("nppdvjthqldpwncqszvftbrmjlhg").solvePart1(), 6)
-        try XCTAssertEqual(AoC_2022_Day6("nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg").solvePart1(), 10)
-        try XCTAssertEqual(AoC_2022_Day6("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw").solvePart1(), 11)
+private typealias CurrentPuzzle = AoC_2022_Day6
 
-        try XCTAssertEqual(AoC_2022_Day6("mjqjpqmgbljsphdztnvjfqwrcgsmlb").solvePart2(), 19)
-        try XCTAssertEqual(AoC_2022_Day6("bvwbjplbgvbhsrlpgdmjqwftvncz").solvePart2(), 23)
-        try XCTAssertEqual(AoC_2022_Day6("nppdvjthqldpwncqszvftbrmjlhg").solvePart2(), 23)
-        try XCTAssertEqual(AoC_2022_Day6("nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg").solvePart2(), 29)
-        try XCTAssertEqual(AoC_2022_Day6("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw").solvePart2(), 26)
+private struct Day6 {
+    private let firstSignal: Input = "mjqjpqmgbljsphdztnvjfqwrcgsmlb"
+
+    private let secondSignal: Input = "bvwbjplbgvbhsrlpgdmjqwftvncz"
+
+    private let thirdSignal: Input = "nppdvjthqldpwncqszvftbrmjlhg"
+
+    private let fourthSignal: Input = "nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg"
+
+    private let fifthSignal: Input = "zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw"
+
+    @Test
+    func part1_intro1() throws {
+        let problem = try CurrentPuzzle(firstSignal)
+        #expect(problem.solvePart1() == 7)
     }
 
-    func test_day6() throws {
-        let problem = try AoC_2022_Day6(file("2022_Day06"))
+    @Test
+    func part2_intro1() throws {
+        let problem = try CurrentPuzzle(firstSignal)
+        #expect(problem.solvePart2() == 19)
+    }
 
-        var answer = 1920
-        var result = try problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day6 / Part1 solution: \(answer)")
+    @Test
+    func part1_intro2() throws {
+        let problem = try CurrentPuzzle(secondSignal)
+        #expect(problem.solvePart1() == 5)
+    }
 
-        answer = 2334
-        result = try problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day6 / Part2 solution: \(answer)")
+    @Test
+    func part2_intro2() throws {
+        let problem = try CurrentPuzzle(secondSignal)
+        #expect(problem.solvePart2() == 23)
+    }
+
+    @Test
+    func part1_intro3() throws {
+        let problem = try CurrentPuzzle(thirdSignal)
+        #expect(problem.solvePart1() == 6)
+    }
+
+    @Test
+    func part2_intro3() throws {
+        let problem = try CurrentPuzzle(thirdSignal)
+        #expect(problem.solvePart2() == 23)
+    }
+
+    @Test
+    func part1_intro4() throws {
+        let problem = try CurrentPuzzle(fourthSignal)
+        #expect(problem.solvePart1() == 10)
+    }
+
+    @Test
+    func part2_intro4() throws {
+        let problem = try CurrentPuzzle(fourthSignal)
+        #expect(problem.solvePart2() == 29)
+    }
+
+    @Test
+    func part1_intro5() throws {
+        let problem = try CurrentPuzzle(fifthSignal)
+        #expect(problem.solvePart1() == 11)
+    }
+
+    @Test
+    func part2_intro5() throws {
+        let problem = try CurrentPuzzle(fifthSignal)
+        #expect(problem.solvePart2() == 26)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 1920)
+        #expect(problem.solvePart2() == 2334)
     }
 }

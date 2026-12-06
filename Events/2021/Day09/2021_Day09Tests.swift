@@ -1,28 +1,40 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day9: XCTestCase {
-    func test_day9_intro() async throws {
-        let problem = AoC_2021_Day9("""
-        2199943210
-        3987894921
-        9856789892
-        8767896789
-        9899965678
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 15)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 1134)
+private typealias CurrentPuzzle = AoC_2021_Day9
+
+private struct Day9 {
+    private let example: Input = """
+    2199943210
+    3987894921
+    9856789892
+    8767896789
+    9899965678
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 15)
     }
 
-    func test_day9() async throws {
-        let problem = try AoC_2021_Day9(url(for: "2021_Day09"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 508)
-        print("Day9 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 1564640)
-        print("Day9 / Part2 solution: \(part2)")
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 1134)
+    }
+
+    @Test
+    func adjacentEqualHeightsDrainTowardSeparateLowPoints() {
+        let problem = CurrentPuzzle("011090")
+        #expect(problem.solvePart2() == 4)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 508)
+        #expect(problem.solvePart2() == 1_564_640)
     }
 }

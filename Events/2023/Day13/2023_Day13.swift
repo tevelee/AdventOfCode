@@ -1,7 +1,5 @@
-private import Algorithms
-
-public final class AoC_2023_Day13 {
-    typealias Pattern = [[Character]]
+public final class AoC_2023_Day13: Puzzle {
+    private typealias Pattern = [[Character]]
     private let patterns: [Pattern]
 
     public init(_ input: Input) throws {
@@ -9,55 +7,31 @@ public final class AoC_2023_Day13 {
     }
 
     public func solvePart1() -> Int {
-        solve(forDifference: 0)
+        reflectionSummary(smudges: 0)
     }
 
     public func solvePart2() -> Int {
-        solve(forDifference: 1)
+        reflectionSummary(smudges: 1)
     }
 
-    private func solve(forDifference difference: Int) -> Int {
+    private func reflectionSummary(smudges: Int) -> Int {
         patterns.sum { pattern in
-            100 * numberOfLinesAboveReflection(in: pattern, withExactDifference: difference) + numberOfLinesAboveReflection(in: pattern.rotatedClockwise(), withExactDifference: difference)
+            let rowsAbove = reflection(in: pattern, smudges: smudges)
+            let columnsToLeft = reflection(in: pattern.rotatedClockwise(), smudges: smudges)
+            return 100 * rowsAbove + columnsToLeft
         }
     }
 
-    private func numberOfLinesAboveReflection(in pattern: Pattern, withExactDifference difference: Int = 0) -> Int {
-        pattern.indices.dropFirst().first { index in
-            isEqual(lhs: pattern[..<index].reversed(), rhs: pattern[index...], withExactDifference: difference)
+    private func reflection(in rows: Pattern, smudges: Int) -> Int {
+        rows.indices.dropFirst().first { boundary in
+            var mismatches = 0
+            for (above, below) in zip(rows[..<boundary].reversed(), rows[boundary...]) {
+                for (first, second) in zip(above, below) where first != second {
+                    mismatches += 1
+                    if mismatches > smudges { return false }
+                }
+            }
+            return mismatches == smudges
         } ?? 0
-    }
-}
-
-private func isEqual<T: Equatable>(
-    lhs: some Sequence<some Collection<T>>,
-    rhs: some Sequence<some Collection<T>>,
-    withExactDifference difference: Int
-) -> Bool {
-    var aggregateDifferences = 0
-    for (lhs, rhs) in zip(lhs, rhs) {
-        guard let newDifferences = numberOfDifferences(ifBelow: difference, lhs: lhs, rhs: rhs),
-              aggregateDifferences + newDifferences <= difference else {
-            return false
-        }
-        aggregateDifferences += newDifferences
-    }
-    return aggregateDifferences == difference
-
-    func numberOfDifferences(
-        ifBelow max: Int,
-        lhs: some Collection<T>,
-        rhs: some Collection<T>
-    ) -> Int? {
-        var numberOfDifferences = 0
-        for (lhs, rhs) in zip(lhs, rhs) {
-            if lhs != rhs {
-                numberOfDifferences += 1
-            }
-            if numberOfDifferences > max {
-                return nil
-            }
-        }
-        return numberOfDifferences
     }
 }

@@ -1,10 +1,12 @@
-private import Algorithms
-
-public final class AoC_2023_Day4 {
+public final class AoC_2023_Day4: Puzzle {
     private let cards: [Card]
 
     public init(_ input: Input) throws {
-        cards = try input.wholeInput.lines.compactMap(Card.init)
+        let scratchcard = /Card.*?(?<id>\d+): (?<winning>.*?) \| (?<all>.*)/
+        cards = try input.wholeInput.lines.compactMap { line in
+            guard let match = line.wholeMatch(of: scratchcard), let id = Int(match.id) else { return nil }
+            return Card(id: id, winnerNumbers: match.winning.integers, allNumbers: match.all.integers)
+        }
     }
 
     public func solvePart1() -> Int {
@@ -14,14 +16,12 @@ public final class AoC_2023_Day4 {
     }
 
     public func solvePart2() -> Int {
-        var instances: [Int: Int] = cards.indices.grouped { $0 }.mapValues { _ in 1 }
-        for (offset, card) in self.cards.enumerated() {
-            let multiplier = instances[offset, default: 1]
-            for additional in 0..<card.numberOfMatches {
-                instances[offset + additional + 1, default: 1] += multiplier
-            }
+        var copies = Array(repeating: 1, count: cards.count)
+        for (index, card) in cards.enumerated() {
+            let wonCards = cards.indices.dropFirst(index + 1).prefix(card.numberOfMatches)
+            for won in wonCards { copies[won] += copies[index] }
         }
-        return instances.sum(of: \.value)
+        return copies.sum()
     }
 }
 
@@ -29,16 +29,6 @@ private struct Card {
     let id: Int
     let winnerNumbers: [Int]
     let allNumbers: [Int]
-
-    init?(rawString: String) {
-        guard let values = rawString.wholeMatch(of: /Card.*?(?<id>\d+): (?<winning>.*?) \| (?<all>.*)/)?.output,
-              let id = Int(values.id) else {
-            return nil
-        }
-        self.id = id
-        self.winnerNumbers = values.winning.integers
-        self.allNumbers = values.all.integers
-    }
 
     var numberOfMatches: Int {
         Set(allNumbers).intersection(Set(winnerNumbers)).count

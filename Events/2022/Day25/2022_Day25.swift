@@ -1,43 +1,45 @@
 import Utils
 
-public final class AoC_2022_Day25 {
+public final class AoC_2022_Day25: Puzzle {
     private let input: Input
-    private let snafuToDecimal: [Character: Int] = ["2": 2, "1": 1, "0": 0, "-": -1, "=": -2]
-    private let decimalToSnafu: [Int: Character] = [2: "2", 1: "1", 0: "0", -1: "-", -2: "="]
 
-    public init(_ input: Input) throws {
+    public init(_ input: Input) {
         self.input = input
     }
 
     public func solve() async throws -> String {
-        let decimal = try await input.lines.sum(of: decimal)
-        return snafu(from: decimal)
+        var total = 0
+        for try await number in input.lines {
+            total += try Self.value(of: number)
+        }
+        return Self.snafu(from: total)
     }
 
-    private func snafu(from decimal: Int) -> String {
+    // Balanced base five uses digits from -2 through 2.
+    private static let digits: [Character] = ["=", "-", "0", "1", "2"]
+
+    private static func value(of snafu: String) throws -> Int {
+        try snafu.reduce(0) { number, symbol in
+            guard let digit = digits.firstIndex(of: symbol) else { throw ParseError() }
+            return number * 5 + (digit - 2)
+        }
+    }
+
+    private static func snafu(from number: Int) -> String {
         var result: [Character] = []
-        var value = decimal
-        while value > 0 {
-            let (quotient, remainder) = value.quotientAndRemainder(dividingBy: 5)
-            if remainder <= 2 {
-                result.append(decimalToSnafu[remainder]!)
-                value = quotient
-            } else {
-                result.append(decimalToSnafu[remainder - 5]!)
-                value = quotient + 1
+        var value = number
+        repeat {
+            var (quotient, digit) = value.quotientAndRemainder(dividingBy: 5)
+            if digit > 2 {
+                digit -= 5
+                quotient += 1
+            } else if digit < -2 {
+                digit += 5
+                quotient -= 1
             }
-        }
+            result.append(digits[digit + 2])
+            value = quotient
+        } while value != 0
         return String(result.reversed())
-    }
-
-    private func decimal(from snafu: String) -> Int {
-        var result = 0
-        var number = snafu
-        var multiplier = 1
-        while let digit = number.popLast() {
-            result += snafuToDecimal[digit]! * multiplier
-            multiplier *= 5
-        }
-        return result
     }
 }

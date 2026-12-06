@@ -1,35 +1,45 @@
+public final class AoC_2020_Day3: Puzzle {
+    private let input: Input
 
-public final class AoC_2020_Day3 {
-    let inputFileURL: URL
+    public init(_ input: Input) {
+        self.input = input
+    }
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
-        try await slope(stepX: 3)
+        try await treesEncountered(right: 3)
     }
 
     public func solvePart2() async throws -> Int {
-        try await slope(stepX: 1) * slope(stepX: 3) * slope(stepX: 5) * slope(stepX: 7) * slope(stepX: 1, stepY: 2)
+        let slopes = [Slope(right: 1), Slope(right: 3), Slope(right: 5), Slope(right: 7), Slope(right: 1, down: 2)]
+        return try await treeCounts(on: slopes).product()
     }
 
-    private func slope(stepX: Int, stepY: Int = 1) async throws -> Int {
-        var count = 0
-        var x = 0
-        var lineCount = 0
-        for try await line in inputFileURL.lines {
-            if x > 0, lineCount < stepY - 1 {
-                lineCount += 1
-                continue
+    package func treesEncountered(right: Int, down: Int = 1) async throws -> Int {
+        try await treeCounts(on: [Slope(right: right, down: down)])[0]
+    }
+
+    private func treeCounts(on slopes: [Slope]) async throws -> [Int] {
+        var counts = Array(repeating: 0, count: slopes.count)
+        for try await (rowNumber, row) in input.lines.enumerated() {
+            for (index, slope) in slopes.enumerated() where slope.hitsTree(in: row, at: rowNumber) {
+                counts[index] += 1
             }
-            let character = line[relativeIndex: x % line.count]
-            if character == "#" {
-                count += 1
-            }
-            x += stepX
-            lineCount = 0
         }
-        return count
+        return counts
+    }
+}
+
+private struct Slope {
+    let right: Int
+    var down = 1
+
+    func hitsTree(in row: String, at rowNumber: Int) -> Bool {
+        guard rowNumber.isMultiple(of: down) else { return false }
+        let column = (rowNumber / down * right) % row.count
+        return row[relativeIndex: column] == "#"
     }
 }

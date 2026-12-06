@@ -1,25 +1,31 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day21: XCTestCase {
-    func test_day21_intro() async throws {
-        let problem = AoC_2021_Day21("""
-        Player 1 starting position: 4
-        Player 2 starting position: 8
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 739785)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 444356092776315)
+private typealias CurrentPuzzle = AoC_2021_Day21
+
+private struct Day21 {
+    private let example: Input = """
+    Player 1 starting position: 4
+    Player 2 starting position: 8
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 739_785)
     }
 
-    func test_day21() async throws {
-        let problem = try AoC_2021_Day21(url(for: "2021_Day21"))
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 925605)
-        print("Day21 / Part1 solution: \(part1)")
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 486638407378784)
-        print("Day21 / Part2 solution: \(part2)")
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 444_356_092_776_315)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 925_605)
+        #expect(problem.solvePart2() == 486_638_407_378_784)
     }
 }

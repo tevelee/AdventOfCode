@@ -1,40 +1,60 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day18: XCTestCase {
-    func test_day18_intro() async throws {
-        let problem = try AoC_2022_Day18("""
-        2,2,2
-        1,2,2
-        3,2,2
-        2,1,2
-        2,3,2
-        2,2,1
-        2,2,3
-        2,2,4
-        2,2,6
-        1,2,5
-        3,2,5
-        2,1,5
-        2,3,5
-        """)
-        let part1 = try await problem.solvePart1()
-        XCTAssertEqual(part1, 64)
-        let part2 = try await problem.solvePart2()
-        XCTAssertEqual(part2, 58)
+private typealias CurrentPuzzle = AoC_2022_Day18
+
+private struct Day18 {
+    private let example: Input = """
+    2,2,2
+    1,2,2
+    3,2,2
+    2,1,2
+    2,3,2
+    2,2,1
+    2,2,3
+    2,2,4
+    2,2,6
+    1,2,5
+    3,2,5
+    2,1,5
+    2,3,5
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 64)
     }
 
-    func test_day18() async throws {
-        let problem = try AoC_2022_Day18(file("2022_Day18"))
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 58)
+    }
 
-        var answer = 4460
-        var result = try await problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day18 / Part1 solution: \(answer)")
+    @Test
+    func overlappingScanCoordinatesDescribeOneCube() async throws {
+        let scan: Input = """
+        0,0,0
+        1,0,0
+        1,0,0
+        """
+        let problem = CurrentPuzzle(scan)
+        #expect(try await problem.solvePart1() == 10)
+        #expect(try await problem.solvePart2() == 10)
+    }
 
-        answer = 2498
-        result = try await problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day18 / Part2 solution: \(answer)")
+    @Test
+    func invalidCubeCoordinateThrowsParseError() async {
+        let problem = CurrentPuzzle("0,unknown,2")
+        await #expect(throws: ParseError.self) { try await problem.solvePart1() }
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 4460)
+        #expect(try await problem.solvePart2() == 2498)
     }
 }

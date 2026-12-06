@@ -1,4 +1,4 @@
-public final class AoC_2022_Day2 {
+public final class AoC_2022_Day2: Puzzle {
     let input: Input
 
     public init(_ input: Input) {
@@ -6,45 +6,26 @@ public final class AoC_2022_Day2 {
     }
 
     public func solvePart1() async throws -> Int {
-        try await entries()
-            .compactMap { first, second -> (opponentsMove: Move, myMove: Move)? in
-                guard let opponentsMove = Move(opponentsMove: first),
-                      let myMove = Move(myMove: second) else {
-                    return nil
-                }
-                return (opponentsMove, myMove)
-            }
-            .sum { opponentsMove, myMove in
-                myMove.score(against: opponentsMove)
-            }
+        try await totalScore { opponent, symbol in
+            Move(myMove: symbol)?.score(against: opponent) ?? 0
+        }
     }
 
     public func solvePart2() async throws -> Int {
-        try await entries()
-            .compactMap { first, second -> (move: Move, outcome: Outcome)? in
-                guard let opponentsMove = Move(opponentsMove: first),
-                      let outcome = Outcome(second) else {
-                    return nil
-                }
-                return (opponentsMove, outcome)
-            }
-            .sum { opponentsMove, outcome in
-                let myMove = opponentsMove.move(for: outcome)
-                return myMove.score(against: opponentsMove)
-            }
+        try await totalScore { opponent, symbol in
+            guard let outcome = Outcome(symbol) else { return 0 }
+            return opponent.move(for: outcome).score(against: opponent)
+        }
     }
 
-    private func entries() -> AnyAsyncSequence<(Character, Character)> {
-        input.lines
-            .compactMap { line in
-                guard let components = line.wholeMatch(of: /(\w) (\w)/)?.output,
-                      let firstSymbol = components.1.first,
-                      let secondSymbol = components.2.first else {
-                    return nil
-                }
-                return (firstSymbol, secondSymbol)
-            }
-            .eraseToAnyAsyncSequence()
+    private func totalScore(_ score: (Move, Character) -> Int) async throws -> Int {
+        let round = /(\w) (\w)/
+        return try await input.lines.sum { line in
+            guard let match = line.wholeMatch(of: round),
+                  let opponent = match.1.first.flatMap(Move.init(opponentsMove:)),
+                  let symbol = match.2.first else { return 0 }
+            return score(opponent, symbol)
+        }
     }
 }
 
@@ -64,9 +45,9 @@ private enum Outcome {
 
     var score: Int {
         switch self {
-        case .win: return 6
-        case .draw: return 3
-        case .lose: return 0
+        case .win: 6
+        case .draw: 3
+        case .lose: 0
         }
     }
 }
@@ -96,17 +77,17 @@ private enum Move {
 
     private func outcome(against move: Move) -> Outcome {
         switch (self, move) {
-        case let (this, that) where this == that: return .draw
-        case (.rock, .scissors), (.scissors, .paper), (.paper, .rock): return .win
-        default: return .lose
+        case let (this, that) where this == that: .draw
+        case (.rock, .scissors), (.scissors, .paper), (.paper, .rock): .win
+        default: .lose
         }
     }
 
     private var standaloneScore: Int {
         switch self {
-        case .rock: return 1
-        case .paper: return 2
-        case .scissors: return 3
+        case .rock: 1
+        case .paper: 2
+        case .scissors: 3
         }
     }
 
@@ -116,10 +97,10 @@ private enum Move {
 
     func move(for outcome: Outcome) -> Move {
         switch (self, outcome) {
-        case (let move, .draw): return move
-        case (.rock, .win), (.scissors, .lose): return .paper
-        case (.paper, .win), (.rock, .lose): return .scissors
-        case (.scissors, .win), (.paper, .lose): return .rock
+        case (let move, .draw): move
+        case (.rock, .win), (.scissors, .lose): .paper
+        case (.paper, .win), (.rock, .lose): .scissors
+        case (.scissors, .win), (.paper, .lose): .rock
         }
     }
 }

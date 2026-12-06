@@ -1,6 +1,6 @@
 private import Algorithms
 
-public final class AoC_2023_Day9 {
+public final class AoC_2023_Day9: Puzzle {
     private let entries: AnyAsyncSequence<[Int]>
 
     public init(_ input: Input) {
@@ -12,26 +12,16 @@ public final class AoC_2023_Day9 {
     }
 
     public func solvePart2() async throws -> Int {
-        try await entries.map { $0.reversed() }.sum(of: extrapolateNext)
+        try await entries.sum { history in extrapolateNext(in: history.reversed()) }
     }
 
-    private func extrapolateNext(in input: some Sequence<Int>) -> Int {
-        var extrapolatedValue = 0
-        var values = input.reversed().eraseToAnySequence()
-        repeat {
-            extrapolatedValue += values.first ?? 0
-            values = values.adjacentPairs().map { $0 - $1 }.eraseToAnySequence()
-        } while !values.allSatisfy { $0 == 0 }
-        return extrapolatedValue
-    }
-}
-
-private extension Sequence {
-    var first: Element? {
-        first { _ in true }
-    }
-
-    func eraseToAnySequence() -> AnySequence<Element> {
-        AnySequence(self)
+    private func extrapolateNext(in history: [Int]) -> Int {
+        var row = history
+        var nextValue = 0
+        while !row.allSatisfy({ $0 == 0 }) {
+            nextValue += row.last!
+            row = row.adjacentPairs().map { previous, next in next - previous }
+        }
+        return nextValue
     }
 }

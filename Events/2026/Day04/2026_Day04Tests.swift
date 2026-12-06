@@ -3,7 +3,6 @@ import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2026_Day4
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day4 {
     @Test
@@ -40,21 +39,16 @@ private struct Day4 {
         #expect(problem.solvePart2() == 16)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day4Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 4 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 8046)
-        }
-        
-        @Test("Day 4 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 1855)
-        }
+    @Test
+    func emptyBarcodeNeedsNoInstructions() throws {
+        let problem = try CurrentPuzzle("")
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 8046)
+        #expect(problem.solvePart2() == 1855)
     }
 }

@@ -8,7 +8,7 @@ Browse the puzzles by [event year](Events). Each day keeps its statements, solut
     2024_Day16_Part1.md
     2024_Day16_Part2.md
 
-The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and bundles the live inputs. Swift Testing suites share the `.live` test tag and input loader in [PuzzleTestSupport](Tests/PuzzleTestSupport). A live test calls `try CurrentPuzzle(.live(in: .module))` to load the matching input from its own year's bundle.
+The annual source target (`AoC-2024` in this example) compiles the solutions. Its test target (`AoC-2024-Tests`) compiles the day tests and bundles the live inputs. All years share the `.live` test tag and input loader in [PuzzleTestSupport](Tests/PuzzleTestSupport). A live test calls `try CurrentPuzzle(.live(in: .module))` to load the matching input from its own year's bundle.
 
 Use the suite name to run one day's examples and live test.
 
@@ -16,7 +16,13 @@ Use the suite name to run one day's examples and live test.
 swift test -c release --filter 'AoC_2024_Tests.Day16/'
 ```
 
-Run `swift test -c release` to exercise the annual XCTest and Swift Testing suites.
+Puzzle solvers are quiet by default. To see a solver's diagnostic output, set `AOC_TRACE=1` for the test process. For example, this shows the cube walk for 2022 Day 22.
+
+```sh
+AOC_TRACE=1 swift test -c release --filter 'AoC_2022_Tests.Day22/part2_intro'
+```
+
+For a concise Swift Testing summary with assertion failures, run `swift test -q -c release --disable-xctest`. All current suites use Swift Testing.
 
 ## Fetch puzzles
 

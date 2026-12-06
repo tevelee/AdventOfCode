@@ -1,6 +1,15 @@
 {
-  "originHash" : "b34ff6d3793c5fce974bb7e82f37a72de1dab5371787ead22f37dfcf2a6eca2d",
+  "originHash" : "1f1add70692c6df7d3289e5bb9df056861afe3c5d6117987cf3c02d694c7a563",
   "pins" : [
+    {
+      "identity" : "bigint",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/attaswift/BigInt.git",
+      "state" : {
+        "revision" : "e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe",
+        "version" : "5.7.0"
+      }
+    },
     {
       "identity" : "swift-algorithms",
       "kind" : "remoteSourceControl",
@@ -15,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-argument-parser.git",
       "state" : {
-        "revision" : "41982a3656a71c768319979febd796c6fd111d5c",
-        "version" : "1.5.0"
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
       }
     },
     {
@@ -42,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tevelee/swift-graphs.git",
       "state" : {
-        "revision" : "5328601a3f8aabee90fd5ecc80c974472bae737f",
-        "version" : "0.4.4"
+        "revision" : "2367741dcccc926a7e3ceda130600ae9a4d42063",
+        "version" : "0.8.0"
       }
     },
     {

@@ -1,38 +1,39 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day11: XCTestCase {
-    func test_day11_intro() {
-        let problem = AoC_2021_Day11("""
-        5483143223
-        2745854711
-        5264556173
-        6141336146
-        6357385478
-        4167524645
-        2176841721
-        6882881134
-        4846848554
-        5283751526
-        """)
-        XCTAssertEqual(problem.solvePart1(), 1656)
-        XCTAssertEqual(problem.solvePart2(), 195)
+private typealias CurrentPuzzle = AoC_2021_Day11
+
+private struct Day11 {
+    private let example: Input = """
+    5483143223
+    2745854711
+    5264556173
+    6141336146
+    6357385478
+    4167524645
+    2176841721
+    6882881134
+    4846848554
+    5283751526
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 1656)
     }
 
-    func test_day11_intro_steps() {
-        let problem = AoC_2021_Day11("""
-        5483143223
-        2745854711
-        5264556173
-        6141336146
-        6357385478
-        4167524645
-        2176841721
-        6882881134
-        4846848554
-        5283751526
-        """)
-        XCTAssertEqual(problem.iterations { $0.count == 1 }.levels, """
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 195)
+    }
+
+    @Test
+    func step1() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.iterations { $0.count == 1 }.levels == """
         6594254334
         3856965822
         6375667284
@@ -44,7 +45,12 @@ final class Day11: XCTestCase {
         5957959665
         6394862637
         """)
-        XCTAssertEqual(problem.iterations { $0.count == 10 }.levels, """
+    }
+
+    @Test
+    func step10() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.iterations { $0.count == 10 }.levels == """
         0481112976
         0031112009
         0041112504
@@ -56,7 +62,12 @@ final class Day11: XCTestCase {
         0532250600
         0032240000
         """)
-        XCTAssertEqual(problem.iterations { $0.count == 100 }.levels, """
+    }
+
+    @Test
+    func step100() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.iterations { $0.count == 100 }.levels == """
         0397666866
         0749766918
         0053976933
@@ -68,7 +79,12 @@ final class Day11: XCTestCase {
         7922286866
         6789998766
         """)
-        XCTAssertEqual(problem.iterations { $0.count == 195 }.levels, """
+    }
+
+    @Test
+    func step195() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.iterations { $0.count == 195 }.levels == """
         0000000000
         0000000000
         0000000000
@@ -82,13 +98,16 @@ final class Day11: XCTestCase {
         """)
     }
 
-    func test_day11() throws {
-        let problem = try AoC_2021_Day11(url(for: "2021_Day11"))
-        let part1 = problem.solvePart1()
-        XCTAssertEqual(part1, 1683)
-        print("Day11 / Part1 solution: \(part1)")
-        let part2 = problem.solvePart2()
-        XCTAssertEqual(part2, 788)
-        print("Day11 / Part2 solution: \(part2)")
+    @Test
+    func zeroEnergyReachesItsFirstFlashOnStepTen() {
+        let problem = CurrentPuzzle("0")
+        #expect(problem.solvePart2() == 10)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 1683)
+        #expect(problem.solvePart2() == 788)
     }
 }

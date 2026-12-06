@@ -3,7 +3,6 @@ import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2024_Day24
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day24 {
     @Test
@@ -77,21 +76,50 @@ private struct Day24 {
         #expect(problem.solvePart1() == 2_024)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day24Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 24 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 49_574_189_473_968)
-        }
-        
-        @Test("Day 24 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == "ckb,kbs,ksv,nbd,tqq,z06,z20,z39")
-        }
+    @Test
+    func part1_feedbackLoop() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 1
+
+        x00 XOR loop -> z00
+        z00 AND x00 -> loop
+        """)
+        #expect(problem.solvePart1() == -1)
+    }
+
+    @Test
+    func part1_missingInput() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 0
+
+        x00 AND missing -> z00
+        """)
+        #expect(problem.solvePart1() == -1)
+    }
+
+    @Test
+    func part2_crossedCarryAndSumInputs() throws {
+        let problem = try CurrentPuzzle("""
+        x00: 0
+        x01: 0
+        y00: 0
+        y01: 0
+
+        x00 XOR y00 -> z00
+        x00 AND y00 -> generate
+        x01 XOR y01 -> propagatedCarry
+        x01 AND y01 -> carry
+        propagate XOR carry -> z01
+        propagate AND carry -> propagate
+        generate OR propagatedCarry -> z02
+        """)
+        #expect(problem.solvePart2() == "carry,generate,propagate,propagatedCarry")
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 49_574_189_473_968)
+        #expect(problem.solvePart2() == "ckb,kbs,ksv,nbd,tqq,z06,z20,z39")
     }
 }

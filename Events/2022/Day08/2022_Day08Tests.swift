@@ -1,32 +1,34 @@
 import AoC_2022
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day8: XCTestCase {
-    func test_day8_intro() throws {
-        let problem = AoC_2022_Day8("""
-        30373
-        25512
-        65332
-        33549
-        35390
-        """)
-        let part1 = try problem.solvePart1()
-        XCTAssertEqual(part1, 21)
-        let part2 = try problem.solvePart2()
-        XCTAssertEqual(part2, 8)
+private typealias CurrentPuzzle = AoC_2022_Day8
+
+private struct Day8 {
+    private let example: Input = """
+    30373
+    25512
+    65332
+    33549
+    35390
+    """
+
+    @Test
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart1() == 21)
     }
 
-    func test_day8() throws {
-        let problem = try AoC_2022_Day8(file("2022_Day08"))
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
+        #expect(problem.solvePart2() == 8)
+    }
 
-        var answer = 1796
-        var result = try problem.solvePart1()
-        XCTAssertEqual(result, answer)
-        print("Day8 / Part1 solution: \(answer)")
-
-        answer = 288120
-        result = try problem.solvePart2()
-        XCTAssertEqual(result, answer)
-        print("Day8 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 1796)
+        #expect(problem.solvePart2() == 288_120)
     }
 }

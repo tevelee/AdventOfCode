@@ -1,104 +1,78 @@
+import Collections
 import Graphs
 import Utils
 
-public final class AoC_2024_Day16 {
-    private let walls: Set<Position>
-    private let start: Position
-    private let end: Position
+private typealias Position = GridGraph.Vertex
+
+public final class AoC_2024_Day16: Puzzle {
+    private let tiles: Set<Position>
+    private let start, end: Position
 
     public init(_ input: Input) throws {
-        var walls: Set<Position> = []
+        var tiles: Set<Position> = []
         var start: Position?
         var end: Position?
         for (row, line) in try input.wholeInput.lines.enumerated() {
-            for (column, character) in line.enumerated() {
+            for (column, character) in line.enumerated() where character != "#" {
                 let position = Position(x: column, y: row)
-                switch character {
-                    case "#": walls.insert(position)
-                    case "S": start = position
-                    case "E": end = position
-                    default: break
-                }
+                tiles.insert(position)
+                if character == "S" { start = position }
+                if character == "E" { end = position }
             }
         }
-        self.walls = walls
         guard let start, let end else { throw ParseError() }
+        self.tiles = tiles
         self.start = start
         self.end = end
     }
 
-    private lazy var graph = LazyIncidenceGraph(neighbors: { [walls] (node: Node) in
-        node.neighbors.filter { !walls.contains($0.position) }
-    })
-    .withEdgeProperty(for: Weight.self) { edge, _ in
-        edge.source.direction == edge.destination.direction ? 1 : 1001
-    }
+    private lazy var scores = {
+        let graph = LazyIncidenceGraph { [tiles] (reindeer: Reindeer) in
+            reindeer.moves(on: tiles)
+        }
+        let start = Reindeer(position: start, heading: .right)
+        return graph.shortestDistances(
+            from: start,
+            using: .dijkstra(weight: .init { move, _ in move.source.cost(to: move.destination) })
+        )
+    }()
 
-    public func solvePart1() -> UInt {
-        guard let path = graph.shortestPath(
-            from: Node(position: start, direction: .east),
-            until: { [end] in $0.position == end },
-            using: .dijkstra(weight: .property(\.weight))
-        ) else { return 0 }
-        return path.edges.reduce(0) { $0 + graph[$1].weight }
-    }
+    private lazy var bestFinishes = OrderedSet<GridDirection>.orthogonal.compactMap { heading in
+        let finish = Reindeer(position: end, heading: heading)
+        return scores[finish].map { (reindeer: finish, score: $0) }
+    }.minima(by: \.score)
+
+    public func solvePart1() -> UInt { UInt(bestFinishes.first?.score ?? 0) }
 
     public func solvePart2() -> Int {
-        let paths = graph.allShortestPaths(
-            from: Node(position: start, direction: .east),
-            until: { [end] in $0.position == end },
-            weight: .property(\.weight)
-        )
-        return Set(paths.flatMap(\.vertices)).count - (paths.count + 1) / 2
-    }
-}
-
-private struct Node: Hashable, CustomStringConvertible {
-    let position: Position
-    let direction: Direction
-
-    var neighbors: [Node] {
-        position.neighbors.filter { $0.direction != direction.opposite }
-    }
-
-    var description: String {
-        "(\(position.x),\(position.y)) \(direction)"
-    }
-}
-
-private enum Direction: Hashable {
-    case north, east, south, west
-
-    var opposite: Direction {
-        switch self {
-            case .north: .south
-            case .east: .west
-            case .south: .north
-            case .west: .east
+        let optimalMoves = shortestPathGraph(distancesToGoal: scores, neighbors: \.previousMoves) { current, previous in
+            previous.cost(to: current)
         }
+        let optimal = optimalMoves.reachableVertices(fromAnyOf: bestFinishes.map(\.reindeer))
+        return Set(optimal.map(\.position)).count
     }
 }
 
-private struct Position: Hashable {
-    let x, y: Int
+private struct Reindeer: Hashable {
+    private static let turnCost = 1_000
+    let position: Position
+    let heading: GridDirection
 
-    var neighbors: [Node] {
-        [
-            Node(position: Position(x: x, y: y - 1), direction: .north),
-            Node(position: Position(x: x + 1, y: y), direction: .east),
-            Node(position: Position(x: x, y: y + 1), direction: .south),
-            Node(position: Position(x: x - 1, y: y), direction: .west),
-        ]
+    func moves(on tiles: Set<Position>) -> [Self] {
+        let forward = Self(position: position.moved(heading), heading: heading)
+        return tiles.contains(forward.position) ? turns + [forward] : turns
     }
-}
 
-private enum Weight: EdgeProperty {
-    static let defaultValue: UInt = 0
-}
+    var previousMoves: [Self] {
+        turns + [Self(position: position.moved(heading, by: -1), heading: heading)]
+    }
 
-private extension EdgeProperties {
-    var weight: UInt {
-        get { self[Weight.self] }
-        set { self[Weight.self] = newValue }
+    private var turns: [Self] {
+        let (left, right) = heading.quarterTurns
+        return [left, right].map { Self(position: position, heading: $0) }
+    }
+
+    func cost(to next: Self) -> Int {
+        position == next.position ? Self.turnCost : 1
     }
 }

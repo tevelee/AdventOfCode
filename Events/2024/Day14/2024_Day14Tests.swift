@@ -3,7 +3,6 @@ import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2024_Day14
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day14 {
     @Test
@@ -25,21 +24,22 @@ private struct Day14 {
         #expect(problem.solvePart1(width: 11, height: 7) == 12)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day14Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 14 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 228_690_000)
-        }
-        
-        @Test("Day 14 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 7_093)
-        }
+    @Test
+    func part1_emptyQuadrantsHaveZeroSafetyFactor() throws {
+        let problem = try CurrentPuzzle("p=0,0 v=0,0")
+        #expect(problem.solvePart1(width: 11, height: 7) == 0)
+    }
+
+    @Test
+    func part2_fieldWithoutTreeFrame() throws {
+        let problem = try CurrentPuzzle("p=0,0 v=1,1")
+        #expect(problem.solvePart2(width: 41, height: 43) == 0)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1(width: 101, height: 103) == 228_690_000)
+        #expect(problem.solvePart2(width: 101, height: 103) == 7_093)
     }
 }

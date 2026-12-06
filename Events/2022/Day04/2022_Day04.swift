@@ -1,44 +1,38 @@
 import RegexBuilder
 import Utils
 
-public final class AoC_2022_Day4 {
-    let input: Input
+public final class AoC_2022_Day4: Puzzle {
+    private let input: Input
 
     public init(_ input: Input) {
         self.input = input
     }
 
     public func solvePart1() async throws -> Int {
-        try await ranges()
-            .count { range1, range2 in
-                range1.contains(range2) || range2.contains(range1)
-            }
+        try await countAssignmentPairs { first, second in
+            first.contains(second) || second.contains(first)
+        }
     }
 
     public func solvePart2() async throws -> Int {
-        try await ranges()
-            .count { range1, range2 in
-                range1.overlaps(range2)
-            }
+        try await countAssignmentPairs { first, second in first.overlaps(second) }
     }
 
-    private func ranges() -> AnyAsyncSequence<(ClosedRange<Int>, ClosedRange<Int>)> {
-        input.lines
-            .compactMap { line -> (ClosedRange<Int>, ClosedRange<Int>)? in
-                let ranges = Regex {
-                    Capture(.integer)
-                    "-"
-                    Capture(.integer)
-                    ","
-                    Capture(.integer)
-                    "-"
-                    Capture(.integer)
-                }
-                guard let values = line.wholeMatch(of: ranges)?.output else {
-                    return nil
-                }
-                return (values.1...values.2, values.3...values.4)
-            }
-            .eraseToAnyAsyncSequence()
+    private func countAssignmentPairs(where qualifies: (ClosedRange<Int>, ClosedRange<Int>) -> Bool) async throws -> Int {
+        let section = Capture(.integer)
+        let pair = Regex {
+            section
+            "-"
+            section
+            ","
+            section
+            "-"
+            section
+        }
+        return try await input.lines.sum { line in
+            guard let (_, firstStart, firstEnd, secondStart, secondEnd) = line.wholeMatch(of: pair)?.output,
+                  firstStart <= firstEnd, secondStart <= secondEnd else { return 0 }
+            return qualifies(firstStart...firstEnd, secondStart...secondEnd) ? 1 : 0
+        }
     }
 }

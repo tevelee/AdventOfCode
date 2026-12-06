@@ -1,141 +1,113 @@
-import Algorithms
 import RegexBuilder
 import Utils
 
-public final class AoC_2022_Day15 {
-    private let sensorsAndBeacons: [(Position, closestBeacon: Position)]
+public final class AoC_2022_Day15: Puzzle {
+    private let sensors: [Sensor]
 
     public init(_ input: Input) throws {
-        let positionRegex = Regex {
-            "x="
-            Capture {
-                Integer()
-            }
+        let coordinate = integerCapture(matching: /-?\d+/)
+        let report = Regex {
+            "Sensor at x="
+            coordinate
             ", y="
-            Capture {
-                Integer()
-            }
+            coordinate
+            ": closest beacon is at x="
+            coordinate
+            ", y="
+            coordinate
         }
-        let regex = Regex {
-            "Sensor at "
-            positionRegex
-            ": closest beacon is at "
-            positionRegex
-        }
-        sensorsAndBeacons = try input.wholeInput.lines.map { line in
-            guard let output = line.wholeMatch(of: regex)?.output else {
-                throw ParseError()
-            }
-            return (Position(x: output.1, y: output.2), Position(x: output.3, y: output.4))
+        sensors = try input.wholeInput.lines.map { line in
+            let (_, x, y, beaconX, beaconY) = try report.parse(line, as: "sensor report")
+            return Sensor(position: Position(x: x, y: y), closestBeacon: Position(x: beaconX, y: beaconY))
         }
     }
 
-    public func solvePart1(y: Int) throws -> Int {
-        let rangesOnY = sensorsAndBeacons
-            .map(Coverage.init)
-            .map { $0.xCoordinates(onY: y) }
-            .filter(!\.isEmpty)
-            .sorted(by: \.lowerBound)
-        let sumOfLengths = combineOverlappingRanges(in: rangesOnY)
-            .sum(of: \.length)
-
-        let numberOfBeaconsOnY = sensorsAndBeacons
-            .map(\.closestBeacon)
-            .uniqued()
-            .count { $0.y == y }
-
-        return sumOfLengths - numberOfBeaconsOnY
+    public func solvePart1(y: Int) -> Int {
+        let coverage = RangeSet(sensors.compactMap { $0.coverage(onRow: y) })
+        let beacons = Set(sensors.map(\.closestBeacon).filter { $0.y == y })
+        return coverage.ranges.sum(of: \.count) - beacons.count
     }
 
-    public func solvePart2(range: ClosedRange<Int>) throws -> Int {
-        let areas = sensorsAndBeacons.map(Coverage.init).sorted(by: \.radius)
-        for area in areas {
-            for position in area.increasingRadius(by: 1).border() {
-                if range.contains(position.x),
-                   range.contains(position.y),
-                   areas.allSatisfy({ !$0.contains(position) }) {
-                    return position.tuningFrequency
+    public func solvePart2(range: ClosedRange<Int>) -> Int {
+        let corner = Position(x: range.lowerBound, y: range.lowerBound)
+        if sensors.allSatisfy({ !$0.covers(corner) }) { return corner.tuningFrequency }
+
+        // The only missing beacon borders a covered tile. It lies one step
+        // beyond the reach of at least one sensor.
+        for sensor in sensors {
+            for side in sensor.justOutsideCoverage {
+                if let beacon = uncoveredPosition(on: side, within: range) {
+                    return beacon.tuningFrequency
                 }
             }
         }
         return 0
     }
 
-    private func combineOverlappingRanges(in ranges: [Range<Int>]) -> [Range<Int>] {
-        let pairs = ranges.enumerated().adjacentPairs()
-        let overlapping = pairs.first { $0.element.overlaps($1.element) }
-        if let (first, second) = overlapping {
-            let index1 = first.offset
-            let index2 = second.offset
-            let lower = Swift.min(first.element.lowerBound, second.element.lowerBound)
-            let upper = Swift.max(first.element.upperBound, second.element.upperBound)
-            let combined = lower..<upper
+    private func uncoveredPosition(on side: PerimeterSide, within range: ClosedRange<Int>) -> Position? {
+        guard range.overlaps(side.xRange), range.overlaps(side.yRange) else { return nil }
 
-            var ranges = ranges
-            ranges.remove(at: index2)
-            ranges.remove(at: index1)
-            ranges.insert(combined, at: index1)
-            return combineOverlappingRanges(in: ranges)
-        }
-        return ranges
+        // A sensor covering both ends of a straight segment covers everything between them.
+        if sensors.contains(where: { $0.covers(side.start) && $0.covers(side.end) }) { return nil }
+        guard let (first, second) = side.halves else { return side.start }
+        return uncoveredPosition(on: first, within: range) ?? uncoveredPosition(on: second, within: range)
     }
 }
 
-private struct Coverage {
-    let center: Position
-    var radius: Int
+private struct Sensor {
+    let position, closestBeacon: Position
+    let radius: Int
 
-    init(center: Position, onePointOnTheBorder borderPoint: Position) {
-        self.center = center
-        self.radius = center.distance(to: borderPoint)
+    init(position: Position, closestBeacon: Position) {
+        self.position = position
+        self.closestBeacon = closestBeacon
+        radius = position.distance(to: closestBeacon)
     }
 
-    func increasingRadius(by value: Int) -> Coverage {
-        var copy = self
-        copy.radius += value
-        return copy
+    func covers(_ point: Position) -> Bool {
+        position.distance(to: point) <= radius
     }
 
-    func contains(_ position: Position) -> Bool {
-        center.distance(to: position) <= radius
+    func coverage(onRow y: Int) -> Range<Int>? {
+        let reach = radius - abs(position.y - y)
+        guard reach >= 0 else { return nil }
+        return (position.x - reach)..<(position.x + reach + 1)
     }
 
-    func border() -> some Sequence<Position> {
-        (-radius...radius).lazy.flatMap { r in
-            [
-                Position(x: center.x + r, y: center.y + radius - abs(r)),
-                Position(x: center.x + r, y: center.y - radius + abs(r))
-            ]
-        }
-    }
-
-    func xCoordinates(onY y: Int) -> Range<Int> {
-        let distance = abs(center.y - y)
-        guard radius > distance else {
-            return 0 ..< 0
-        }
-        let remainder = radius - distance
-        return (center.x - remainder) ..< (center.x + remainder + 1)
+    var justOutsideCoverage: [PerimeterSide] {
+        let distance = radius + 1
+        let north = Position(x: position.x, y: position.y - distance)
+        let east = Position(x: position.x + distance, y: position.y)
+        let south = Position(x: position.x, y: position.y + distance)
+        let west = Position(x: position.x - distance, y: position.y)
+        return [.init(start: north, end: east), .init(start: east, end: south),
+                .init(start: south, end: west), .init(start: west, end: north)]
     }
 }
 
-private struct Position: Hashable, CustomStringConvertible {
-    let x: Int
-    let y: Int
+private struct PerimeterSide {
+    let start, end: Position
 
-    var description: String { "(\(x),\(y))" }
+    var xRange: ClosedRange<Int> { min(start.x, end.x)...max(start.x, end.x) }
+    var yRange: ClosedRange<Int> { min(start.y, end.y)...max(start.y, end.y) }
+
+    var halves: (Self, Self)? {
+        guard start != end else { return nil }
+        let dx = (end.x - start.x).signum()
+        let dy = (end.y - start.y).signum()
+        let half = abs(end.x - start.x) / 2
+        let middle = Position(x: start.x + dx * half, y: start.y + dy * half)
+        let next = Position(x: middle.x + dx, y: middle.y + dy)
+        return (Self(start: start, end: middle), Self(start: next, end: end))
+    }
+}
+
+private struct Position: Hashable {
+    let x, y: Int
 
     func distance(to other: Position) -> Int {
-        abs(other.x - self.x) + abs(other.y - self.y)
+        abs(other.x - x) + abs(other.y - y)
     }
 
     var tuningFrequency: Int { x * 4_000_000 + y }
-}
-
-private struct ParseError: Error {}
-
-extension Range<Int> {
-    var length: Int {
-        upperBound - lowerBound
-    }
 }

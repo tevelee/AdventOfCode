@@ -1,45 +1,51 @@
 import AoC_2021
-import XCTest
+import PuzzleTestSupport
+import Testing
 
-final class Day1: XCTestCase {
-    func test_day1_intro() async throws {
-        let problem = AoC_2021_Day1("""
-        199
-        200
-        208
-        210
-        200
-        207
-        240
-        269
-        260
-        263
-        """)
-        let part1 = try await problem.solvePart1_functional()
-        XCTAssertEqual(part1, 7)
-        let part2 = try await problem.solvePart2_functional()
-        XCTAssertEqual(part2, 5)
+private typealias CurrentPuzzle = AoC_2021_Day1
+
+private struct Day1 {
+    private let example: Input = """
+    199
+    200
+    208
+    210
+    200
+    207
+    240
+    269
+    260
+    263
+    """
+
+    @Test
+    func part1_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart1() == 7)
     }
 
-    func test_day1() async throws {
-        let problem = try AoC_2021_Day1(url(for: "2021_Day01"))
+    @Test
+    func part2_intro() async throws {
+        let problem = CurrentPuzzle(example)
+        #expect(try await problem.solvePart2() == 5)
+    }
 
-        var answer = 1448
-        var result = try await problem.solvePart1_imperative()
-        XCTAssertEqual(result, answer)
-        result = try await problem.solvePart1_functional()
-        XCTAssertEqual(result, answer)
-        result = try await problem.solvePart1_lazy()
-        XCTAssertEqual(result, answer)
-        print("Day1 / Part1 solution: \(answer)")
+    @Test
+    func increasingWindowsWhenSecondDepthExceedsFourth() async throws {
+        let problem = CurrentPuzzle("1\n4\n10\n3")
+        #expect(try await problem.solvePart2_lazy() == 1)
+        #expect(try await problem.solvePart2_imperative() == 1)
+        #expect(try await problem.solvePart2_functional() == 1)
+    }
 
-        answer = 1471
-        result = try await problem.solvePart2_imperative()
-        XCTAssertEqual(result, answer)
-        result = try await problem.solvePart2_functional()
-        XCTAssertEqual(result, answer)
-        result = try await problem.solvePart2_lazy()
-        XCTAssertEqual(result, answer)
-        print("Day1 / Part2 solution: \(answer)")
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1_imperative() == 1448)
+        #expect(try await problem.solvePart1() == 1448)
+        #expect(try await problem.solvePart1_lazy() == 1448)
+        #expect(try await problem.solvePart2_imperative() == 1471)
+        #expect(try await problem.solvePart2() == 1471)
+        #expect(try await problem.solvePart2_lazy() == 1471)
     }
 }

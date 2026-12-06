@@ -2,12 +2,41 @@ import Algorithms
 import AsyncAlgorithms
 
 extension Sequence {
+    /// Returns every element with the greatest score, in encounter order.
+    package func maxima<Score: Comparable>(by score: (Element) throws -> Score) rethrows -> [Element] {
+        try extrema(by: score, preferring: >)
+    }
+
+    /// Returns every element with the least score, in encounter order.
+    package func minima<Score: Comparable>(by score: (Element) throws -> Score) rethrows -> [Element] {
+        try extrema(by: score, preferring: <)
+    }
+
+    private func extrema<Score: Comparable>(
+        by score: (Element) throws -> Score, preferring better: (Score, Score) -> Bool
+    ) rethrows -> [Element] {
+        var iterator = makeIterator()
+        guard let first = iterator.next() else { return [] }
+        var best = try score(first)
+        var matches = [first]
+        while let element = iterator.next() {
+            let value = try score(element)
+            if better(value, best) {
+                best = value
+                matches = [element]
+            } else if value == best {
+                matches.append(element)
+            }
+        }
+        return matches
+    }
+
     @inlinable public func max<T: Comparable>(by property: (Element) throws -> T) rethrows -> Element? {
         try self.max { try property($0) < property($1) }
     }
 
     @inlinable public func maxValue<T: Comparable, E>(of property: (Element) throws(E) -> T) throws(E) -> T? {
-        try self.lazy.map(property).max()
+        try extremeValue(of: property, preferring: >)
     }
 
     @inlinable public func min<T: Comparable>(by property: (Element) throws -> T) rethrows -> Element? {
@@ -15,7 +44,21 @@ extension Sequence {
     }
 
     @inlinable public func minValue<T: Comparable, E>(of property: (Element) throws(E) -> T) throws(E) -> T? {
-        try self.lazy.map(property).min()
+        try extremeValue(of: property, preferring: <)
+    }
+
+    @inlinable internal func extremeValue<Value, E>(
+        of project: (Element) throws(E) -> Value,
+        preferring isBetter: (Value, Value) -> Bool
+    ) throws(E) -> Value? {
+        var iterator = makeIterator()
+        guard let first = iterator.next() else { return nil }
+        var best = try project(first)
+        while let element = iterator.next() {
+            let candidate = try project(element)
+            if isBetter(candidate, best) { best = candidate }
+        }
+        return best
     }
 
     @inlinable public func minAndMax<T: Comparable>(of property: (Element) throws -> T) rethrows -> (min: Element, max: Element)? {
@@ -55,6 +98,13 @@ extension Sequence {
             return element
         }
         return nil
+    }
+}
+
+extension Sequence where Element: Equatable {
+    /// Returns true for an empty sequence or when all elements are equal.
+    @inlinable public func areSame() -> Bool {
+        adjacentPairs().allSatisfy(==)
     }
 }
 

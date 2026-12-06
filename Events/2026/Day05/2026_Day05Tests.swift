@@ -1,9 +1,9 @@
 import AoC_2026
 import PuzzleTestSupport
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2026_Day5
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day5 {
     @Test
@@ -36,22 +36,27 @@ private struct Day5 {
         #expect(problem.solvePart2() == 9999)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day5Live {
-        private let problem: CurrentPuzzle
+    @Test
+    func appendPreservesLeadingZeros() throws {
+        let problem = try CurrentPuzzle("[01]")
+        #expect(problem.solvePart1() == 1 + 101 + 10101)
+    }
 
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
+    @Test
+    func replacementPreservesLeadingZerosOnBothSides() throws {
+        let problem = try CurrentPuzzle("[01] [01->02]")
+        #expect(problem.solvePart1() == 1 + 101 + 10101 + 102)
+    }
 
-        @Test("Day 5 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 26_341)
-        }
+    @Test(arguments: ["[/00]", "[*\(UInt.max)]", "[1->]", "[1]extra"])
+    func rejectsInvalidButtonLabels(_ label: String) {
+        #expect(throws: ParseError.self) { try CurrentPuzzle(.text(label)) }
+    }
 
-        @Test("Day 5 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 40_190_719)
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 26_341)
+        #expect(problem.solvePart2() == 40_190_719)
     }
 }

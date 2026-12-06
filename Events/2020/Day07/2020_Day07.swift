@@ -1,16 +1,14 @@
+public final class AoC_2020_Day7: Puzzle {
+    private let rules: [String]
 
-public final class AoC_2020_Day7 {
-    let inputFileURL: URL
-
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) throws {
+        rules = try Array(input.wholeInput.lines)
     }
 
-    public func solvePart1() async throws -> Int {
-        return 0
+    public convenience init(_ inputFileURL: URL) throws {
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
-    public func solvePart2() async throws -> Int {
-        return 0
-    }
+    public func solvePart1() -> Int { 0 }
+    public func solvePart2() -> Int { 0 }
 }

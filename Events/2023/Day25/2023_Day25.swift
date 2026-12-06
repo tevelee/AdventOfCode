@@ -1,140 +1,41 @@
-import Utils
 import Graphs
+import Utils
 
-public final class AoC_2023_Day25 {
-    private let first: String
-    private let connections: [String: Set<String>]
+public final class AoC_2023_Day25: Puzzle {
+    private var wiring = AdjacencyList()
 
     public init(_ input: Input) throws {
-        var connections: [String: Set<String>] = [:]
-        var first: String = ""
+        var components: [String: OrderedVertexStorage.Vertex] = [:]
+        func component(named name: String) -> OrderedVertexStorage.Vertex {
+            if let component = components[name] { return component }
+            let component = wiring.addVertex()
+            components[name] = component
+            return component
+        }
+
         for line in try input.wholeInput.lines {
-            let (origin, destinationsString) = try line.split(":").elements()
-
-            if connections.isEmpty { first = origin }
-
-            let destinations = Set(destinationsString.words)
-            connections[origin, default: []] += destinations
-            for node in destinations {
-                connections[node, default: []] += origin
+            let (origin, destinations) = try line.split(":").elements()
+            let source = component(named: origin)
+            for name in destinations.words {
+                let destination = component(named: name)
+                guard !wiring.adjacentVertices(of: source).contains(destination) else { continue }
+                wiring.addEdge(from: source, to: destination)
+                wiring.addEdge(from: destination, to: source)
             }
         }
-        (self.first, self.connections) = (first, connections)
     }
 
     public func solve() -> Int {
-        for key in connections.keys.shuffled() {
-            let residualGraph = fordFulkerson(
-                connections: connections,
-                source: first,
-                sink: key
-            ).residualGraph
-            let cutEdges = findCutEdges(connections: connections, residualGraph: residualGraph, source: first)
-            guard cutEdges.count == 3 else { continue }
-            let count = size(of: residualGraph, source: first)
-            return count * (residualGraph.count - count)
+        let components = wiring.vertices()
+        guard let source = components.first else { return 0 }
+
+        // A sink on the other side of the three wires reveals the required partition.
+        for sink in components.dropFirst() {
+            let cut = wiring.maximumFlow(from: source, to: sink, capacity: .uniform(1.0))
+            if cut.flowValue == 3 {
+                return cut.sourceSideVertices.count * cut.sinkSideVertices.count
+            }
         }
         return 0
-    }
-
-    private func fordFulkerson(
-        connections: [String: Set<String>],
-        source: String,
-        sink: String
-    ) -> (maxFlowAndMinCut: Int, residualGraph: [String: Set<String>]) {
-        var graph = connections
-
-        var maxFlow = 0
-        var parentMap: [String: String] = [:]
-
-        while isReachable(sink, from: source, in: graph, parentMap: &parentMap) {
-            var pathFlow = Int.max
-            var s = sink
-            while s != source {
-                guard let pred = parentMap[s] else { continue }
-                pathFlow = min(pathFlow, graph[pred]?.contains(s) ?? false ? 1 : 0)
-                s = pred
-            }
-
-            s = sink
-            while s != source {
-                guard let pred = parentMap[s] else { continue }
-                graph[pred]?.remove(s)
-                graph[s]?.insert(pred)
-                s = pred
-            }
-
-            maxFlow = maxFlow &+ pathFlow
-        }
-
-        return (maxFlow, graph)
-    }
-
-    private func size(of graph: [String: Set<String>], source: String) -> Int {
-        LazyIncidenceGraph(neighbors: { graph[$0] ?? [] })
-        .traverse(from: source, using: .dfs())
-        .vertices.count
-    }
-
-    private func isReachable(
-        _ sink: String,
-        from source: String,
-        in graph: [String: Set<String>],
-        parentMap: inout [String: String]
-    ) -> Bool {
-        var innerParentMap = parentMap
-        innerParentMap[source] = source
-        defer { parentMap = innerParentMap }
-
-        struct Vertex: Hashable {
-            let name: String
-            let previous: String?
-        }
-        
-        let graph = LazyIncidenceGraph(neighbors: { node in
-            graph[node.name]!.map { Vertex(name: $0, previous: node.previous) }
-        })
-        return graph
-        .search(
-            from: Vertex(name: source, previous: nil),
-            using: .bfs()
-        )
-        .map(\.currentVertex)
-        .first { visit in
-            innerParentMap[visit.name] = visit.previous
-            return visit.name == sink
-        } != nil
-    }
-
-    private func findCutEdges(
-        connections: [String: Set<String>],
-        residualGraph: [String: Set<String>],
-        source: String
-    ) -> [(String, String)] {
-        var visited = Set<String>()
-        var stack = [source]
-        visited.insert(source)
-
-        while let u = stack.popLast() {
-            if let neighbors = residualGraph[u] {
-                for v in neighbors {
-                    if !visited.contains(v) {
-                        visited.insert(v)
-                        stack.append(v)
-                    }
-                }
-            }
-        }
-
-        var minCutEdges = [(String, String)]()
-        for (u, neighbors) in connections {
-            for v in neighbors {
-                if visited.contains(u) && !visited.contains(v) {
-                    minCutEdges.append((u, v))
-                }
-            }
-        }
-
-        return minCutEdges
     }
 }

@@ -1,10 +1,10 @@
 import Utils
 
 @MainActor
-public final class AoC_2025_Day2 {
+public final class AoC_2025_Day2: Puzzle {
     private let ranges: [ClosedRange<Int>]
 
-    public init(_ input: Input) throws {
+    public nonisolated init(_ input: Input) throws {
         ranges = try input.wholeInput
             .split(separator: /\,|\n/)
             .map { try $0.split("-").compactMap(Int.init).elements() }
@@ -19,27 +19,20 @@ public final class AoC_2025_Day2 {
 
     public func solvePart2() -> Int {
         solve { number, bound in
-            (2 ... bound.digits.count)
-                .map { repetitions in
-                    Self.nextInvalid(after: number, repetitions: repetitions)
-                }
-                .sorted()
-                .first!
+            let digits = bound.digits.count
+            guard digits >= 2 else { return bound + 1 }
+            return (2...digits).map { repetitions in
+                Self.nextInvalid(after: number, repetitions: repetitions)
+            }.min()!
         }
     }
     
     public func solve(next: @escaping (Int, Int) -> Int) -> Int {
         ranges.sum { range in
-            return AnySequence {
-                var currentValue = range.lowerBound - 1
-                return AnyIterator {
-                    let newValue = next(currentValue, range.upperBound)
-                    defer { currentValue = newValue }
-                    return newValue
-                }
-            }
-            .prefix { $0 <= range.upperBound }
-            .sum()
+            let first = next(range.lowerBound - 1, range.upperBound)
+            return sequence(first: first) { next($0, range.upperBound) }
+                .lazy.prefix { $0 <= range.upperBound }
+                .sum()
         }
     }
     
@@ -49,23 +42,20 @@ public final class AoC_2025_Day2 {
         guard digits.count.isMultiple(of: repetitions) && !digits.allSatisfy({ $0 == 9 }) else {
             return nextInvalid(after: pow10(digits.count), repetitions: repetitions)
         }
-        let tens = pow10(digits.count / repetitions)
-        let segment = number / pow10(digits.count - digits.count / repetitions)
+        let segmentLength = digits.count / repetitions
+        let placeValue = pow10(segmentLength)
+        let segment = number / pow10(digits.count - segmentLength)
 
         func repeating(segment: Int) -> Int {
             var candidate = 0
             for _ in 1 ... repetitions {
-                candidate = candidate * tens + segment
+                candidate = candidate * placeValue + segment
             }
             return candidate
         }
         
         let candidate = repeating(segment: segment)
-        if candidate > number {
-            return candidate
-        } else {
-            return repeating(segment: segment + 1)
-        }
+        return candidate > number ? candidate : repeating(segment: segment + 1)
     }
     
     private static let pow10 = memoize { pow($0, base: 10) }

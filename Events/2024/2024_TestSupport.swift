@@ -1,12 +1,15 @@
+import AoC_2024
 import PuzzleTestSupport
 import Utils
 
-protocol Puzzle {
-    init(_ input: Input) async throws
+extension Puzzle {
+    init(fileID: String = #fileID) throws {
+        try self.init(.live(in: .module, fileID: fileID))
+    }
 }
 
-extension Puzzle {
-    init(fileID: String = #fileID) async throws {
-        try await self.init(.live(in: .module, fileID: fileID))
+extension AoC_2024_Day18 {
+    convenience init(range: ClosedRange<Int>, fileID: String = #fileID) throws {
+        try self.init(.live(in: .module, fileID: fileID), range: range)
     }
 }

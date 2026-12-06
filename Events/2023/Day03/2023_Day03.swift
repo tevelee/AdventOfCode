@@ -1,86 +1,56 @@
-public final class AoC_2023_Day3 {
-    let board: [[Character]]
+import Utils
+
+public final class AoC_2023_Day3: Puzzle {
+    private let partNumbers: [Int]
+    private let numbersByGear: [Position: [Int]]
 
     public init(_ input: Input) throws {
-        board = try input.wholeInput.lines.map { Array($0) }
-    }
+        let schematic: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        var partNumbers: [Int] = []
+        var numbersByGear: [Position: [Int]] = [:]
+        for (row, line) in schematic.enumerated() {
+            var column = 0
+            while column < line.count {
+                guard line[column].isWholeNumber else {
+                    column += 1
+                    continue
+                }
+                let start = column
+                var value = 0
+                while column < line.count, let digit = line[column].wholeNumberValue {
+                    value = 10 * value + digit
+                    column += 1
+                }
 
-    private lazy var numbers: [some Collection<Position>] = board.indices.flatMap { y in
-        board[y].indices
-            .map { x in Position(x: x, y: y) }
-            .split(omittingEmptySubsequences: true) { !board[$0].isWholeNumber }
+                // Inspect the border of the whole number so a gear touching
+                // two of its digits receives that number only once.
+                var hasAdjacentSymbol = false
+                for y in (row - 1...row + 1).clamped(to: 0...schematic.count - 1) {
+                    let columns = (start - 1..<column + 1).clamped(to: schematic[y].indices)
+                    for x in columns {
+                        let tile = schematic[y][x]
+                        let isSymbol = tile != "." && !tile.isWholeNumber
+                        guard isSymbol else { continue }
+                        hasAdjacentSymbol = true
+                        if tile == "*" { numbersByGear[Position(x: x, y: y), default: []].append(value) }
+                    }
+                }
+                if hasAdjacentSymbol { partNumbers.append(value) }
+            }
+        }
+        self.partNumbers = partNumbers
+        self.numbersByGear = numbersByGear
     }
 
     public func solvePart1() -> Int {
-        numbers
-            .filter { neighbors(of: $0).contains(where: isSymbol) }
-            .sum(of: value)
+        partNumbers.sum()
     }
 
     public func solvePart2() -> Int {
-        board.positions
-            .filter { board[$0] == "*" }
-            .compactMap { gearPosition in
-                let positionsAroundGear = neighbors(of: [gearPosition])
-                let numbersAroundGear = numbers.filter(positionsAroundGear.isIntersecting)
-                return if numbersAroundGear.count == 2 {
-                    numbersAroundGear.product(of: value)
-                } else {
-                    nil
-                }
-            }
-            .sum()
-    }
-
-    private func value(of positions: some Collection<Position>) -> Int {
-        positions.compactMap { board[$0].wholeNumberValue }.reduce(0) { $0 * 10 + $1 }
-    }
-
-    private func neighbors(of positions: some Collection<Position>) -> Set<Position> {
-        var result: Set<Position> = []
-        for position in positions {
-            result.formUnion((position.y - 1 ... position.y + 1).flatMap { y in
-                (position.x - 1 ... position.x + 1).map { x in
-                    Position(x: x, y: y)
-                }
-            })
-        }
-        return result.subtracting(positions).filter(isValid)
-    }
-
-    private func isSymbol(at position: Position) -> Bool {
-        let character = board[position]
-        return character != "." && !character.isWholeNumber
-    }
-
-    private func isValid(position: Position) -> Bool {
-        board.indices.contains(position.y) && board[position.y].indices.contains(position.x)
+        numbersByGear.values.filter { $0.count == 2 }.sum { $0[0] * $0[1] }
     }
 }
 
 private struct Position: Hashable {
     let x, y: Int
-}
-
-private extension [[Character]] {
-    subscript(position: Position) -> Character {
-        get {
-            self[position.y][position.x]
-        }
-        set {
-            self[position.y][position.x] = newValue
-        }
-    }
-
-    var positions: [Position] {
-        enumerated().flatMap { row, line in
-            line.indices.map { Position(x: $0, y: row) }
-        }
-    }
-}
-
-private extension Set<Position> {
-    func isIntersecting(with positions: some Collection<Position>) -> Bool {
-        !Set(positions).isDisjoint(with: self)
-    }
 }

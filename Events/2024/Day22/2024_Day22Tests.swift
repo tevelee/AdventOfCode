@@ -3,7 +3,6 @@ import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2024_Day22
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day22 {
     @Test
@@ -14,7 +13,7 @@ private struct Day22 {
         100
         2024
         """)
-        try await #expect(problem.solvePart1() == 37_327_623)
+        #expect(try await problem.solvePart1() == 37_327_623)
     }
 
     @Test
@@ -25,24 +24,25 @@ private struct Day22 {
         3
         2024
         """)
-        try await #expect(problem.solvePart2() == 23)
+        #expect(try await problem.solvePart2() == 23)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day22Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 22 Part 1")
-        func part1() async throws {
-            try await #expect(problem.solvePart1() == 19_927_218_456)
-        }
-        
-        @Test("Day 22 Part 2")
-        func part2() async throws {
-            try await #expect(problem.solvePart2() == 2_189)
-        }
+    @Test
+    func part2_buyersWithTheSameSecret() async throws {
+        let problem = CurrentPuzzle("1\n1")
+        #expect(try await problem.solvePart2() == 18)
+    }
+
+    @Test
+    func part2_firstFourChangesIncludeTheInitialPrice() async throws {
+        let problem = CurrentPuzzle("67\n35")
+        #expect(try await problem.solvePart2() == 18)
+    }
+
+    @Test(.tags(.live))
+    func live() async throws {
+        let problem = try CurrentPuzzle()
+        #expect(try await problem.solvePart1() == 19_927_218_456)
+        #expect(try await problem.solvePart2() == 2_189)
     }
 }

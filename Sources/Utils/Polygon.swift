@@ -13,37 +13,23 @@ import Foundation
 }
 
 @inlinable public func isPointOnBoundary(_ point: (Int, Int), polygon: [(x: Int, y: Int)]) -> Bool {
-    let x = point.0
-    let y = point.1
-
-    for (a, b) in closed(polygon).adjacentPairs() {
+    let (x, y) = point
+    return closed(polygon).adjacentPairs().contains { a, b in
         let cross = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x)
-        if cross == 0 {
-            if min(a.x, b.x) <= x, x <= max(a.x, b.x),
-               min(a.y, b.y) <= y, y <= max(a.y, b.y) {
-                return true
-            }
-        }
+        return cross == 0
+            && (min(a.x, b.x)...max(a.x, b.x)).contains(x)
+            && (min(a.y, b.y)...max(a.y, b.y)).contains(y)
     }
-
-    return false
 }
 
 @usableFromInline func isPointInsideByRayCasting(_ point: (Int, Int), polygon: [(x: Int, y: Int)]) -> Bool {
-    let x = point.0
-    let y = point.1
+    let (x, y) = point
     var inside = false
 
     for (a, b) in closed(polygon).adjacentPairs() {
-        let yi = a.y, yj = b.y
-        let xi = a.x, xj = b.x
-
-        let intersects = ((yi > y) != (yj > y)) &&
-            (Double(x) < (Double(xj - xi) * Double(y - yi)) / Double(yj - yi) + Double(xi))
-
-        if intersects {
-            inside.toggle()
-        }
+        guard (a.y > y) != (b.y > y) else { continue }
+        let crossingX = Double(b.x - a.x) * Double(y - a.y) / Double(b.y - a.y) + Double(a.x)
+        if Double(x) < crossingX { inside.toggle() }
     }
 
     return inside

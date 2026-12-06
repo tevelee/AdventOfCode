@@ -1,13 +1,17 @@
 
-public final class AoC_2021_Day6 {
-    let numbers: [Int]
+public final class AoC_2021_Day6: Puzzle {
+    private let initialTimers: [Int]
+
+    public convenience init(_ input: Input) throws {
+        self.init(try input.wholeInput)
+    }
 
     public convenience init(_ inputFileURL: URL) throws {
-        self.init(try String(contentsOf: inputFileURL, encoding: .utf8))
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
     public init(_ input: String) {
-        numbers = input
+        initialTimers = input
             .trimmingCharacters(in: .newlines)
             .split(separator: ",")
             .map(String.init)
@@ -15,27 +19,22 @@ public final class AoC_2021_Day6 {
     }
 
     public func solvePart1() -> Int {
-        solve(until: 80)
+        population(after: 80)
     }
 
     public func solvePart2() -> Int {
-        solve(until: 256)
+        population(after: 256)
     }
 
-    private func solve(until days: Int) -> Int {
-        var births: [Int: Int] = [:]
-        for number in numbers {
-            for day in stride(from: number, to: days, by: 7) {
-                births[day, default: 0] += 1
-            }
+    private func population(after days: Int) -> Int {
+        var fishByTimer = Array(repeating: 0, count: 9)
+        for timer in initialTimers { fishByTimer[timer] += 1 }
+        // A spawning bucket becomes the newborns' bucket as the timer wheel advances.
+        for day in 0..<days {
+            let spawning = fishByTimer[day % 9]
+            let resetTimerBucket = (day + 7) % 9
+            fishByTimer[resetTimerBucket] += spawning
         }
-        var count = numbers.count
-        for day in 1 ..< days {
-            count += births[day, default: 0]
-            for followingDay in stride(from: day + 9, to: days, by: 7) {
-                births[followingDay, default: 0] += births[day, default: 0]
-            }
-        }
-        return count
+        return fishByTimer.sum()
     }
 }
