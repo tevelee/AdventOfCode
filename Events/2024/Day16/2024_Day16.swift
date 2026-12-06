@@ -28,12 +28,13 @@ public final class AoC_2024_Day16: Puzzle {
 
     private lazy var scores = {
         let graph = LazyIncidenceGraph { [tiles] (reindeer: Reindeer) in
-            reindeer.moves.filter { tiles.contains($0.position) }
+            reindeer.moves(on: tiles)
         }
         let start = Reindeer(position: start, heading: .right)
-        return graph.shortestDistances(from: start, maximumEdgeWeight: Reindeer.turnCost) { edge in
-            edge.source.cost(to: edge.destination)
-        }
+        return graph.shortestDistances(
+            from: start,
+            using: .dijkstra(weight: .init { move, _ in move.source.cost(to: move.destination) })
+        )
     }()
 
     private lazy var bestFinishes = OrderedSet<GridDirection>.orthogonal.compactMap { heading in
@@ -53,12 +54,13 @@ public final class AoC_2024_Day16: Puzzle {
 }
 
 private struct Reindeer: Hashable {
-    static let turnCost = 1_000
+    private static let turnCost = 1_000
     let position: Position
     let heading: GridDirection
 
-    var moves: [Self] {
-        turns + [Self(position: position.moved(heading), heading: heading)]
+    func moves(on tiles: Set<Position>) -> [Self] {
+        let forward = Self(position: position.moved(heading), heading: heading)
+        return tiles.contains(forward.position) ? turns + [forward] : turns
     }
 
     var previousMoves: [Self] {
