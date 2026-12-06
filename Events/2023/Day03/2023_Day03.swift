@@ -29,7 +29,9 @@ public final class AoC_2023_Day3: Puzzle {
                     let columns = (start - 1..<column + 1).clamped(to: schematic[y].indices)
                     for x in columns {
                         let tile = schematic[y][x]
-                        if tile != "." && !tile.isWholeNumber { hasAdjacentSymbol = true }
+                        let isSymbol = tile != "." && !tile.isWholeNumber
+                        guard isSymbol else { continue }
+                        hasAdjacentSymbol = true
                         if tile == "*" { numbersByGear[Position(x: x, y: y), default: []].append(value) }
                     }
                 }
