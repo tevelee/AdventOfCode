@@ -90,8 +90,7 @@ extension AoC_2021_Day18.Node: CustomStringConvertible {
     func split() -> Self? {
         switch self {
         case let .number(value) where value >= 10:
-            .pair(left: .number(Int(floor(Double(value) / 2.0))),
-                  right: .number(Int(ceil(Double(value) / 2.0))))
+            .pair(left: .number(value / 2), right: .number(value - value / 2))
         case .number:
             nil
         case let .pair(left, right):
