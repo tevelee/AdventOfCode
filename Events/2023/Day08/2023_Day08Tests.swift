@@ -66,6 +66,20 @@ private struct Day8 {
         #expect(problem.solvePart2() == 11)
     }
 
+    @Test
+    func ghostsCanMeetMidPassBeforeTheCycle() throws {
+        let problem = try CurrentPuzzle("""
+        LRR
+
+        11A = (11Z, 11A)
+        11Z = (11Z, XXX)
+        22A = (22Z, 22A)
+        22Z = (22Z, XXX)
+        XXX = (XXX, XXX)
+        """)
+        #expect(problem.solvePart2() == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()

@@ -1,3 +1,4 @@
+import Graphs
 import Utils
 
 public final class AoC_2023_Day8: Puzzle {
@@ -59,11 +60,6 @@ public final class AoC_2023_Day8: Puzzle {
         case left = "L", right = "R"
     }
 
-    private struct NavigationState: Hashable {
-        let node: String
-        let instruction: Int
-    }
-
     private struct Visits {
         let arrivals: [Int]
         let cycleStart: Int
@@ -76,26 +72,22 @@ public final class AoC_2023_Day8: Puzzle {
     }
 
     private func visits(from start: String, to isDestination: (String) -> Bool) -> Visits {
-        var node = start
-        var step = 0
-        var firstVisit: [NavigationState: Int] = [:]
         var arrivals: [Int] = []
-        while true {
-            let instruction = step % instructions.count
-            let state = NavigationState(node: node, instruction: instruction)
-            if let cycleStart = firstVisit[state] {
-                let period = step - cycleStart
-                let offsets = arrivals.filter { $0 >= cycleStart }.map { $0 % period }
-                return Visits(arrivals: arrivals, cycleStart: cycleStart, period: period, cycleOffsets: Set(offsets))
+        var step = 0
+        // After a full pass through the instructions, the node alone determines the next pass.
+        let passes = Orbit(from: start) { origin in
+            var node = origin
+            for direction in instructions {
+                if isDestination(node) { arrivals.append(step) }
+                let route = routes[node]!
+                node = direction == .left ? route.left : route.right
+                step += 1
             }
-            firstVisit[state] = step
-            if isDestination(node) { arrivals.append(step) }
-            let route = routes[node]!
-            node = switch instructions[instruction] {
-            case .left: route.left
-            case .right: route.right
-            }
-            step += 1
+            return node
         }
+        let cycleStart = passes.cycleStart * instructions.count
+        let period = passes.period * instructions.count
+        let offsets = arrivals.filter { $0 >= cycleStart }.map { $0 % period }
+        return Visits(arrivals: arrivals, cycleStart: cycleStart, period: period, cycleOffsets: Set(offsets))
     }
 }
