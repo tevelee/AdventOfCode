@@ -86,3 +86,16 @@ private struct IntegerArithmetic {
     #expect(Int(digits: [1, 0, 1, 1], radix: 2) == 11)
     #expect(UInt8(digits: [15, 15], radix: 16) == .max)
 }
+
+@Test func destructuringPreservesOptionalElementsAndChecksArity() throws {
+    let (first, second) = try [nil, 2 as Int?].elements()
+    #expect(first == nil)
+    #expect(second == 2)
+
+    #expect(throws: DestructuringError.notEnoughElements) {
+        let _: (Int, Int, Int) = try [1, 2].elements()
+    }
+    #expect(throws: DestructuringError.tooManyElements) {
+        let _: (Int, Int, Int, Int) = try [1, 2, 3, 4, 5].elements()
+    }
+}
