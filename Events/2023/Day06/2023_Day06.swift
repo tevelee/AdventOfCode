@@ -1,3 +1,4 @@
+private import Algorithms
 import Utils
 
 public final class AoC_2023_Day6: Puzzle {
@@ -36,16 +37,7 @@ private struct Race {
         }
         let halfway = time / 2
         guard beatsRecord(holding: halfway) else { return 0 }
-        var first = 0
-        var last = halfway
-        while first < last {
-            let mid = first + (last - first) / 2
-            if beatsRecord(holding: mid) {
-                last = mid
-            } else {
-                first = mid + 1
-            }
-        }
-        return time - 2 * first + 1
+        let firstWinningHold = (0..<halfway).partitioningIndex(where: beatsRecord)
+        return time - 2 * firstWinningHold + 1
     }
 }
