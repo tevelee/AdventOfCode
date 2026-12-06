@@ -25,7 +25,7 @@ public final class AoC_2021_Day22: Puzzle {
     }
 
     private func reboot(within bounds: Cuboid?) async throws -> Int {
-        var counts: [Cuboid: Int] = [:]
+        var signedCounts: [Cuboid: Int] = [:]
         for try await line in lines {
             let step = try RebootStep(line)
             let region: Cuboid
@@ -38,17 +38,17 @@ public final class AoC_2021_Day22: Puzzle {
 
             // Cancel the contribution of every previous region inside the new one.
             var changes = step.turnsOn ? [region: 1] : [:]
-            for (previous, count) in counts {
+            for (previous, signedCount) in signedCounts {
                 if let overlap = region.intersection(with: previous) {
-                    changes[overlap, default: 0] -= count
+                    changes[overlap, default: 0] -= signedCount
                 }
             }
             for (cuboid, change) in changes {
-                counts[cuboid, default: 0] += change
-                if counts[cuboid] == 0 { counts.removeValue(forKey: cuboid) }
+                signedCounts[cuboid, default: 0] += change
+                if signedCounts[cuboid] == 0 { signedCounts.removeValue(forKey: cuboid) }
             }
         }
-        return counts.sum { $0.key.volume * $0.value }
+        return signedCounts.sum { cuboid, signedCount in cuboid.volume * signedCount }
     }
 
     private struct RebootStep {
