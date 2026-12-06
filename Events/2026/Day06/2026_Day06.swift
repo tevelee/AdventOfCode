@@ -33,8 +33,6 @@ public final class AoC_2026_Day6: Puzzle {
     public func solvePart2(light: Int, references: [Int: SIMD2<Int>]) throws -> String {
         guard let (anchor, position) = references.first else { throw ParseError("Missing reference lights") }
 
-        // For each diagonal, one corner's wire distances equal the projected coordinates
-        // up to a constant. The anchor gives the offset and the other references check it.
         func diagonal(_ project: (SIMD2<Int>) -> Int) throws -> Int {
             let values = distancesFromCorners.compactMap { distances -> Int? in
                 guard let fromAnchor = distances[anchor], let toLight = distances[light] else { return nil }
