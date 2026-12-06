@@ -23,7 +23,7 @@ public final class AoC_2025_Day9: Puzzle {
         var largest = 0
         for (index, first) in redTiles.enumerated() {
             for second in redTiles[(index + 1)...] {
-                let area = (abs(second.x - first.x) + 1) * (abs(second.y - first.y) + 1)
+                let area = first.rectangleArea(to: second)
                 if area > largest && allowed(first, second) { largest = area }
             }
         }
@@ -33,6 +33,10 @@ public final class AoC_2025_Day9: Puzzle {
 
 private struct Tile {
     let x, y: Int
+
+    func rectangleArea(to oppositeCorner: Tile) -> Int {
+        (abs(oppositeCorner.x - x) + 1) * (abs(oppositeCorner.y - y) + 1)
+    }
 }
 
 private struct TheaterFloor {
