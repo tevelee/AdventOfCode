@@ -53,6 +53,19 @@ private struct Day17 {
         #expect(problem.solvePart2() == 71)
     }
 
+    @Test
+    func theStartingBlockCostsNothing() throws {
+        let problem = try CurrentPuzzle("9")
+        #expect(problem.solvePart1() == 0)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func theUltraCrucibleCanFinishOnItsFirstRun() throws {
+        let problem = try CurrentPuzzle("12345")
+        #expect(problem.solvePart2() == 14)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
