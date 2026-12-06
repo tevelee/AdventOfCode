@@ -16,11 +16,11 @@ public final class AoC_2021_Day5: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        try await overlapCount { $0.isHorizontal || $0.isVertical }
+        try await overlapCount(where: \.isHorizontalOrVertical)
     }
 
     public func solvePart2() async throws -> Int {
-        try await overlapCount { $0.isHorizontal || $0.isVertical || $0.isDiagonal }
+        try await overlapCount { $0.isHorizontalOrVertical || $0.isDiagonal }
     }
 
     private func overlapCount(where include: (VentLine) -> Bool) async throws -> Int {
@@ -49,8 +49,7 @@ private struct VentLine {
         end = Point(x: x2, y: y2)
     }
 
-    var isHorizontal: Bool { start.y == end.y }
-    var isVertical: Bool { start.x == end.x }
+    var isHorizontalOrVertical: Bool { start.y == end.y || start.x == end.x }
     var isDiagonal: Bool { abs(end.x - start.x) == abs(end.y - start.y) }
 
     var points: some Sequence<Point> {
