@@ -35,9 +35,3 @@ public final class AoC_2026_Day4: Puzzle {
         }
     }
 }
-
-private extension Sequence where Element: Equatable {
-    func areSame() -> Bool {
-        adjacentPairs().allSatisfy(==)
-    }
-}

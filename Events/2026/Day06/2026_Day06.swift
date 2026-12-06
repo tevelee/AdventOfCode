@@ -44,7 +44,7 @@ public final class AoC_2026_Day6: Puzzle {
                 guard references.allSatisfy({ distances[$0.key] == project($0.value) - offset }) else { return nil }
                 return toLight + offset
             }
-            guard let value = values.first, values.allSatisfy({ $0 == value }) else {
+            guard let value = values.first, values.areSame() else {
                 throw ParseError("Cannot locate light using the reference coordinates")
             }
             return value

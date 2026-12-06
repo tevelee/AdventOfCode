@@ -87,6 +87,13 @@ extension Sequence {
     }
 }
 
+extension Sequence where Element: Equatable {
+    /// Returns true for an empty sequence or when all elements are equal.
+    @inlinable public func areSame() -> Bool {
+        adjacentPairs().allSatisfy(==)
+    }
+}
+
 extension Sequence where Element: Numeric {
     @inlinable public func sum() -> Element {
         sum { $0 }

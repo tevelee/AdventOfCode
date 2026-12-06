@@ -65,3 +65,17 @@ private struct IntegerArithmetic {
     let matches = ["", ".#.#", "#"].coordinates(of: "#")
     #expect(matches.elementsEqual([(1, 1), (3, 1), (0, 2)], by: ==))
 }
+
+@Test func equalityStopsAtTheFirstMismatch() {
+    #expect([Int]().areSame())
+    #expect([7].areSame())
+    #expect([7, 7, 7].areSame())
+
+    var inspected = 0
+    let values = [7, 8, 7].lazy.map { value in
+        inspected += 1
+        return value
+    }
+    #expect(!values.areSame())
+    #expect(inspected == 2)
+}
