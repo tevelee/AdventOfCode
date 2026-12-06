@@ -27,12 +27,12 @@ public final class AoC_2022_Day16: Puzzle {
     public func solvePart2() -> Int {
         let plans = bestPressureByOpenedValves(in: 26).sorted { $0.value > $1.value }
         var best = 0
-        for (index, person) in plans.enumerated() {
-            if person.value * 2 <= best { break }
-            for elephant in plans[index...] {
-                let pressure = person.value + elephant.value
+        for (index, (myValves, myPressure)) in plans.enumerated() {
+            if myPressure * 2 <= best { break }
+            for (elephantValves, elephantPressure) in plans[index...] {
+                let pressure = myPressure + elephantPressure
                 if pressure <= best { break }
-                if person.key.isDisjoint(with: elephant.key) {
+                if myValves.isDisjoint(with: elephantValves) {
                     best = pressure
                     break
                 }
