@@ -1,5 +1,5 @@
 {
-  "originHash" : "a2df37689c6f0ae9dace4eeda70419c049f43a6596c59adfb9d30216d7e9e91a",
+  "originHash" : "b42e4fc56e40cebe1e958c259f5e8e4c1c114339931ad6e10625f72f357d056f",
   "pins" : [
     {
       "identity" : "benchmark",
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tevelee/swift-graphs.git",
       "state" : {
-        "revision" : "de62bcaefef39e3530173282223d7e298ef99823",
-        "version" : "0.6.1"
+        "revision" : "e29c5181a6fbcb038f460cc833eedade8b9c014b",
+        "version" : "0.6.2"
       }
     },
     {
