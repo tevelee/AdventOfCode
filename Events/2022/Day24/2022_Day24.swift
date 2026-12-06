@@ -17,7 +17,6 @@ public final class AoC_2022_Day24: Puzzle {
 
         let stride = first.count
         let cells = map.count * stride
-        let width = stride - 2, height = map.count - 2
         entrance = start
         exit = (map.count - 1) * stride + finish
         let grid = GridGraph(width: stride, height: map.count).filterVertices { map[$0.y][$0.x] != "#" }
@@ -31,6 +30,13 @@ public final class AoC_2022_Day24: Puzzle {
         }
         self.moves = moves
 
+        (horizontalWinds, verticalWinds) = Self.forecastBlizzards(in: map, rowLength: stride)
+        period = lowestCommonMultiple(horizontalWinds.count, verticalWinds.count)
+    }
+
+    private static func forecastBlizzards(in map: [[Character]], rowLength: Int) -> (horizontal: [[Bool]], vertical: [[Bool]]) {
+        let width = rowLength - 2, height = map.count - 2
+        let cells = map.count * rowLength
         // Horizontal winds repeat after one valley width, vertical winds after one height.
         var horizontal = Array(repeating: Array(repeating: false, count: cells), count: width)
         var vertical = Array(repeating: Array(repeating: false, count: cells), count: height)
@@ -41,21 +47,19 @@ public final class AoC_2022_Day24: Puzzle {
                     let direction = map[y][x] == ">" ? 1 : -1
                     for time in 0..<width {
                         let column = 1 + nonNegativeModulo(of: x - 1 + direction * time, by: width)
-                        horizontal[time][y * stride + column] = true
+                        horizontal[time][y * rowLength + column] = true
                     }
                 case "^", "v":
                     let direction = map[y][x] == "v" ? 1 : -1
                     for time in 0..<height {
                         let row = 1 + nonNegativeModulo(of: y - 1 + direction * time, by: height)
-                        vertical[time][row * stride + x] = true
+                        vertical[time][row * rowLength + x] = true
                     }
                 default: break
                 }
             }
         }
-        horizontalWinds = horizontal
-        verticalWinds = vertical
-        period = lowestCommonMultiple(width, height)
+        return (horizontal, vertical)
     }
 
     private lazy var firstArrival = arrivalTime(from: entrance, to: exit, departingAt: 0)
