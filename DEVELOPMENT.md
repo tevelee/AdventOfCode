@@ -24,6 +24,8 @@ AOC_TRACE=1 swift test -c release --filter 'AoC_2022_Tests.Day22/part2_intro'
 
 For a concise Swift Testing summary with assertion failures, run `swift test -q -c release --disable-xctest`. All current suites use Swift Testing.
 
+Run the benchmark suite in Xcode by selecting **Benchmarks → My Mac** and pressing **⌘R**, or run `swift package benchmark` in Terminal. The [benchmark guide](Benchmarks/README.md) shows how to filter by day and compare baselines.
+
 ## Fetch puzzles
 
 Run this from the package root to fetch the available statements and missing live inputs for a year.

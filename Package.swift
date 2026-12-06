@@ -98,8 +98,18 @@ let package = Package(
              .upToNextMinor(from: "0.8.0"),
              traits: [.defaults, "GridGraph", "Optimization", "Advanced"]
          ),
+         .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.40.0"),
     ],
     targets: eventTargets + [
+        .executableTarget(
+            name: "Puzzles",
+            dependencies: [
+                .product(name: "Benchmark", package: "benchmark"),
+                "Utils", "AoC-2020", "AoC-2021", "AoC-2022", "AoC-2023", "AoC-2024", "AoC-2025", "AoC-2026",
+            ],
+            path: "Benchmarks/Puzzles",
+            plugins: [.plugin(name: "BenchmarkPlugin", package: "benchmark")]
+        ),
         .target(
             name: "Utils",
             dependencies: [
@@ -131,5 +141,6 @@ let package = Package(
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(name: "FetchEventsTests", dependencies: ["FetchEvents"]),
+        .executableTarget(name: "RunBenchmarks"),
     ]
 )
