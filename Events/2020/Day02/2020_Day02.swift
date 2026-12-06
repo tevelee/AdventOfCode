@@ -1,60 +1,54 @@
 import Utils
-import RegexBuilder
 
-public final class AoC_2020_Day2 {
-    let inputFileURL: URL
+public final class AoC_2020_Day2: Puzzle {
+    private let input: Input
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) {
+        self.input = input
+    }
+
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
+    }
+
+    private var entries: some AsyncSequence<PasswordEntry, any Error> {
+        input.lines.map(PasswordEntry.init)
     }
 
     public func solvePart1() async throws -> Int {
-        var result = 0
-        for try await line in inputFileURL.lines {
-            let (min, max, character, input) = try parse(line: line)
-            let count = input.filter { $0 == character }.count
-            if (min...max).contains(count) {
-                result += 1
-            }
-        }
-        return result
+        try await entries.count(where: \.matchesOccurrencePolicy)
     }
 
     public func solvePart2() async throws -> Int {
-        var result = 0
-        for try await line in inputFileURL.lines {
-            let (minFrom1, maxFrom1, character, input) = try parse(line: line)
-            let min = minFrom1 - 1
-            let max = maxFrom1 - 1
-            if (input[relativeIndex: min] == character && input[relativeIndex: max] != character)
-                || (input[relativeIndex: min] != character && input[relativeIndex: max] == character) {
-                result += 1
-            }
+        try await entries.count(where: \.matchesPositionPolicy)
+    }
+}
+
+private struct PasswordEntry {
+    let first, second: Int
+    let letter: Character
+    let password: Substring
+
+    init(_ line: String) throws(ParseError) {
+        guard let match = line.wholeMatch(of: /(?<first>[+-]?\d+)-(?<second>[+-]?\d+) (?<letter>\w): (?<password>.*)/),
+              let first = Int(match.first), let second = Int(match.second), let letter = match.letter.first else {
+            throw ParseError("Invalid password policy")
         }
-        return result
+        self.first = first
+        self.second = second
+        self.letter = letter
+        self.password = match.password
     }
 
-    private struct ParsingError: Error {}
+    var matchesOccurrencePolicy: Bool {
+        let occurrences = password.count { $0 == letter }
+        return first <= occurrences && occurrences <= second
+    }
 
-    private func parse(line: String) throws -> (min: Int, max: Int, character: Character, input: Substring) {
-        let regex = Regex {
-            Capture(.integer)
-            "-"
-            Capture(.integer)
-            " "
-            TryCapture {
-                One(.word)
-            } transform: {
-                $0.first
-            }
-            ": "
-            Capture {
-                ZeroOrMore(.any)
-            }
+    var matchesPositionPolicy: Bool {
+        func matches(at position: Int) -> Bool {
+            position > 0 && password[relativeIndex: position - 1] == letter
         }
-        guard let values = line.wholeMatch(of: regex)?.output else {
-            throw ParsingError()
-        }
-        return (values.1, values.2, values.3, values.4)
+        return matches(at: first) != matches(at: second)
     }
 }

@@ -1,27 +1,26 @@
 
-public final class AoC_2020_Day6 {
-    let inputFileURL: URL
+public final class AoC_2020_Day6: Puzzle {
+    let groups: [[Set<Character>]]
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public init(_ input: Input) throws {
+        groups = try input.wholeInput.paragraphs.map { group in
+            group.map(Set.init)
+        }
     }
 
-    public func solvePart1() async throws -> Int {
-        try String(contentsOf: inputFileURL, encoding: .utf8)
-            .paragraphs
-            .sum { group in
-                Set(group.flatMap(Array.init)).count
-            }
+    public convenience init(_ inputFileURL: URL) throws {
+        try self.init(.contentsOfFile(inputFileURL))
     }
 
-    public func solvePart2() async throws -> Int {
-        try String(contentsOf: inputFileURL, encoding: .utf8)
-            .paragraphs
-            .sum { group in
-                let sets = group.map(Array.init).map(Set.init)
-                return sets.reduce(into: sets[0]) { result, item in
-                    result.formIntersection(item)
-                }.count
-            }
+    public func solvePart1() -> Int {
+        groups.sum { group in
+            group.reduce { $0.union($1) }?.count ?? 0
+        }
+    }
+
+    public func solvePart2() -> Int {
+        groups.sum { group in
+            group.reduce { $0.intersection($1) }?.count ?? 0
+        }
     }
 }

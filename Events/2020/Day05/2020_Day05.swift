@@ -1,49 +1,39 @@
+public final class AoC_2020_Day5: Puzzle {
+    let input: Input
 
-public final class AoC_2020_Day5 {
-    let inputFileURL: URL
+    public init(_ input: Input) {
+        self.input = input
+    }
 
-    public init(_ inputFileURL: URL) {
-        self.inputFileURL = inputFileURL
+    public convenience init(_ inputFileURL: URL) {
+        self.init(.contentsOfFile(inputFileURL))
     }
 
     public func solvePart1() async throws -> Int {
-        var highest = 0
-        for try await seatID in seats().map({ $0.row * 8 + $0.column }) {
-            if seatID > highest {
-                highest = seatID
-            }
-        }
-        return highest
+        try await seats().map(Self.seatID).max() ?? 0
     }
 
     public func solvePart2() async throws -> Int {
-        let seats = try await seats().collect().map { $0.row * 8 + $0.column }.sorted()
-        for (one, two) in seats.adjacentPairs() {
-            if two - one > 1 {
-                return one + 1
-            }
+        let occupied = try await seats().collect().map(Self.seatID).sorted()
+        for (lower, upper) in occupied.adjacentPairs() where upper - lower == 2 {
+            return lower + 1
         }
         return 0
     }
 
-    public func seats() -> AsyncMapSequence<AsyncLineSequence<URL.AsyncBytes>, (row: Int, column: Int)> {
-        inputFileURL.lines.map { line -> (row: Int, column: Int) in
-            let index = (line.index(line.startIndex, offsetBy: 6))
-            let rowSelector = line[...index]
-            let row = Self.select(rowSelector, lower: "F", upper: "B")
-            let columnSelector = line[index...].dropFirst(1)
-            let column = Self.select(columnSelector, lower: "L", upper: "R")
+    private static func seatID(of seat: (row: Int, column: Int)) -> Int {
+        seat.row * 8 + seat.column
+    }
+
+    public func seats() -> some AsyncSequence<(row: Int, column: Int), any Error> {
+        input.lines.map { line -> (row: Int, column: Int) in
+            let row = Self.partition(line.prefix(7), upperHalf: "B")
+            let column = Self.partition(line.dropFirst(7), upperHalf: "R")
             return (row, column)
         }
     }
 
-    private static func select(_ rowSelector: Substring, lower: Character, upper: Character) -> Int {
-        let bound = pow(rowSelector.count) - 1
-        var range = 0 ... bound
-        for character in rowSelector {
-            let half = range.lowerBound + Int((range.upperBound - range.lowerBound) / 2)
-            range = character == lower ? range.lowerBound ... half : half ... range.upperBound
-        }
-        return range.upperBound
+    private static func partition(_ directions: Substring, upperHalf: Character) -> Int {
+        Int(digits: directions.lazy.map { $0 == upperHalf ? 1 : 0 }, radix: 2)
     }
 }
