@@ -20,6 +20,6 @@ extension ClosedRange<Int> {
     }
 
     @inlinable public func intersects(with other: Self) -> Bool {
-        contains(other.lowerBound) || contains(other.upperBound)
+        overlaps(other)
     }
 }
