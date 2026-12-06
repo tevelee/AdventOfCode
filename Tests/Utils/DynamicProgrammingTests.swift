@@ -1,3 +1,4 @@
+import Graphs
 import Testing
 import Utils
 
@@ -15,7 +16,7 @@ private struct DynamicProgrammingTests {
         #expect(visits == ["top": 1, "left": 1, "right": 1, "base": 1])
 
         visits.removeAll()
-        let pathsByState = tabulatedValues(in: ["base", "right", "left", "top"], defaultValue: 0, paths)
+        let pathsByState = DictionaryPropertyMap(defaultValue: 0).tabulating(["base", "right", "left", "top"], paths)
         #expect(pathsByState["top"] == 2)
         #expect(pathsByState["missing"] == 0)
         #expect(visits == ["top": 1, "left": 1, "right": 1, "base": 1])
