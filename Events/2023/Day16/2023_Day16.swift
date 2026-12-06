@@ -15,14 +15,14 @@ public final class AoC_2023_Day16: Puzzle {
         var exits: [BeamExits] = []
         for (row, line) in tiles.enumerated() {
             for (column, tile) in line.enumerated() {
-                func nextState(heading: Heading) -> Int? {
+                func nextBeam(heading: Heading) -> Beam? {
                     let x = column + heading.dx, y = row + heading.dy
                     guard (0..<width).contains(x), tiles.indices.contains(y) else { return nil }
-                    return heading.state(at: y * width + x)
+                    return Beam(at: y * width + x, heading: heading)
                 }
                 for heading in Heading.allCases {
                     let (first, second) = heading.leaving(tile)
-                    exits.append(BeamExits(first: nextState(heading: first), second: second.flatMap(nextState)))
+                    exits.append(BeamExits(first: nextBeam(heading: first), second: second.flatMap(nextBeam)))
                 }
             }
         }
@@ -30,53 +30,57 @@ public final class AoC_2023_Day16: Puzzle {
     }
 
     public func solvePart1() -> Int {
-        energizedTiles(from: Heading.right.state(at: 0))
+        energizedTiles(from: Beam(at: 0, heading: .right))
     }
 
     public func solvePart2() -> Int {
         var largest = 0
         for column in 0..<width {
-            largest = max(largest, energizedTiles(from: Heading.down.state(at: column)))
-            largest = max(largest, energizedTiles(from: Heading.up.state(at: (height - 1) * width + column)))
+            largest = max(largest, energizedTiles(from: Beam(at: column, heading: .down)))
+            largest = max(largest, energizedTiles(from: Beam(at: (height - 1) * width + column, heading: .up)))
         }
         for row in 0..<height {
-            largest = max(largest, energizedTiles(from: Heading.right.state(at: row * width)))
-            largest = max(largest, energizedTiles(from: Heading.left.state(at: row * width + width - 1)))
+            largest = max(largest, energizedTiles(from: Beam(at: row * width, heading: .right)))
+            largest = max(largest, energizedTiles(from: Beam(at: row * width + width - 1, heading: .left)))
         }
         return largest
     }
 
-    private func energizedTiles(from entry: Int) -> Int {
+    private func energizedTiles(from entry: Beam) -> Int {
         var visited = Array(repeating: false, count: exits.count)
         var energized = Array(repeating: false, count: width * height)
         var count = 0
         var pending = [entry]
         while let beam = pending.popLast() {
-            guard !visited[beam] else { continue }
-            visited[beam] = true
-            let tile = beam / Heading.count
-            if !energized[tile] {
-                energized[tile] = true
+            guard !visited[beam.index] else { continue }
+            visited[beam.index] = true
+            if !energized[beam.tile] {
+                energized[beam.tile] = true
                 count += 1
             }
-            if let first = exits[beam].first { pending.append(first) }
-            if let second = exits[beam].second { pending.append(second) }
+            if let first = exits[beam.index].first { pending.append(first) }
+            if let second = exits[beam.index].second { pending.append(second) }
         }
         return count
     }
 }
 
+private struct Beam {
+    let index: Int
+    var tile: Int { index / Heading.count }
+
+    init(at tile: Int, heading: Heading) {
+        index = tile * Heading.count + heading.rawValue
+    }
+}
+
 private struct BeamExits {
-    let first, second: Int?
+    let first, second: Beam?
 }
 
 private enum Heading: Int, CaseIterable {
     case up, down, left, right
     static let count = Self.allCases.count
-
-    func state(at tile: Int) -> Int {
-        tile * Self.count + rawValue
-    }
 
     var dx: Int { self == .left ? -1 : self == .right ? 1 : 0 }
     var dy: Int { self == .up ? -1 : self == .down ? 1 : 0 }
