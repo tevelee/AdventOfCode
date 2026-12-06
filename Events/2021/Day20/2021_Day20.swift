@@ -1,7 +1,7 @@
 public final class AoC_2021_Day20: Puzzle {
     private let enhancement: [Int]
     private let inputImage: Image
-    private lazy var imageAfterTwoSteps = inputImage.enhanced(using: enhancement).enhanced(using: enhancement)
+    private lazy var imageAfterTwoSteps = inputImage.enhanced(using: enhancement, times: 2)
 
     public convenience init(_ input: Input) throws {
         self.init(try input.wholeInput)
@@ -23,11 +23,7 @@ public final class AoC_2021_Day20: Puzzle {
     }
 
     public func solvePart2() -> Int {
-        var image = imageAfterTwoSteps
-        for _ in 2..<50 {
-            image = image.enhanced(using: enhancement)
-        }
-        return image.litPixelCount
+        imageAfterTwoSteps.enhanced(using: enhancement, times: 50 - 2).litPixelCount
     }
 
     private struct Image {
@@ -38,7 +34,11 @@ public final class AoC_2021_Day20: Puzzle {
             pixels.sum { $0.sum() }
         }
 
-        func enhanced(using algorithm: [Int]) -> Image {
+        func enhanced(using algorithm: [Int], times steps: Int) -> Image {
+            iterate(from: self, times: steps) { $0.enhanced(using: algorithm) }
+        }
+
+        private func enhanced(using algorithm: [Int]) -> Image {
             let width = pixels[0].count + 2
             let backgroundRow = Array(repeating: background * 7, count: width)
             var top = backgroundRow
