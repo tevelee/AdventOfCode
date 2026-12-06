@@ -1,8 +1,8 @@
 import AoC_2024
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2024_Day17
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day17 {
     @Test
@@ -29,21 +29,22 @@ private struct Day17 {
         #expect(problem.solvePart2() == 117_440)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day17Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 17 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == "6,4,6,0,4,5,7,2,7")
-        }
-        
-        @Test("Day 17 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 164_541_160_582_845)
-        }
+    @Test
+    func jumpUsesTheRawProgramOffset() throws {
+        let problem = try CurrentPuzzle("""
+        Register A: 1
+        Register B: 0
+        Register C: 0
+
+        Program: 3,4,5,0,5,1
+        """)
+        #expect(problem.solvePart1() == "1")
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == "6,4,6,0,4,5,7,2,7")
+        #expect(problem.solvePart2() == 164_541_160_582_845)
     }
 }

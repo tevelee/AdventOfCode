@@ -1,45 +1,34 @@
 import AoC_2025
+import PuzzleTestSupport
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2025_Day6
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day6 {
-    private let problem: CurrentPuzzle
-    init() throws {
-        problem = try CurrentPuzzle("""
-        123 328  51 64 
-         45 64  387 23 
-          6 98  215 314
-        *   +   *   +  
-        """)
-    }
+    private let example: Input = """
+    123 328  51 64\u{20}
+     45 64  387 23\u{20}
+      6 98  215 314
+    *   +   *   +\u{20}\u{20}
+    """
 
     @Test
-    func part1_intro() {
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 4_277_556)
     }
 
     @Test
-    func part2_intro() {
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 3_263_827)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day6Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 6 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 5_361_735_137_219)
-        }
-        
-        @Test("Day 6 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 11_744_693_538_946)
-        }
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 5_361_735_137_219)
+        #expect(problem.solvePart2() == 11_744_693_538_946)
     }
 }

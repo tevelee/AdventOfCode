@@ -1,12 +1,12 @@
 import AoC_2024
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2024_Day21
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day21 {
     @Test
-    func intro() throws {
+    func part1_intro() throws {
         let problem = try CurrentPuzzle("""
         029A
         980A
@@ -17,21 +17,29 @@ private struct Day21 {
         #expect(problem.solvePart1() == 126_384)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day21Live: @unchecked Sendable {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
+    @Test
+    func robotChainForTheFirstDoorCode() throws {
+        let problem = try CurrentPuzzle("029A")
+        #expect(problem.solve(robots: 0) == 12 * 29)
+        #expect(problem.solve(robots: 1) == 28 * 29)
+        #expect(problem.solve(robots: 2) == 68 * 29)
+    }
+
+    @Test
+    func solvingReleasesThePuzzle() throws {
+        weak var retained: CurrentPuzzle?
+        do {
+            let problem = try CurrentPuzzle("029A")
+            _ = problem.solvePart2()
+            retained = problem
         }
-        
-        @Test("Day 21 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 157_892)
-        }
-        
-        @Test("Day 21 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 197_015_606_336_332)
-        }
+        #expect(retained == nil)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 157_892)
+        #expect(problem.solvePart2() == 197_015_606_336_332)
     }
 }

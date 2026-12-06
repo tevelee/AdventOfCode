@@ -1,19 +1,30 @@
 import AoC_2026
+import PuzzleTestSupport
 import Testing
+import Utils
 
 private typealias CurrentPuzzle = AoC_2026_Day3
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day3 {
+    private let firstExample: Input = """
+    #...#
+    .....
+    .....
+    .....
+    #...#
+    """
+
+    private let fourthExample: Input = """
+    #.###
+    .##.#
+    ##.##
+    .#.#.
+    .##.#
+    """
+
     @Test
     func part1_intro1() throws {
-        let problem = try CurrentPuzzle("""
-        #...#
-        .....
-        .....
-        .....
-        #...#
-        """)
+        let problem = try CurrentPuzzle(firstExample)
         #expect(problem.solvePart1() == 1)
     }
 
@@ -43,13 +54,7 @@ private struct Day3 {
 
     @Test
     func part1_intro4() throws {
-        let problem = try CurrentPuzzle("""
-        #.###
-        .##.#
-        ##.##
-        .#.#.
-        .##.#
-        """)
+        let problem = try CurrentPuzzle(fourthExample)
         #expect(problem.solvePart1() == 1)
     }
 
@@ -128,13 +133,7 @@ private struct Day3 {
 
     @Test
     func part2_intro1() throws {
-        let problem = try CurrentPuzzle("""
-        #...#
-        .....
-        .....
-        .....
-        #...#
-        """)
+        let problem = try CurrentPuzzle(firstExample)
         #expect(problem.solvePart2() == 1)
     }
 
@@ -206,13 +205,7 @@ private struct Day3 {
 
     @Test
     func part2_intro7() throws {
-        let problem = try CurrentPuzzle("""
-        #.###
-        .##.#
-        ##.##
-        .#.#.
-        .##.#
-        """)
+        let problem = try CurrentPuzzle(fourthExample)
         #expect(problem.solvePart2() == 5)
     }
 
@@ -230,21 +223,16 @@ private struct Day3 {
         #expect(problem.solvePart2() == 196)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day3Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
-        }
-        
-        @Test("Day 3 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 413)
-        }
-        
-        @Test("Day 3 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 2467)
-        }
+    @Test
+    func part1_singleMarkedCorner() throws {
+        let problem = try CurrentPuzzle("#")
+        #expect(problem.solvePart1() == 0)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 413)
+        #expect(problem.solvePart2() == 2467)
     }
 }

@@ -1,8 +1,8 @@
 import AoC_2025
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2025_Day11
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day11 {
     @Test
@@ -42,21 +42,51 @@ private struct Day11 {
         #expect(problem.solvePart2() == 2)
     }
 
-    @Suite(.tags(.live), .serialized)
-    struct Day11Live {
-        private let problem: CurrentPuzzle
-        init() async throws {
-            problem = try await CurrentPuzzle()
+    @Test
+    func pathsCanVisitTheDACBeforeTheFFT() throws {
+        let problem = try CurrentPuzzle("""
+        svr: left right out
+        left: dac
+        right: dac
+        dac: fft out
+        fft: out
+        """)
+        #expect(problem.solvePart2() == 2)
+    }
+
+    @Test
+    func separateBranchesCannotVisitBothDevices() throws {
+        let problem = try CurrentPuzzle("""
+        svr: fft dac
+        fft: out
+        dac: out
+        """)
+        #expect(problem.solvePart2() == 0)
+    }
+
+    @Test
+    func longChainHasOneRoute() throws {
+        let links = (1..<4_000).map { "node\($0): node\($0 + 1)" }
+        let wiring = (["you: node1"] + links + ["node4000: out"]).joined(separator: "\n")
+        let problem = try CurrentPuzzle(.text(wiring))
+        #expect(problem.solvePart1() == 1)
+    }
+
+    @Test
+    func releasesPuzzleAfterSolving() throws {
+        weak var solved: CurrentPuzzle?
+        do {
+            let problem = try CurrentPuzzle("you: out")
+            #expect(problem.solvePart1() == 1)
+            solved = problem
         }
-        
-        @Test("Day 11 Part 1")
-        func part1() {
-            #expect(problem.solvePart1() == 571)
-        }
-        
-        @Test("Day 11 Part 2")
-        func part2() {
-            #expect(problem.solvePart2() == 511_378_159_390_560)
-        }
+        #expect(solved == nil)
+    }
+
+    @Test(.tags(.live))
+    func live() throws {
+        let problem = try CurrentPuzzle()
+        #expect(problem.solvePart1() == 571)
+        #expect(problem.solvePart2() == 511_378_159_390_560)
     }
 }

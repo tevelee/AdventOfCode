@@ -1,26 +1,42 @@
 import AoC_2023
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2023_Day16
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day16 {
+    private let example: Input = #"""
+    .|...\....
+    |.-.\.....
+    .....|-...
+    ........|.
+    ..........
+    .........\
+    ..../.\\..
+    .-.-/..|..
+    .|....-|.\
+    ..//.|....
+    """#
+
     @Test
-    func intro() throws {
-        let problem = try CurrentPuzzle(#"""
-        .|...\....
-        |.-.\.....
-        .....|-...
-        ........|.
-        ..........
-        .........\
-        ..../.\\..
-        .-.-/..|..
-        .|....-|.\
-        ..//.|....
-        """#)
+    func part1_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart1() == 46)
+    }
+
+    @Test
+    func part2_intro() throws {
+        let problem = try CurrentPuzzle(example)
         #expect(problem.solvePart2() == 51)
+    }
+
+    @Test
+    func part1_mirrorAtEntry() throws {
+        let problem = try CurrentPuzzle("""
+        /.
+        ..
+        """)
+        #expect(problem.solvePart1() == 1)
     }
 
     @Test(.tags(.live))

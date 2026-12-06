@@ -1,8 +1,8 @@
 import AoC_2023
+import PuzzleTestSupport
 import Testing
 
 private typealias CurrentPuzzle = AoC_2023_Day1
-extension CurrentPuzzle: Puzzle {}
 
 private struct Day1 {
     @Test
@@ -28,6 +28,18 @@ private struct Day1 {
         7pqrstsixteen
         """)
         #expect(try await problem.solvePart2() == 281)
+    }
+
+    @Test
+    func part1_leadingAndTrailingZero() async throws {
+        let problem = CurrentPuzzle("0a1\n9a0")
+        #expect(try await problem.solvePart1() == 1 + 90)
+    }
+
+    @Test
+    func part2_overlappingWords() async throws {
+        let problem = CurrentPuzzle("twone\noneight")
+        #expect(try await problem.solvePart2() == 21 + 18)
     }
 
     @Test(.tags(.live))
