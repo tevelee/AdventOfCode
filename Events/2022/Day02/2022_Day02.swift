@@ -6,45 +6,25 @@ public final class AoC_2022_Day2: Puzzle {
     }
 
     public func solvePart1() async throws -> Int {
-        try await entries()
-            .compactMap { first, second -> (opponentsMove: Move, myMove: Move)? in
-                guard let opponentsMove = Move(opponentsMove: first),
-                      let myMove = Move(myMove: second) else {
-                    return nil
-                }
-                return (opponentsMove, myMove)
-            }
-            .sum { opponentsMove, myMove in
-                myMove.score(against: opponentsMove)
-            }
+        try await entries.sum { opponent, symbol in
+            Move(myMove: symbol)?.score(against: opponent) ?? 0
+        }
     }
 
     public func solvePart2() async throws -> Int {
-        try await entries()
-            .compactMap { first, second -> (move: Move, outcome: Outcome)? in
-                guard let opponentsMove = Move(opponentsMove: first),
-                      let outcome = Outcome(second) else {
-                    return nil
-                }
-                return (opponentsMove, outcome)
-            }
-            .sum { opponentsMove, outcome in
-                let myMove = opponentsMove.move(for: outcome)
-                return myMove.score(against: opponentsMove)
-            }
+        try await entries.sum { opponent, symbol in
+            guard let outcome = Outcome(symbol) else { return 0 }
+            return opponent.move(for: outcome).score(against: opponent)
+        }
     }
 
-    private func entries() -> AnyAsyncSequence<(Character, Character)> {
-        input.lines
-            .compactMap { line in
-                guard let components = line.wholeMatch(of: /(\w) (\w)/)?.output,
-                      let firstSymbol = components.1.first,
-                      let secondSymbol = components.2.first else {
-                    return nil
-                }
-                return (firstSymbol, secondSymbol)
-            }
-            .eraseToAnyAsyncSequence()
+    private var entries: some AsyncSequence<(Move, Character), any Error> {
+        input.lines.compactMap { line in
+            guard let match = line.wholeMatch(of: /(\w) (\w)/),
+                  let opponent = match.1.first.flatMap(Move.init(opponentsMove:)),
+                  let symbol = match.2.first else { return nil }
+            return (opponent, symbol)
+        }
     }
 }
 
