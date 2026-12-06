@@ -24,20 +24,14 @@ public final class AoC_2024_Day14: Puzzle {
     }
 
     public func solvePart2(width: Int, height: Int) -> Int {
-        let frameWidth = 31, frameHeight = 33
-        guard width >= frameWidth, height >= frameHeight else { return 0 }
-        let rows = alignmentSchedule(on: \.y, period: height, minimumRobots: frameWidth)
-        let columns = alignmentSchedule(on: \.x, period: width, minimumRobots: frameHeight)
+        let frame = TreeFrame(width: 31, height: 33)
+        guard width >= frame.width, height >= frame.height else { return 0 }
+        let rows = alignmentSchedule(on: \.y, period: height, minimumRobots: frame.width)
+        let columns = alignmentSchedule(on: \.x, period: width, minimumRobots: frame.height)
         let candidates = rows.intersection(columns)
         return candidates.events(in: 0..<candidates.period).first { time in
             let occupied = Set(robots.map { $0.position(after: time, width: width, height: height) })
-            return occupied.contains { corner in
-                let bottom = corner.y + frameHeight - 1
-                let right = corner.x + frameWidth - 1
-                return right < width && bottom < height
-                    && (corner.x...right).allSatisfy { occupied.contains(SIMD2($0, corner.y)) && occupied.contains(SIMD2($0, bottom)) }
-                    && (corner.y...bottom).allSatisfy { occupied.contains(SIMD2(corner.x, $0)) && occupied.contains(SIMD2(right, $0)) }
-            }
+            return frame.isPresent(in: occupied, fieldWidth: width, fieldHeight: height)
         } ?? 0
     }
 
@@ -53,6 +47,24 @@ public final class AoC_2024_Day14: Puzzle {
             return false
         }
         return EventSchedule(hits: phases, period: period)
+    }
+}
+
+private struct TreeFrame {
+    let width, height: Int
+
+    func isPresent(in occupied: Set<SIMD2<Int>>, fieldWidth: Int, fieldHeight: Int) -> Bool {
+        occupied.contains { topLeft in
+            let right = topLeft.x + width - 1
+            let bottom = topLeft.y + height - 1
+            guard right < fieldWidth, bottom < fieldHeight else { return false }
+            let horizontalEdges = (topLeft.x...right).allSatisfy { x in
+                occupied.contains(SIMD2(x, topLeft.y)) && occupied.contains(SIMD2(x, bottom))
+            }
+            return horizontalEdges && (topLeft.y...bottom).allSatisfy { y in
+                occupied.contains(SIMD2(topLeft.x, y)) && occupied.contains(SIMD2(right, y))
+            }
+        }
     }
 }
 
