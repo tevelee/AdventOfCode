@@ -3,30 +3,40 @@ import Utils
 
 public final class AoC_2024_Day20: Puzzle {
     private typealias Position = GridGraph.Vertex
-    private let track: FilteredGraphView<GridGraph>
+    private let grid: GridGraph
+    private let track: GridGraph.VertexMap<Bool>
     private let start, end: Position
 
     public init(_ input: Input) throws {
-        let tiles: [[Character]] = try input.wholeInput.lines.map(Array.init)
-        func position(of marker: Character) -> Position? {
-            for (y, row) in tiles.enumerated() {
-                if let x = row.firstIndex(of: marker) { return Position(x: x, y: y) }
+        let rows: [[Character]] = try input.wholeInput.lines.map(Array.init)
+        grid = GridGraph(covering: rows)
+        var track = grid.vertexMap(repeating: false)
+        var start, end: Position?
+        for (y, row) in rows.enumerated() {
+            for (x, tile) in row.enumerated() where tile != "#" {
+                let cell = Position(x: x, y: y)
+                track[cell] = true
+                switch tile {
+                case "S" where start == nil: start = cell
+                case "E" where end == nil: end = cell
+                default: break
+                }
             }
-            return nil
         }
-        guard let start = position(of: "S"), let end = position(of: "E") else { throw ParseError() }
+        guard let start, let end else { throw ParseError() }
         self.start = start
         self.end = end
-        track = GridGraph(covering: tiles).filterVertices {
-            tiles[$0.y].indices.contains($0.x) && tiles[$0.y][$0.x] != "#"
-        }
+        self.track = track
     }
 
     private lazy var fromStart = distances(from: start)
     private lazy var toFinish = distances(from: end)
 
     private func distances(from origin: Position) -> GridGraph.VertexMap<Int?> {
-        track.unweightedDistances(from: origin, storingIn: track.base.vertexMap(repeating: nil))
+        grid.shortestDistances(
+            from: origin, storingIn: grid.vertexMap(repeating: nil),
+            using: .bfs().allowingTraversal { [track] _, next in track[next] }
+        )
     }
 
     public func solvePart1() -> Int {
@@ -43,7 +53,6 @@ public final class AoC_2024_Day20: Puzzle {
 
     private func countCheats(lastingAtMost duration: Int, saving qualifies: (Int) -> Bool) -> Int {
         guard duration >= 2, let raceTime = fromStart[end] else { return 0 }
-        let grid = track.base
         let elapsedTimes = fromStart
         let remainingTimes = toFinish
         var count = 0

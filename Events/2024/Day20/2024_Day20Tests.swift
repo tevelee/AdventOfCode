@@ -59,6 +59,16 @@ private struct Day20 {
         #expect(problem.solve(max: 20, saves: 76) == 3)
     }
 
+    @Test
+    func aCheatCanCrossCellsMissingFromAShortRow() throws {
+        let problem = try CurrentPuzzle("""
+        ....S
+        .
+        ....E
+        """)
+        #expect(problem.solve(max: 2, saves: 8) == 1)
+    }
+
     @Test(.tags(.live))
     func live() throws {
         let problem = try CurrentPuzzle()
