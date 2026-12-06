@@ -32,8 +32,8 @@ public final class AoC_2021_Day6: Puzzle {
         // A spawning bucket becomes the newborns' bucket as the timer wheel advances.
         for day in 0..<days {
             let spawning = fishByTimer[day % 9]
-            let parents = (day + 7) % 9
-            fishByTimer[parents] += spawning
+            let resetTimerBucket = (day + 7) % 9
+            fishByTimer[resetTimerBucket] += spawning
         }
         return fishByTimer.sum()
     }
