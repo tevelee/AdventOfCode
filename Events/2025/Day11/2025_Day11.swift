@@ -48,7 +48,7 @@ public final class AoC_2025_Day11: Puzzle {
     private func paths(from source: Int, to outlet: Int) -> Int {
         let order = downstreamFirst(source)
         guard let end = order.firstIndex(of: outlet) else { return 0 }
-        let counts = tabulatedValues(in: order[end...], defaultValue: 0) { device, pathsFrom in
+        let counts = DictionaryPropertyMap(defaultValue: 0).tabulating(order[end...]) { device, pathsFrom in
             device == outlet ? 1 : outputs[device].sum(of: pathsFrom)
         }
         return counts[source]
