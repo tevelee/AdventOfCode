@@ -44,13 +44,12 @@ private struct ClawMachine {
 
     func minimumTokens(pressLimit: Int? = nil, prizeOffset: Int = 0) -> Int? {
         let target = Position(x: prize.x + prizeOffset, y: prize.y + prizeOffset)
-        let determinant = buttonA.cross(buttonB)
-        if determinant == 0 {
+        guard let presses = solve2x2(buttonA.components, buttonB.components, equals: target.components) else {
             return parallelButtonCost(to: target, pressLimit: pressLimit)
         }
 
-        let (pressesA, aRemainder) = target.cross(buttonB).quotientAndRemainder(dividingBy: determinant)
-        let (pressesB, bRemainder) = buttonA.cross(target).quotientAndRemainder(dividingBy: determinant)
+        let (pressesA, aRemainder) = presses.xNumerator.quotientAndRemainder(dividingBy: presses.denominator)
+        let (pressesB, bRemainder) = presses.yNumerator.quotientAndRemainder(dividingBy: presses.denominator)
         guard aRemainder == 0, bRemainder == 0, pressesA >= 0, pressesB >= 0 else { return nil }
         if let pressLimit, pressesA > pressLimit || pressesB > pressLimit { return nil }
         return Int(exactly: 3 * pressesA + pressesB)
@@ -92,6 +91,8 @@ private struct ClawMachine {
 
 private struct Position {
     let x, y: Int
+
+    var components: (x: Int128, y: Int128) { (Int128(x), Int128(y)) }
 
     func cross(_ other: Self) -> Int128 {
         Int128(x) * Int128(other.y) - Int128(y) * Int128(other.x)

@@ -6,6 +6,14 @@ private struct LinearSystemTests {
     private typealias System = LinearSystem<Variable>
 
     @Test
+    func twoColumnSolvePreservesFractionalWeightsAndDetectsSingularity() throws {
+        let weights = try #require(solve2x2((0, 3), (2, 0), equals: (-1, 2)))
+        #expect(weights.xNumerator * 3 == weights.denominator * 2)
+        #expect(weights.yNumerator * 2 == -weights.denominator)
+        #expect(solve2x2((1, 2), (2, 4), equals: (3, 6)) == nil)
+    }
+
+    @Test
     func solvesMultipleRightHandSidesExactly() throws {
         var system = try System { variable in
             let a = variable(.a)

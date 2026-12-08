@@ -18,27 +18,18 @@ public final class AoC_2023_Day24: Puzzle {
 
     public func solvePart2() -> Int {
         // In the first hailstone's frame, the rock passes through the origin.
-        // Each other hailstone defines a plane containing its own trajectory
-        // and the origin. Its crossing of another such plane is a rock collision.
         let reference = hailstones[0]
         let relative = hailstones.map {
             Trajectory(position: $0.position - reference.position, velocity: $0.velocity - reference.velocity)
         }
-        for (index, first) in relative.enumerated() {
-            let firstNormal = first.position.cross(first.velocity)
-            for second in relative[(index + 1)...] {
-                let secondNormal = second.position.cross(second.velocity)
-                guard let start = first.crossingPlane(normal: secondNormal),
-                      let end = second.crossingPlane(normal: firstNormal),
-                      start.time != end.time,
-                      let rock = start.trajectory(to: end),
-                      relative.allSatisfy(rock.collides) else { continue }
-                let position = rock.position + reference.position
-                withPuzzleTrace { print("Rock position", position) }
-                return Int(position.x + position.y + position.z)
-            }
+        guard relative.count >= 3,
+              let rock = relative[1].rockTrajectory(with: relative[2]) ?? Trajectory.solveRock(in: relative.dropFirst()),
+              relative.allSatisfy(rock.collides) else {
+            preconditionFailure("Could not determine the rock's trajectory")
         }
-        preconditionFailure("Could not determine the rock's trajectory")
+        let position = rock.position + reference.position
+        withPuzzleTrace { print("Rock position", position) }
+        return Int(position.x + position.y + position.z)
     }
 }
 
@@ -47,17 +38,26 @@ private struct Trajectory {
 
     func crossesPathInXYPlane(of other: Self, within area: ClosedRange<Double>) -> Bool {
         let separation = other.position - position
-        let determinant = velocity.cross(other.velocity).z
-        guard determinant != 0 else { return false }
-        let time = Double(separation.cross(other.velocity).z) / Double(determinant)
-        let otherTime = Double(separation.cross(velocity).z) / Double(determinant)
+        guard let times = solve2x2(
+            (velocity.x, velocity.y), (-other.velocity.x, -other.velocity.y), equals: (separation.x, separation.y)
+        ) else { return false }
+        let time = Double(times.xNumerator) / Double(times.denominator)
+        let otherTime = Double(times.yNumerator) / Double(times.denominator)
         guard time >= 0, otherTime >= 0 else { return false }
         let x = Double(position.x) + time * Double(velocity.x)
         let y = Double(position.y) + time * Double(velocity.y)
         return area.contains(x) && area.contains(y)
     }
 
-    func crossingPlane(normal: Vector) -> Collision? {
+    func rockTrajectory(with other: Self) -> Self? {
+        // Each path and the origin define a plane. Crossing the other plane fixes the collision time.
+        guard let start = crossingPlane(normal: other.position.cross(other.velocity)),
+              let end = other.crossingPlane(normal: position.cross(velocity)),
+              start.time != end.time else { return nil }
+        return start.trajectory(to: end)
+    }
+
+    private func crossingPlane(normal: Vector) -> Collision? {
         // A point lies in the plane when (position + time * velocity) · normal = 0.
         guard let time = CollisionTime(-position.dot(normal), velocity.dot(normal)) else { return nil }
         return Collision(hailstone: self, time: time)
@@ -68,6 +68,33 @@ private struct Trajectory {
         let closingVelocity = velocity - other.velocity
         if closingVelocity == .zero { return separation == .zero }
         return separation.cross(closingVelocity) == .zero && separation.dot(closingVelocity) >= 0
+    }
+}
+
+private extension Trajectory {
+    enum Unknown { case x, y, z, vx, vy, vz }
+
+    static func solveRock(in hailstones: ArraySlice<Self>) -> Self? {
+        // In the reference frame r × u = 0 for the rock. Expanding (r - p) × (u - v) = 0
+        // for each hailstone gives three linear equations: r × v + p × u = p × v.
+        let equations = try? LinearSystem<Unknown> { rock in
+            let x = rock(.x), y = rock(.y), z = rock(.z)
+            let vx = rock(.vx), vy = rock(.vy), vz = rock(.vz)
+            for stone in hailstones {
+                let p = stone.position, v = stone.velocity, rhs = p.cross(v)
+                v.z * y - v.y * z + p.y * vz - p.z * vy == rhs.x
+                v.x * z - v.z * x + p.z * vx - p.x * vz == rhs.y
+                v.y * x - v.x * y + p.x * vy - p.y * vx == rhs.z
+            }
+        }
+        guard var equations else { return nil }
+        func value(_ unknown: Unknown) -> Int128? {
+            guard case .unique(let values) = equations.solution(for: unknown) else { return nil }
+            return Int128(exactly: values[0])
+        }
+        guard let x = value(.x), let y = value(.y), let z = value(.z),
+              let vx = value(.vx), let vy = value(.vy), let vz = value(.vz) else { return nil }
+        return Self(position: Vector(x: x, y: y, z: z), velocity: Vector(x: vx, y: vy, z: vz))
     }
 }
 

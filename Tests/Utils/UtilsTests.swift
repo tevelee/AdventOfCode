@@ -1,6 +1,21 @@
 import Testing
 import Utils
 
+@Test func quadraticFitUsesAllSamplesAndAllowsFractionalCoefficients() {
+    let noise = [1.0, -4.0, 6.0, -4.0, 1.0]
+    let samples = zip(8...12, noise).map { index, error in
+        let x = Double(index)
+        return (x: x, y: 0.5 * x * x - 2 * x + 3 + error)
+    }
+    let fit = quadraticFit(for: samples)
+    #expect(abs(fit.a - 0.5) < 1e-10)
+    #expect(abs(fit.b + 2) < 1e-10)
+    #expect(abs(fit.c - 3) < 1e-10)
+
+    let singular = quadraticFit(for: [(0.1, 1), (0.2, 2), (0.1, 3)])
+    #expect(singular.a.isNaN && singular.b.isNaN && singular.c.isNaN)
+}
+
 @Test func extremaKeepTiesInOrderAndScoreEachElementOnce() {
     let words = ["aa", "b", "ccc", "d", "eee"]
     var inspected: [String] = []

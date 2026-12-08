@@ -87,6 +87,18 @@ extension Sequence {
     }
 }
 
+/// Solves `x * first + y * second = target` for two column vectors.
+/// The numerators share a signed denominator. A zero determinant returns nil.
+/// For fixed-width integer inputs, choose a scalar wide enough for all three determinants.
+@inlinable public func solve2x2<Scalar: SignedNumeric>(
+    _ first: (x: Scalar, y: Scalar), _ second: (x: Scalar, y: Scalar), equals target: (x: Scalar, y: Scalar)
+) -> (xNumerator: Scalar, yNumerator: Scalar, denominator: Scalar)? {
+    let determinant = first.x * second.y - first.y * second.x
+    guard determinant != 0 else { return nil }
+    return (target.x * second.y - target.y * second.x,
+            first.x * target.y - first.y * target.x, determinant)
+}
+
 // MARK: Quadratic equation
 
 @inlinable public func predictValueInQuadraticEquation(for x: Double, given values: [(x: Double, y: Double)]) -> Double {
@@ -94,49 +106,35 @@ extension Sequence {
     return a * x * x + b * x + c
 }
 
+/// Fits `y = a*x² + b*x + c` by least squares. An undetermined fit returns three NaNs.
 @inlinable public func quadraticFit(for values: [(x: Double, y: Double)]) -> (a: Double, b: Double, c: Double) {
+    guard let origin = values.first?.x,
+          let second = values.first(where: { $0.x != origin })?.x,
+          values.contains(where: { $0.x != origin && $0.x != second }) else { return (.nan, .nan, .nan) }
     let n = Double(values.count)
+    let meanOffset = values.sum { $0.x - origin } / n
+    let meanX = origin + meanOffset
+    let meanY = values.sum(of: \.y) / n
+    let meanSquare = values.sum {
+        let x = ($0.x - origin) - meanOffset
+        return x * x
+    } / n
 
-    let sumX = values.sum(of: \.x)
-    let sumX2 = values.sum { pow($0.x, 2) }
-    let sumX3 = values.sum { pow($0.x, 3) }
-    let sumX4 = values.sum { pow($0.x, 4) }
-
-    let sumY = values.sum(of: \.y)
-    let sumXY = values.sum(of: *)
-    let sumX2Y = values.sum { pow($0.x, 2) * $0.y }
-
-    let matrix = [
-        [sumX4, sumX3, sumX2],
-        [sumX3, sumX2, sumX],
-        [sumX2, sumX, n]
-    ]
-
-    let constants = [sumX2Y, sumXY, sumY]
-
-    // Solving the linear equations using Cramer's rule
-    let determinant = { (matrix: [[Double]]) -> Double in
-        let a = matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1])
-        let b = matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0])
-        let c = matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0])
-        return a - b + c
+    // Center both predictors so the intercept drops out of the least-squares equations.
+    var qq = 0.0, qx = 0.0, xx = 0.0, qy = 0.0, xy = 0.0
+    for point in values {
+        let x = (point.x - origin) - meanOffset, y = point.y - meanY
+        let q = x * x - meanSquare
+        qq += q * q
+        qx += q * x
+        xx += x * x
+        qy += q * y
+        xy += x * y
     }
-
-    let det = determinant(matrix)
-
-    var aMatrix = matrix
-    var bMatrix = matrix
-    var cMatrix = matrix
-
-    for i in 0...2 {
-        aMatrix[i][0] = constants[i]
-        bMatrix[i][1] = constants[i]
-        cMatrix[i][2] = constants[i]
-    }
-
-    let a = determinant(aMatrix) / det
-    let b = determinant(bMatrix) / det
-    let c = determinant(cMatrix) / det
-
+    guard let fit = solve2x2((qq, qx), (qx, xx), equals: (qy, xy)) else { return (.nan, .nan, .nan) }
+    let a = fit.xNumerator / fit.denominator
+    let slopeAtMean = fit.yNumerator / fit.denominator
+    let b = slopeAtMean - 2 * a * meanX
+    let c = meanY - a * meanSquare - meanX * (slopeAtMean - a * meanX)
     return (a, b, c)
 }

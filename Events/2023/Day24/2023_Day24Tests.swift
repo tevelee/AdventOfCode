@@ -35,6 +35,18 @@ extension Year2023 {
             #expect(problem.solvePart2() == 10 + 20 + 30)
         }
 
+        @Test
+        func part2_coplanarPathsDetermineTheRockTogether() throws {
+            let problem = try CurrentPuzzle("""
+            8, 21, 30 @ 3, 1, 0
+            14, 16, 30 @ -1, 4, 0
+            7, 32, 30 @ 2, -2, 0
+            14, 32, 30 @ 0, -1, 0
+            30, 30, 30 @ -3, 0, 0
+            """)
+            #expect(problem.solvePart2() == 60)
+        }
+
         @Test(.tags(.live))
         func live() throws {
             let problem = try CurrentPuzzle()
