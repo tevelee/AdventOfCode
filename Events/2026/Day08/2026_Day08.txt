@@ -1,0 +1,3 @@
+Seed: kpscdgjf
+Password start: 1449
+Password length: 16

@@ -62,7 +62,7 @@ private func event(
 
 private let events = [
     // Begin puzzle inventory
-    event(2026, solutions: Array(1...7), inputs: Array(1...12)),
+    event(2026, solutions: Array(1...8), inputs: Array(1...12)),
     event(2025, solutions: Array(1...12)),
     event(2024, solutions: Array(1...25), part2: Array(1...24)),
     event(2023, solutions: Array(1...25), hasImports: true),
