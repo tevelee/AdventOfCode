@@ -114,6 +114,7 @@ let package = Package(
         .target(
             name: "Utils",
             dependencies: [
+                .product(name: "BigInt", package: "BigInt"),
                 .product(name: "Algorithms", package: "swift-algorithms"),
                 .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
                 .product(name: "Collections", package: "swift-collections"),
