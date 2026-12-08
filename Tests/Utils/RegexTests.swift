@@ -4,6 +4,21 @@ import Utils
 
 private struct RegexTests {
     @Test
+    func nestedCaptureTransformsTypedFieldsWithinItsBounds() throws {
+        let pair = Regex {
+            "["
+            Capture {
+                integerCapture()
+                ","
+                integerCapture()
+            } fromCaptures: { _, x, y in SIMD2(x, y) }
+            "]"
+        }
+        #expect(try pair.parse("[12,3]", as: "pair").1 == SIMD2(12, 3))
+        #expect("[12,3x]".wholeMatch(of: pair) == nil)
+    }
+
+    @Test
     func requiredRecordPreservesNamedCaptures() throws {
         let valve = /Valve (?<name>[A-Z]+)/
         #expect(try valve.parse("Valve AA", as: "valve").name == "AA")

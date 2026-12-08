@@ -49,6 +49,29 @@ extension Regex.Match {
     }
 }
 
+extension Capture {
+    /// Matches the inner pattern as one prefix and transforms its complete, typed output.
+    /// The prefix is atomic once matched.
+    package init<Fields, Value>(
+        @RegexComponentBuilder _ pattern: () -> Regex<Fields>,
+        fromCaptures transform: @escaping (Fields) -> Value
+    ) where Output == (Substring, Value) {
+        self.init(MatchedPrefix(pattern: pattern())) { transform($0.output) }
+    }
+}
+
+private struct MatchedPrefix<Fields>: CustomConsumingRegexComponent {
+    typealias RegexOutput = Regex<Fields>.Match
+    let pattern: Regex<Fields>
+
+    func consuming(
+        _ input: String, startingAt index: String.Index, in bounds: Range<String.Index>
+    ) throws -> (upperBound: String.Index, output: RegexOutput)? {
+        guard let match = try pattern.prefixMatch(in: input[index..<bounds.upperBound]) else { return nil }
+        return (match.range.upperBound, match)
+    }
+}
+
 extension Locale {
     public static let english = Locale(identifier: "en-US")
 }
