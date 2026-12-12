@@ -1,0 +1,18 @@
+--swift-version 6.2
+--exclude .build
+
+--indent 4
+--indent-case true
+--max-width none
+--ranges no-space
+--trailing-commas collections-only
+--strip-unused-args closure-only
+
+# Puzzle suites name their tests part1_intro, part2_intro and live.
+--disable swiftTestingTestCaseNames
+
+# Short bodies stay on one line.
+--disable wrapFunctionBodies, wrapLoopBodies, wrapPropertyBodies, wrapMultilineStatementBraces
+
+# Either form is fine in these cases, so leave the author's choice alone.
+--disable docComments, numberFormatting, opaqueGenericParameters

@@ -74,7 +74,7 @@ private enum Direction: Character {
         case "1": .down
         case "2": .left
         case "3": .up
-        default: fatalError()
+        default: fatalError("Invalid direction digit: \(hexDigit)")
         }
     }
 }

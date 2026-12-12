@@ -26,6 +26,17 @@ For a concise Swift Testing summary with assertion failures, run `swift test -q 
 
 Run the benchmark suite in Xcode by selecting **Benchmarks → My Mac** and pressing **⌘R**, or run `swift package benchmark` in Terminal. The [benchmark guide](Benchmarks/README.md) shows how to filter by day and compare baselines.
 
+## Format and lint
+
+[SwiftFormat](https://github.com/nicklockwood/SwiftFormat) owns the layout and [SwiftLint](https://github.com/realm/SwiftLint) checks the rest. Install both with `brew install swiftformat swiftlint`, then run these from the package root.
+
+```sh
+make format  # fix the code in place
+make lint    # report problems without changing anything
+```
+
+The rules live in [.swiftformat](.swiftformat) and [.swiftlint.yml](.swiftlint.yml).
+
 ## Fetch puzzles
 
 Run this from the package root to fetch the available statements and missing live inputs for a year.

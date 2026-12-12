@@ -126,7 +126,7 @@ let package = Package(
             name: "AdventOfCodeTests",
             dependencies: events.map { .target(name: $0.target.name) } + ["Utils", "FetchEvents"],
             path: ".",
-            exclude: ["Sources", "Benchmarks", "DEVELOPMENT.md", "README.md"] + events.flatMap(\.excludedFromTests),
+            exclude: ["Sources", "Benchmarks", "DEVELOPMENT.md", "Makefile", "README.md"] + events.flatMap(\.excludedFromTests),
             sources: ["Tests"] + events.flatMap(\.testSources),
             resources: events.flatMap(\.inputs)
         ),

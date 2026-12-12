@@ -34,7 +34,8 @@ private struct FetchEventsTests {
             }
         }
 
-        await #expect(throws: EventWebsite.FetchError.httpStatus(503, URL(string: "https://adventofcode.com/2026/day/1/input")!)) {
+        let inputURL = try #require(URL(string: "https://adventofcode.com/2026/day/1/input"))
+        await #expect(throws: EventWebsite.FetchError.httpStatus(503, inputURL)) {
             try await command.fetchEvents(from: website)
         }
         #expect(try Data(contentsOf: input).isEmpty)
