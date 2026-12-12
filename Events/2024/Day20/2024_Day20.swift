@@ -17,9 +17,9 @@ public final class AoC_2024_Day20: Puzzle {
                 let cell = Position(x: x, y: y)
                 track[cell] = true
                 switch tile {
-                case "S" where start == nil: start = cell
-                case "E" where end == nil: end = cell
-                default: break
+                    case "S" where start == nil: start = cell
+                    case "E" where end == nil: end = cell
+                    default: break
                 }
             }
         }

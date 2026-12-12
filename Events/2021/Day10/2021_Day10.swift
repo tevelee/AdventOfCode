@@ -52,11 +52,11 @@ private enum NavigationLine {
     }
 
     var syntaxErrorScore: Int {
-        if case .corrupted(let illegal) = self { illegal.syntaxErrorScore } else { 0 }
+        if case let .corrupted(illegal) = self { illegal.syntaxErrorScore } else { 0 }
     }
 
     var completionScore: Int? {
-        guard case .incomplete(let stack) = self else { return nil }
+        guard case let .incomplete(stack) = self else { return nil }
         return stack.reversed().reduce(0) { score, closing in
             score * 5 + closing.completionPoints
         }
@@ -68,29 +68,29 @@ private enum ClosingBracket: Character {
 
     init?(matching opening: Character) {
         switch opening {
-        case "(": self = .parenthesis
-        case "[": self = .square
-        case "{": self = .curly
-        case "<": self = .angle
-        default: return nil
+            case "(": self = .parenthesis
+            case "[": self = .square
+            case "{": self = .curly
+            case "<": self = .angle
+            default: return nil
         }
     }
 
     var syntaxErrorScore: Int {
         switch self {
-        case .parenthesis: 3
-        case .square: 57
-        case .curly: 1_197
-        case .angle: 25_137
+            case .parenthesis: 3
+            case .square: 57
+            case .curly: 1_197
+            case .angle: 25_137
         }
     }
 
     var completionPoints: Int {
         switch self {
-        case .parenthesis: 1
-        case .square: 2
-        case .curly: 3
-        case .angle: 4
+            case .parenthesis: 1
+            case .square: 2
+            case .curly: 3
+            case .angle: 4
         }
     }
 }

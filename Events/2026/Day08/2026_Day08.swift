@@ -1,5 +1,5 @@
-import Utils
 import Foundation
+import Utils
 
 public final class AoC_2026_Day8: Puzzle {
     private let seed: [Character]
@@ -30,7 +30,7 @@ public final class AoC_2026_Day8: Puzzle {
     }
 
     private func password(at initialOffset: Int) -> String {
-        String((0 ..< passwordLength).map { offset in
+        String((0..<passwordLength).map { offset in
             character(at: initialOffset + offset)
         })
     }

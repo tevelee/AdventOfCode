@@ -50,8 +50,8 @@ private struct Stacks {
             guard let lifted = result.crates[move.origin]?.suffix(move.count) else { continue }
             result.crates[move.origin]?.removeLast(move.count)
             switch crane {
-            case .crateMover9000: result.crates[move.destination]?.append(contentsOf: lifted.reversed())
-            case .crateMover9001: result.crates[move.destination]?.append(contentsOf: lifted)
+                case .crateMover9000: result.crates[move.destination]?.append(contentsOf: lifted.reversed())
+                case .crateMover9001: result.crates[move.destination]?.append(contentsOf: lifted)
             }
         }
         return result

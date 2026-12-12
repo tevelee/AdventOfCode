@@ -9,7 +9,7 @@ public final class AoC_2021_Day14: Puzzle {
     }
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {

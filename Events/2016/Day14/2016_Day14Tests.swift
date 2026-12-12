@@ -41,7 +41,7 @@ extension Year2016 {
             let problem = try CurrentPuzzle("abc")
             #expect([0, 1, 2, 2016].map { problem.hash(at: 0, extraRounds: $0) } == [
                 "577571be4de9dcce85a041ba0410f29f", "eec80a0c92dc8a0777c619d9bb51e910",
-                "16062ce768787384c81fe17a7a60c7e3", "a107ff634856bb300138cac6568c0f24"
+                "16062ce768787384c81fe17a7a60c7e3", "a107ff634856bb300138cac6568c0f24",
             ])
         }
 

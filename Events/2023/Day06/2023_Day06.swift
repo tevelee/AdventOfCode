@@ -6,7 +6,7 @@ public final class AoC_2023_Day6: Puzzle {
     private let combinedRace: Race
 
     public init(_ input: Input) throws {
-        let lines = Array(try input.wholeInput.lines)
+        let lines = try Array(input.wholeInput.lines)
         guard lines.count == 2 else { throw ParseError() }
         let times = lines[0].words.dropFirst()
         let distances = lines[1].words.dropFirst()

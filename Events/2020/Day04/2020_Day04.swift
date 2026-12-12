@@ -3,7 +3,7 @@ public final class AoC_2020_Day4: Puzzle {
     private static let requiredFields = ["byr", "iyr", "eyr", "hcl", "ecl", "pid", "hgt"]
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -49,18 +49,18 @@ public final class AoC_2020_Day4: Puzzle {
 
     private func isValidField(_ field: String, value: String) -> Bool {
         switch field {
-        case "byr": value.isYear(between: 1920...2002)
-        case "iyr": value.isYear(between: 2010...2020)
-        case "eyr": value.isYear(between: 2020...2030)
-        case "hcl":
-            value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy("abcdef0123456789".contains)
-        case "ecl":
-            ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
-        case "pid":
-            value.count == 9 && value.allSatisfy { $0.isASCII && $0.isNumber }
-        case "hgt": value.isValidPassportHeight
-        case "cid": true
-        default: false
+            case "byr": value.isYear(between: 1920...2002)
+            case "iyr": value.isYear(between: 2010...2020)
+            case "eyr": value.isYear(between: 2020...2030)
+            case "hcl":
+                value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy("abcdef0123456789".contains)
+            case "ecl":
+                ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"].contains(value)
+            case "pid":
+                value.count == 9 && value.allSatisfy { $0.isASCII && $0.isNumber }
+            case "hgt": value.isValidPassportHeight
+            case "cid": true
+            default: false
         }
     }
 }
@@ -70,9 +70,9 @@ private extension String {
         let digits = dropLast(2)
         guard digits.allSatisfy({ $0.isASCII && $0.isNumber }), let height = Int(digits) else { return false }
         return switch suffix(2) {
-        case "cm": (150...193).contains(height)
-        case "in": (59...76).contains(height)
-        default: false
+            case "cm": (150...193).contains(height)
+            case "in": (59...76).contains(height)
+            default: false
         }
     }
 

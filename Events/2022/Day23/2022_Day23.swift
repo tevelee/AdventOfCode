@@ -69,10 +69,10 @@ private struct Position {
 
     func moved(_ direction: Direction) -> Self {
         switch direction {
-        case .north: Self(row: row - 1, column: column)
-        case .south: Self(row: row + 1, column: column)
-        case .west: Self(row: row, column: column - 1)
-        case .east: Self(row: row, column: column + 1)
+            case .north: Self(row: row - 1, column: column)
+            case .south: Self(row: row + 1, column: column)
+            case .west: Self(row: row, column: column - 1)
+            case .east: Self(row: row, column: column + 1)
         }
     }
 }
@@ -117,14 +117,14 @@ private struct Ground {
         let southClear = !occupied[south - 1] && !occupied[south] && !occupied[south + 1]
         let westClear = !occupied[north - 1] && !occupied[center - 1] && !occupied[south - 1]
         let eastClear = !occupied[north + 1] && !occupied[center + 1] && !occupied[south + 1]
-        if northClear && southClear && westClear && eastClear { return nil }
+        if northClear, southClear, westClear, eastClear { return nil }
 
         return priorities.first { direction in
             switch direction {
-            case .north: northClear
-            case .south: southClear
-            case .west: westClear
-            case .east: eastClear
+                case .north: northClear
+                case .south: southClear
+                case .west: westClear
+                case .east: eastClear
             }
         }
     }

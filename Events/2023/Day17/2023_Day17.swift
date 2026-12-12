@@ -67,7 +67,7 @@ private enum Arrival: Int, CaseIterable {
     case start, horizontal, vertical
 
     static let headings: [(GridDirection, Arrival)] = [
-        (.up, .vertical), (.left, .horizontal), (.down, .vertical), (.right, .horizontal)
+        (.up, .vertical), (.left, .horizontal), (.down, .vertical), (.right, .horizontal),
     ]
 }
 

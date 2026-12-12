@@ -9,12 +9,12 @@ public final class AoC_2026_Day7: Puzzle {
             for line in try input.wholeInput.lines {
                 let (location, instruction) = try Instruction.parse(line)
                 switch instruction {
-                case .at(let point):
-                    position(location) == point
-                case let .offset(delta, from: origin):
-                    position(location) == position(origin) + delta
-                case let .between(first, second):
-                    2 * position(location) == position(first) + position(second)
+                    case let .at(point):
+                        position(location) == point
+                    case let .offset(delta, from: origin):
+                        position(location) == position(origin) + delta
+                    case let .between(first, second):
+                        2 * position(location) == position(first) + position(second)
                 }
             }
         }
@@ -30,10 +30,10 @@ public final class AoC_2026_Day7: Puzzle {
 
     private func coordinates(of name: String) throws(SolutionError) -> String {
         switch locations.solution(for: name) {
-        case .unique(let values): return values.map(\.description).joined(separator: ",")
-        case .underdetermined: throw SolutionError("Cannot uniquely locate \(name)")
-        case .inconsistent: throw SolutionError("Conflicting instructions for \(name)")
-        case .nonintegral: throw SolutionError("Nonintegral coordinates for \(name)")
+            case let .unique(values): return values.map(\.description).joined(separator: ",")
+            case .underdetermined: throw SolutionError("Cannot uniquely locate \(name)")
+            case .inconsistent: throw SolutionError("Conflicting instructions for \(name)")
+            case .nonintegral: throw SolutionError("Nonintegral coordinates for \(name)")
         }
     }
 }
@@ -51,7 +51,7 @@ private enum Instruction {
         return (match.1, instruction)
     }
 
-    nonisolated(unsafe) private static let regex = Regex {
+    private nonisolated(unsafe) static let regex = Regex {
         let locationName = Capture(/[A-Z]+/) { String($0) }
         let integer = integerCapture(matching: /[+-]?[0-9]+/)
         let coordinates = Capture {

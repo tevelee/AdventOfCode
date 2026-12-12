@@ -1,5 +1,5 @@
-import Graphs
 import Collections
+import Graphs
 import Utils
 
 public final class AoC_2026_Day10: Puzzle {

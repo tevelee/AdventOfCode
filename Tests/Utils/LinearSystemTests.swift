@@ -70,7 +70,7 @@ private struct LinearSystemTests {
     func scalesAndMovesVectorOffsetsAcrossTheEqualsSign() throws {
         let a = System.Expression(.a)
         var system = try System([
-            2 * (a + SIMD2(1, -3)) == a + SIMD2(6, -8)
+            2 * (a + SIMD2(1, -3)) == a + SIMD2(6, -8),
         ])
         #expect(system.solution(for: .a) == .unique([4, -2]))
         #expect(throws: System.InvalidSystem.invalidRightHandSideCount) {

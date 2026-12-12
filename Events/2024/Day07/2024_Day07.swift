@@ -19,7 +19,7 @@ public final class AoC_2024_Day7: Puzzle, Sendable {
     }
 }
 
-private struct Equation: Sendable {
+private struct Equation {
     let target: Int
     let operands: [Int]
 
@@ -29,14 +29,14 @@ private struct Equation: Sendable {
 
         func canReach(_ value: Int, through index: Int) -> Bool {
             if index == 0 { return value == operands[0] }
-            if nonnegative && value < 0 { return false }
+            if nonnegative, value < 0 { return false }
             let last = operands[index]
 
             if last == 0 {
                 if value == 0 { return true } // Any prefix times zero is zero.
             } else if !(value == .min && last == -1) {
                 let (quotient, remainder) = value.quotientAndRemainder(dividingBy: last)
-                if remainder == 0 && canReach(quotient, through: index - 1) { return true }
+                if remainder == 0, canReach(quotient, through: index - 1) { return true }
             }
             if allowConcatenation, let prefix = value.removingDecimalSuffix(last),
                canReach(prefix, through: index - 1) { return true }

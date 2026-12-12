@@ -4,7 +4,7 @@ public final class AoC_2021_Day21: Puzzle {
     private let startingTurn: Turn
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {

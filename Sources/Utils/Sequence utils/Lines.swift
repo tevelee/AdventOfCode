@@ -40,33 +40,33 @@ public struct AnyAsyncIterator<Element>: AsyncIteratorProtocol {
 
 public typealias Lines = AnyAsyncSequence<String>
 
-extension String {
-    @inlinable public var lines: LazyMapSequence<SplitCollection<LazySequence<String>.Elements>, String> {
+public extension String {
+    @inlinable var lines: LazyMapSequence<SplitCollection<LazySequence<String>.Elements>, String> {
         lines(includeEmptyLines: false)
     }
 
-    @inlinable public func lines(includeEmptyLines: Bool) -> LazyMapSequence<SplitCollection<LazySequence<String>.Elements>, String> {
-        self.lazy.split(separator: "\n", omittingEmptySubsequences: !includeEmptyLines).map(String.init)
+    @inlinable func lines(includeEmptyLines: Bool) -> LazyMapSequence<SplitCollection<LazySequence<String>.Elements>, String> {
+        lazy.split(separator: "\n", omittingEmptySubsequences: !includeEmptyLines).map(String.init)
     }
 
-    @inlinable public var paragraphs: [[String]] {
+    @inlinable var paragraphs: [[String]] {
         split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
             .split(separator: "").map { $0.map(String.init) }
     }
 
-    @inlinable public var words: [String] {
+    @inlinable var words: [String] {
         split(separator: " ", omittingEmptySubsequences: true).map { String($0) }
     }
 }
 
-extension Substring {
-    @inlinable public var words: [String] {
+public extension Substring {
+    @inlinable var words: [String] {
         split(separator: " ", omittingEmptySubsequences: true).map { String($0) }
     }
 }
 
-extension Sequence {
-    @inlinable public var async: AsyncSequenceFromSequence<Self> {
+public extension Sequence {
+    @inlinable var async: AsyncSequenceFromSequence<Self> {
         AsyncSequenceFromSequence(base: self)
     }
 }
@@ -98,8 +98,8 @@ public struct AsyncSequenceFromSequence<Base: Sequence>: AsyncSequence {
     }
 }
 
-extension AsyncSequence {
-    @inlinable public func enumerated() -> AsyncEnumeratedSequence<Self> {
+public extension AsyncSequence {
+    @inlinable func enumerated() -> AsyncEnumeratedSequence<Self> {
         AsyncEnumeratedSequence(base: self)
     }
 }

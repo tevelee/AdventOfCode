@@ -15,7 +15,7 @@ public final class AoC_2024_Day24: Puzzle {
             return Instruction(gate: gate, lhs: String(match.lhs), rhs: String(match.rhs), output: String(match.result))
         }
         let registerValue = /(?<name>.*): (?<value>[01])/
-        self.sources = registers.reduce(into: [:]) { output, line in
+        sources = registers.reduce(into: [:]) { output, line in
             guard let match = line.wholeMatch(of: registerValue) else { return }
             output[String(match.name)] = .input(match.value == "1")
         } + self.instructions.reduce(into: [:]) { $0[$1.output] = .gate($1) }
@@ -29,13 +29,13 @@ public final class AoC_2024_Day24: Puzzle {
         var evaluating: Set<String> = []
         let signal: (String) -> Bool? = memoize(recursive: { [sources] wire, signal in
             switch sources[wire] {
-            case .input(let bit): return bit
-            case .gate(let instruction):
-                guard evaluating.insert(wire).inserted else { return nil }
-                defer { evaluating.remove(wire) }
-                guard let lhs = signal(instruction.lhs), let rhs = signal(instruction.rhs) else { return nil }
-                return instruction.gate.evaluate(lhs, rhs)
-            case nil: return nil
+                case let .input(bit): return bit
+                case let .gate(instruction):
+                    guard evaluating.insert(wire).inserted else { return nil }
+                    defer { evaluating.remove(wire) }
+                    guard let lhs = signal(instruction.lhs), let rhs = signal(instruction.rhs) else { return nil }
+                    return instruction.gate.evaluate(lhs, rhs)
+                case nil: return nil
             }
         })
 
@@ -77,17 +77,17 @@ private struct RippleCarryAdder {
             return alreadySwapped
         } catch {
             switch error {
-            case let .wrongOutput(actual, expected):
-                candidates = [[Swap(first: actual, second: expected)]]
-            case let .missingGate(gate, lhs, rhs):
-                // Either input wire can have been swapped. Try the gates that could
-                // fill this role, preferring those that already have one correct input.
-                candidates = instructions.filter { $0.gate == gate }.flatMap { candidate in
-                    [[(lhs, candidate.lhs), (rhs, candidate.rhs)],
-                     [(lhs, candidate.rhs), (rhs, candidate.lhs)]].map { pairs in
-                        pairs.compactMap { a, b in a == b ? nil : Swap(first: a, second: b) }
-                    }
-                }.sorted { $0.count < $1.count }
+                case let .wrongOutput(actual, expected):
+                    candidates = [[Swap(first: actual, second: expected)]]
+                case let .missingGate(gate, lhs, rhs):
+                    // Either input wire can have been swapped. Try the gates that could
+                    // fill this role, preferring those that already have one correct input.
+                    candidates = instructions.filter { $0.gate == gate }.flatMap { candidate in
+                        [[(lhs, candidate.lhs), (rhs, candidate.rhs)],
+                         [(lhs, candidate.rhs), (rhs, candidate.lhs)]].map { pairs in
+                            pairs.compactMap { a, b in a == b ? nil : Swap(first: a, second: b) }
+                        }
+                    }.sorted { $0.count < $1.count }
             }
         }
 
@@ -155,9 +155,9 @@ private enum Gate: String {
 
     func evaluate(_ lhs: Bool, _ rhs: Bool) -> Bool {
         switch self {
-        case .and: lhs && rhs
-        case .or: lhs || rhs
-        case .xor: lhs != rhs
+            case .and: lhs && rhs
+            case .or: lhs || rhs
+            case .xor: lhs != rhs
         }
     }
 }

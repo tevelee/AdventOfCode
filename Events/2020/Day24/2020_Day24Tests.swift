@@ -65,7 +65,7 @@ extension Year2020 {
             let days = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
             var counts: [Int] = []
             for day in days {
-                counts.append(try await problem.solvePart2(days: day))
+                try await counts.append(problem.solvePart2(days: day))
             }
             #expect(counts == [15, 12, 25, 14, 23, 28, 41, 37, 49, 37, 132, 259, 406, 566, 788, 1106, 1373, 1844, 2208])
         }

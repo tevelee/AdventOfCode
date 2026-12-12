@@ -43,19 +43,19 @@ public final class AoC_2022_Day24: Puzzle {
         for y in 1...height {
             for x in 1...width {
                 switch map[y][x] {
-                case "<", ">":
-                    let direction = map[y][x] == ">" ? 1 : -1
-                    for time in 0..<width {
-                        let column = 1 + nonNegativeModulo(of: x - 1 + direction * time, by: width)
-                        horizontal[time][y * rowLength + column] = true
-                    }
-                case "^", "v":
-                    let direction = map[y][x] == "v" ? 1 : -1
-                    for time in 0..<height {
-                        let row = 1 + nonNegativeModulo(of: y - 1 + direction * time, by: height)
-                        vertical[time][row * rowLength + x] = true
-                    }
-                default: break
+                    case "<", ">":
+                        let direction = map[y][x] == ">" ? 1 : -1
+                        for time in 0..<width {
+                            let column = 1 + nonNegativeModulo(of: x - 1 + direction * time, by: width)
+                            horizontal[time][y * rowLength + column] = true
+                        }
+                    case "^", "v":
+                        let direction = map[y][x] == "v" ? 1 : -1
+                        for time in 0..<height {
+                            let row = 1 + nonNegativeModulo(of: y - 1 + direction * time, by: height)
+                            vertical[time][row * rowLength + x] = true
+                        }
+                    default: break
                 }
             }
         }

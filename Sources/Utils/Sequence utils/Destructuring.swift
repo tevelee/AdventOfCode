@@ -1,12 +1,12 @@
-extension Sequence {
-    @inlinable public func elements() throws(DestructuringError) -> (Element, Element) {
+public extension Sequence {
+    @inlinable func elements() throws(DestructuringError) -> (Element, Element) {
         var iterator = makeIterator()
         guard let first = iterator.next(), let second = iterator.next() else { throw .notEnoughElements }
         guard iterator.next() == nil else { throw .tooManyElements }
         return (first, second)
     }
 
-    @inlinable public func elements() throws(DestructuringError) -> (Element, Element, Element) {
+    @inlinable func elements() throws(DestructuringError) -> (Element, Element, Element) {
         var iterator = makeIterator()
         guard let first = iterator.next(),
               let second = iterator.next(),
@@ -15,7 +15,7 @@ extension Sequence {
         return (first, second, third)
     }
 
-    @inlinable public func elements() throws(DestructuringError) -> (Element, Element, Element, Element) {
+    @inlinable func elements() throws(DestructuringError) -> (Element, Element, Element, Element) {
         var iterator = makeIterator()
         guard let first = iterator.next(),
               let second = iterator.next(),
@@ -26,8 +26,8 @@ extension Sequence {
     }
 }
 
-extension StringProtocol where Self.SubSequence == Substring {
-    public func split(_ separator: String, maxSplits: Int = .max, omittingEmptySubsequences: Bool = true) -> [String] {
+public extension StringProtocol where Self.SubSequence == Substring {
+    func split(_ separator: String, maxSplits: Int = .max, omittingEmptySubsequences: Bool = true) -> [String] {
         split(separator: separator, maxSplits: maxSplits, omittingEmptySubsequences: omittingEmptySubsequences).map(String.init)
     }
 }

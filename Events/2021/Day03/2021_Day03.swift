@@ -59,8 +59,8 @@ public final class AoC_2021_Day3: Puzzle {
                 // Oxygen favors one on a tie. CO₂ favors zero and must keep a bit present in the report.
                 let (mostCommon, leastCommon) = ones.count >= zeros.count ? (ones, zeros) : (zeros, ones)
                 candidates = switch self {
-                case .oxygenGenerator: mostCommon
-                case .co2Scrubber: leastCommon.isEmpty ? mostCommon : leastCommon
+                    case .oxygenGenerator: mostCommon
+                    case .co2Scrubber: leastCommon.isEmpty ? mostCommon : leastCommon
                 }
             }
             return Int(digits: candidates[0].lazy.map { $0.wholeNumberValue! }, radix: 2)

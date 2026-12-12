@@ -15,8 +15,8 @@ public final class AoC_2023_Day20: Puzzle {
         for _ in 0..<1000 {
             network.pressButton(memory: &memory) { delivery in
                 switch delivery.pulse {
-                case .low: low += 1
-                case .high: high += 1
+                    case .low: low += 1
+                    case .high: high += 1
                 }
             }
         }
@@ -43,22 +43,22 @@ private struct PulseMemory: Hashable {
     mutating func receive(_ delivery: Delivery, at module: PulseNetwork.Module) -> Pulse? {
         let name = delivery.destination
         switch module.kind {
-        case .broadcaster:
-            return delivery.pulse
-        case .flipFlop:
-            guard delivery.pulse == .low else { return nil }
-            if onFlipFlops.remove(name) != nil { return .low }
-            onFlipFlops.insert(name)
-            return .high
-        case .conjunction:
-            switch delivery.pulse {
-            case .high: highInputs[name, default: []].insert(delivery.sender)
-            case .low:
-                highInputs[name]?.remove(delivery.sender)
-                if highInputs[name]?.isEmpty == true { highInputs[name] = nil }
-            }
-            let allInputsHigh = highInputs[name, default: []].count == module.inputs.count
-            return allInputsHigh ? .low : .high
+            case .broadcaster:
+                return delivery.pulse
+            case .flipFlop:
+                guard delivery.pulse == .low else { return nil }
+                if onFlipFlops.remove(name) != nil { return .low }
+                onFlipFlops.insert(name)
+                return .high
+            case .conjunction:
+                switch delivery.pulse {
+                    case .high: highInputs[name, default: []].insert(delivery.sender)
+                    case .low:
+                        highInputs[name]?.remove(delivery.sender)
+                        if highInputs[name]?.isEmpty == true { highInputs[name] = nil }
+                }
+                let allInputsHigh = highInputs[name, default: []].count == module.inputs.count
+                return allInputsHigh ? .low : .high
         }
     }
 
@@ -83,9 +83,9 @@ private struct PulseNetwork {
         for line in text.lines {
             let (label, destinations) = try line.split(separator: " -> ").elements()
             let kind: Module.Kind = switch label.first {
-            case "%": .flipFlop
-            case "&": .conjunction
-            default: .broadcaster
+                case "%": .flipFlop
+                case "&": .conjunction
+                default: .broadcaster
             }
             let name = kind == .broadcaster ? String(label) : String(label.dropFirst())
             modules[name] = Module(kind: kind, outputs: destinations.split(separator: ", ").map(String.init))
@@ -117,7 +117,7 @@ private struct PulseNetwork {
     private func deliversLow(to receiver: String, memory: inout PulseMemory) -> Bool {
         var received = false
         pressButton(memory: &memory) { delivery in
-            if delivery.destination == receiver && delivery.pulse == .low { received = true }
+            if delivery.destination == receiver, delivery.pulse == .low { received = true }
         }
         return received
     }

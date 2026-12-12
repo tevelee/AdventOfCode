@@ -44,9 +44,9 @@ private struct Region {
 
             func corner(_ first: Bool, _ second: Bool, diagonal: Plot) -> Int {
                 switch (first, second) {
-                case (false, false): 1 // Convex corner
-                case (true, true) where !plots.contains(diagonal): 1 // Concave corner
-                default: 0
+                    case (false, false): 1 // Convex corner
+                    case (true, true) where !plots.contains(diagonal): 1 // Concave corner
+                    default: 0
                 }
             }
             corners += corner(north, west, diagonal: plot.moved(.upLeft))
@@ -54,9 +54,9 @@ private struct Region {
             corners += corner(south, west, diagonal: plot.moved(.downLeft))
             corners += corner(south, east, diagonal: plot.moved(.downRight))
         }
-        self.area = plots.count
+        area = plots.count
         self.perimeter = perimeter
-        self.sides = corners
+        sides = corners
     }
 }
 

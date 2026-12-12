@@ -17,17 +17,17 @@ public final class AoC_2022_Day12: Puzzle {
         elevations = try input.wholeInput.lines.enumerated().map { row, line in
             try line.unicodeScalars.enumerated().map { column, character in
                 switch character {
-                case "S", "a":
-                    let trailhead = Position(x: column, y: row)
-                    trailheads.append(trailhead)
-                    if character == "S" { start = trailhead }
-                    return Self.lowestElevation
-                case "E":
-                    summit = Position(x: column, y: row)
-                    return Int(UInt8(ascii: "z"))
-                default:
-                    guard character.isASCII else { throw ParseError() }
-                    return Int(character.value)
+                    case "S", "a":
+                        let trailhead = Position(x: column, y: row)
+                        trailheads.append(trailhead)
+                        if character == "S" { start = trailhead }
+                        return Self.lowestElevation
+                    case "E":
+                        summit = Position(x: column, y: row)
+                        return Int(UInt8(ascii: "z"))
+                    default:
+                        guard character.isASCII else { throw ParseError() }
+                        return Int(character.value)
                 }
             }
         }
@@ -35,7 +35,7 @@ public final class AoC_2022_Day12: Puzzle {
         self.start = start
         self.summit = summit
         self.trailheads = trailheads
-        self.grid = GridGraph(covering: elevations)
+        grid = GridGraph(covering: elevations)
     }
 
     public func solvePart1() -> Int? {

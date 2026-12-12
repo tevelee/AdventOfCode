@@ -23,7 +23,7 @@ public final class AoC_2023_Day5: Puzzle {
         let seedRanges = seeds.chunks(ofCount: 2).map { pair in
             let start = pair.first!
             let length = pair.last!
-            return start ..< (start + length)
+            return start..<(start + length)
         }
         let locations = maps.reduce(seedRanges) { $1.destinations(for: $0) }
         return locations.minValue(of: \.lowerBound) ?? 0
@@ -39,14 +39,14 @@ private struct AlmanacMap {
             let fields = line.split(whereSeparator: \.isWhitespace)
             guard fields.count == 3, let destination = Int(fields[0]), let start = Int(fields[1]),
                   let length = Int(fields[2]), length >= 0 else { throw ParseError() }
-            source = start ..< (start + length)
+            source = start..<(start + length)
             offset = destination - start
         }
 
         func translate(_ number: Int) -> Int { number + offset }
 
         func translate(_ range: Range<Int>) -> Range<Int> {
-            translate(range.lowerBound) ..< translate(range.upperBound)
+            translate(range.lowerBound)..<translate(range.upperBound)
         }
     }
 
@@ -68,10 +68,10 @@ private struct AlmanacMap {
                 let match = remaining.clamped(to: rule.source)
                 guard !match.isEmpty else { continue }
                 if remaining.lowerBound < match.lowerBound {
-                    destinations.append(remaining.lowerBound ..< match.lowerBound)
+                    destinations.append(remaining.lowerBound..<match.lowerBound)
                 }
                 destinations.append(rule.translate(match))
-                remaining = match.upperBound ..< remaining.upperBound
+                remaining = match.upperBound..<remaining.upperBound
                 if remaining.isEmpty { break }
             }
             if !remaining.isEmpty { destinations.append(remaining) }

@@ -1,5 +1,5 @@
-import Foundation
 import FetchEvents
+import Foundation
 import Testing
 
 private struct PuzzleCheckoutTests {
@@ -76,32 +76,32 @@ private struct PuzzleCheckoutTests {
         #expect(try String(contentsOf: manifest, encoding: .utf8).contains("inputs: []"))
     }
 
-#if os(macOS)
-    @Test
-    func manifestDescribesTheLibraryWithoutACheckout() throws {
-        // SwiftPM can evaluate a Git dependency's manifest before checking out its sources.
-        let root = URL.temporaryDirectory.appending(component: UUID().uuidString)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        let package = tests.deletingLastPathComponent().deletingLastPathComponent()
-        try FileManager.default.copyItem(at: package.appending(component: "Package.swift"), to: root.appending(component: "Package.swift"))
+    #if os(macOS)
+        @Test
+        func manifestDescribesTheLibraryWithoutACheckout() throws {
+            // SwiftPM can evaluate a Git dependency's manifest before checking out its sources.
+            let root = URL.temporaryDirectory.appending(component: UUID().uuidString)
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            let package = tests.deletingLastPathComponent().deletingLastPathComponent()
+            try FileManager.default.copyItem(at: package.appending(component: "Package.swift"), to: root.appending(component: "Package.swift"))
 
-        let swift = Process()
-        swift.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        swift.arguments = ["swift", "package", "--package-path", root.path, "dump-package"]
-        let output = Pipe()
-        swift.standardOutput = output
-        try swift.run()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        swift.waitUntilExit()
-        try #require(swift.terminationStatus == 0)
-        let manifest = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let targets = try #require(manifest["targets"] as? [[String: Any]])
-        let library = try #require(targets.first { $0["name"] as? String == "AoC-2023" })
-        #expect((library["sources"] as? [String])?.contains("Day21/2023_Day21.swift") == true)
-    }
-#endif
+            let swift = Process()
+            swift.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+            swift.arguments = ["swift", "package", "--package-path", root.path, "dump-package"]
+            let output = Pipe()
+            swift.standardOutput = output
+            try swift.run()
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            swift.waitUntilExit()
+            try #require(swift.terminationStatus == 0)
+            let manifest = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let targets = try #require(manifest["targets"] as? [[String: Any]])
+            let library = try #require(targets.first { $0["name"] as? String == "AoC-2023" })
+            #expect((library["sources"] as? [String])?.contains("Day21/2023_Day21.swift") == true)
+        }
+    #endif
 
     @Test
     func unrecognizedManifestFailsBeforeCreatingTheDay() throws {

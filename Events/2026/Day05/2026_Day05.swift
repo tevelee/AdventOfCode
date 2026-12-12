@@ -1,6 +1,6 @@
-import RegexBuilder
 import Foundation
 import Graphs
+import RegexBuilder
 import Utils
 
 public final class AoC_2026_Day5: Puzzle {
@@ -75,14 +75,14 @@ private enum Button: Hashable {
 private extension Int {
     func valueAfterPressing(button: Button) -> Int? {
         switch button {
-        case .append(let digits): return Int("\(self)\(digits)")
-        case .multiply(let factor):
-            let (product, overflow) = multipliedReportingOverflow(by: factor)
-            return overflow ? nil : product
-        case .divide(let divisor): return self / divisor
-        case .replace(let old, let new): return Int(String(self).replacingOccurrences(of: old, with: new))
-        case .octal: return Int(String(self, radix: 8))
-        case .backspace: return self / 10
+            case let .append(digits): return Int("\(self)\(digits)")
+            case let .multiply(factor):
+                let (product, overflow) = multipliedReportingOverflow(by: factor)
+                return overflow ? nil : product
+            case let .divide(divisor): return self / divisor
+            case let .replace(old, new): return Int(String(self).replacingOccurrences(of: old, with: new))
+            case .octal: return Int(String(self, radix: 8))
+            case .backspace: return self / 10
         }
     }
 }

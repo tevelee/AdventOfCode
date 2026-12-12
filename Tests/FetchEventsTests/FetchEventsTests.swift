@@ -1,5 +1,5 @@
-import Foundation
 import FetchEvents
+import Foundation
 import Testing
 
 @MainActor
@@ -25,12 +25,12 @@ private struct FetchEventsTests {
         let website = EventWebsite { request in
             let url = try #require(request.url)
             switch url.path {
-            case "/2026/day/1": return response(url, 200, "text/html", statement)
-            case "/2026/day/1/input":
-                attempts += 1
-                return attempts == 1 ? response(url, 503, "text/html", "<h1>Unavailable</h1>")
-                                     : response(url, 200, "text/plain", "puzzle input\n")
-            default: return response(url, 404, "text/plain", locked)
+                case "/2026/day/1": return response(url, 200, "text/html", statement)
+                case "/2026/day/1/input":
+                    attempts += 1
+                    return attempts == 1 ? response(url, 503, "text/html", "<h1>Unavailable</h1>")
+                        : response(url, 200, "text/plain", "puzzle input\n")
+                default: return response(url, 404, "text/plain", locked)
             }
         }
 
@@ -62,13 +62,13 @@ private struct FetchEventsTests {
     func failedStatementsAndLoginPagesSurfaceErrors() async throws {
         let command = try FetchEvents.parse(["."])
         for (status, body) in [(503, "<main>Unavailable</main>"), (200, "<main>Sign in</main>")] {
-            let website = EventWebsite { request in response(try #require(request.url), status, "text/html", body) }
+            let website = EventWebsite { request in try response(#require(request.url), status, "text/html", body) }
             await #expect(throws: EventWebsite.FetchError.self) { try await command.fetchEvents(from: website) }
         }
         let id = PuzzleDay(year: 2026, day: 1)
-        let login = EventWebsite { request in response(try #require(request.url), 400, "text/plain", "Please log in to get your puzzle input.") }
+        let login = EventWebsite { request in try response(#require(request.url), 400, "text/plain", "Please log in to get your puzzle input.") }
         await #expect(throws: EventWebsite.FetchError.invalidSession) { try await login.fetch(.input, for: id) }
-        let html = EventWebsite { request in response(try #require(request.url), 200, "text/html", "<html>Sign in</html>") }
+        let html = EventWebsite { request in try response(#require(request.url), 200, "text/html", "<html>Sign in</html>") }
         await #expect(throws: EventWebsite.FetchError.self) { try await html.fetch(.input, for: id) }
     }
 }

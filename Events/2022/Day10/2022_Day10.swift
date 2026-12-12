@@ -27,7 +27,7 @@ public final class AoC_2022_Day10: Puzzle {
         var screen = ""
         try await forEachCycle { cycle, registerX in
             let column = (cycle - 1) % 40
-            if column == 0 && cycle > 1 { screen.append("\n") }
+            if column == 0, cycle > 1 { screen.append("\n") }
             let sprite = (registerX - 1)...(registerX + 1)
             screen.append(sprite.contains(column) ? "#" : ".")
         }
@@ -43,12 +43,12 @@ public final class AoC_2022_Day10: Puzzle {
         var registerX = 1
         for try await line in input.lines {
             try Task.checkCancellation()
-            let instruction: Instruction = line == "noop" ? .noop : .addX(try addX.parse(line, as: "CPU instruction").1)
+            let instruction: Instruction = try line == "noop" ? .noop : .addX(addX.parse(line, as: "CPU instruction").1)
             for _ in 0..<instruction.cycleCount {
                 cycle += 1
                 tick(cycle, registerX)
             }
-            if case .addX(let amount) = instruction {
+            if case let .addX(amount) = instruction {
                 registerX += amount
             }
         }
@@ -62,8 +62,8 @@ private enum Instruction {
 
     var cycleCount: Int {
         switch self {
-        case .noop: 1
-        case .addX: 2
+            case .noop: 1
+            case .addX: 2
         }
     }
 }

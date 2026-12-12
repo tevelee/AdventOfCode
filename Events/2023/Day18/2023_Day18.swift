@@ -70,11 +70,11 @@ private enum Direction: Character {
 
     static func from(hexDigit: Character) -> Direction {
         switch hexDigit {
-        case "0": .right
-        case "1": .down
-        case "2": .left
-        case "3": .up
-        default: fatalError("Invalid direction digit: \(hexDigit)")
+            case "0": .right
+            case "1": .down
+            case "2": .left
+            case "3": .up
+            default: fatalError("Invalid direction digit: \(hexDigit)")
         }
     }
 }
@@ -85,10 +85,10 @@ private struct Position: Hashable {
     mutating func perform(_ move: Move) {
         let length = move.length
         switch move.direction {
-        case .up: y += length
-        case .left: x -= length
-        case .down: y -= length
-        case .right: x += length
+            case .up: y += length
+            case .left: x -= length
+            case .down: y -= length
+            case .right: x += length
         }
     }
 }

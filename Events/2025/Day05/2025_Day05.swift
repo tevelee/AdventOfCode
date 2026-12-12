@@ -6,7 +6,7 @@ public final class AoC_2025_Day5: Puzzle {
 
     public init(_ input: Input) throws {
         let (ranges, ingredients) = try input.wholeInput.paragraphs.elements()
-        freshIDs = RangeSet(try ranges.map { line in
+        freshIDs = try RangeSet(ranges.map { line in
             let (first, last) = try line.split(separator: "-", omittingEmptySubsequences: false).elements()
             guard let lower = UInt(first), let upper = UInt(last), lower <= upper, upper < UInt.max else {
                 throw ParseError("Invalid fresh ingredient range: \(line)")

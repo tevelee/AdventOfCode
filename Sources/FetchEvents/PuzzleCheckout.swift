@@ -99,7 +99,7 @@ private struct PackageManifest {
 
     private static func entry(for directory: URL) throws -> String {
         let year = directory.lastPathComponent
-        let paths = Set(try FileManager.default.subpathsOfDirectory(atPath: directory.path))
+        let paths = try Set(FileManager.default.subpathsOfDirectory(atPath: directory.path))
         let days = paths.compactMap { $0.wholeMatch(of: /Day([0-9]{2})/)?.1 }.sorted()
         func daysWithFile(_ suffix: String) -> [Int] {
             days.compactMap { day in

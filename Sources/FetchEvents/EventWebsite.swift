@@ -18,9 +18,9 @@ package struct EventWebsite {
 
         package var description: String {
             switch self {
-            case .invalidSession: "Advent of Code requires a valid session for this input."
-            case let .httpStatus(status, url): "HTTP \(status) while fetching \(url)."
-            case let .invalidResponse(url): "Unexpected response while fetching \(url)."
+                case .invalidSession: "Advent of Code requires a valid session for this input."
+                case let .httpStatus(status, url): "HTTP \(status) while fetching \(url)."
+                case let .invalidResponse(url): "Unexpected response while fetching \(url)."
             }
         }
     }
@@ -48,20 +48,20 @@ package struct EventWebsite {
         guard let http = response as? HTTPURLResponse else { throw FetchError.invalidResponse(url) }
         let body = String(data: data, encoding: .utf8)
         switch http.statusCode {
-        case 401, 403:
-            throw FetchError.invalidSession
-        case 400, 404:
-            if body?.contains("Please don't repeatedly request this endpoint before it unlocks!") == true { return .locked }
-            if body?.contains("Please log in to get your puzzle input.") == true { throw FetchError.invalidSession }
-            throw FetchError.httpStatus(http.statusCode, url)
-        case 200:
-            guard let body, !body.isEmpty else { throw FetchError.invalidResponse(url) }
-            if body.hasPrefix("Please don't repeatedly request this endpoint before it unlocks!") { return .locked }
-            if body.hasPrefix("Please log in to get your puzzle input.") { throw FetchError.invalidSession }
-            if resource == .input, http.mimeType != "text/plain" { throw FetchError.invalidResponse(url) }
-            return .available(data)
-        default:
-            throw FetchError.httpStatus(http.statusCode, url)
+            case 401, 403:
+                throw FetchError.invalidSession
+            case 400, 404:
+                if body?.contains("Please don't repeatedly request this endpoint before it unlocks!") == true { return .locked }
+                if body?.contains("Please log in to get your puzzle input.") == true { throw FetchError.invalidSession }
+                throw FetchError.httpStatus(http.statusCode, url)
+            case 200:
+                guard let body, !body.isEmpty else { throw FetchError.invalidResponse(url) }
+                if body.hasPrefix("Please don't repeatedly request this endpoint before it unlocks!") { return .locked }
+                if body.hasPrefix("Please log in to get your puzzle input.") { throw FetchError.invalidSession }
+                if resource == .input, http.mimeType != "text/plain" { throw FetchError.invalidResponse(url) }
+                return .available(data)
+            default:
+                throw FetchError.httpStatus(http.statusCode, url)
         }
     }
 }

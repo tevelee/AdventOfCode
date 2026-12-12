@@ -68,14 +68,14 @@ private struct Hand: Comparable {
             }
             groups[0] += jokers
             self = switch groups {
-            case [5]: .fiveOfAKind
-            case [4, 1]: .fourOfAKind
-            case [3, 2]: .fullHouse
-            case [3, 1, 1]: .threeOfAKind
-            case [2, 2, 1]: .twoPairs
-            case [2, 1, 1, 1]: .onePair
-            case [1, 1, 1, 1, 1]: .highCard
-            default: preconditionFailure("A hand must have five cards")
+                case [5]: .fiveOfAKind
+                case [4, 1]: .fourOfAKind
+                case [3, 2]: .fullHouse
+                case [3, 1, 1]: .threeOfAKind
+                case [2, 2, 1]: .twoPairs
+                case [2, 1, 1, 1]: .onePair
+                case [1, 1, 1, 1, 1]: .highCard
+                default: preconditionFailure("A hand must have five cards")
             }
         }
     }
@@ -113,20 +113,20 @@ extension Card: Comparable {
 extension Card {
     private var value: Int {
         switch self {
-        case .ace: 14
-        case .king: 13
-        case .queen: 12
-        case .jack: 11
-        case .number10: 10
-        case .number9: 9
-        case .number8: 8
-        case .number7: 7
-        case .number6: 6
-        case .number5: 5
-        case .number4: 4
-        case .number3: 3
-        case .number2: 2
-        case .joker: 1
+            case .ace: 14
+            case .king: 13
+            case .queen: 12
+            case .jack: 11
+            case .number10: 10
+            case .number9: 9
+            case .number8: 8
+            case .number7: 7
+            case .number6: 6
+            case .number5: 5
+            case .number4: 4
+            case .number3: 3
+            case .number2: 2
+            case .joker: 1
         }
     }
 }

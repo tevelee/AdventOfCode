@@ -1,6 +1,6 @@
 import Algorithms
 
-@inlinable public prefix func !<T>(keyPath: KeyPath<T, Bool> & Sendable) -> @Sendable (T) -> Bool {
+@inlinable public prefix func ! <T>(keyPath: KeyPath<T, Bool> & Sendable) -> @Sendable (T) -> Bool {
     { !$0[keyPath: keyPath] }
 }
 
@@ -47,6 +47,7 @@ import Algorithms
 @inlinable public func += <Element>(lhs: inout Set<Element>, rhs: Element) {
     lhs += [rhs]
 }
+
 @inlinable public func += <Element>(lhs: inout Set<Element>, rhs: some Collection<Element>) {
     lhs.formUnion(rhs)
 }

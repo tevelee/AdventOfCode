@@ -83,11 +83,11 @@ private struct Keypad {
 
     private static func arrow(for edge: SimpleEdge<GridGraph.Vertex>) -> Character {
         switch (edge.destination.x - edge.source.x, edge.destination.y - edge.source.y) {
-        case (1, 0): ">"
-        case (-1, 0): "<"
-        case (0, 1): "v"
-        case (0, -1): "^"
-        default: preconditionFailure("Keypad moves connect adjacent keys")
+            case (1, 0): ">"
+            case (-1, 0): "<"
+            case (0, 1): "v"
+            case (0, -1): "^"
+            default: preconditionFailure("Keypad moves connect adjacent keys")
         }
     }
 }

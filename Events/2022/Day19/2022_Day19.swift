@@ -107,10 +107,10 @@ private enum Robot: String {
 
     var material: WritableKeyPath<Materials, Int>? {
         switch self {
-        case .ore: \.ore
-        case .clay: \.clay
-        case .obsidian: \.obsidian
-        case .geode: nil
+            case .ore: \.ore
+            case .clay: \.clay
+            case .obsidian: \.obsidian
+            case .geode: nil
         }
     }
 }

@@ -1,5 +1,5 @@
-import Foundation
 import ArgumentParser
+import Foundation
 import SwiftSoup
 
 @MainActor
@@ -38,11 +38,11 @@ package struct FetchEvents: AsyncParsableCommand {
         for year in start...end {
             for number in PuzzleDay.days(in: year) {
                 let day = PuzzleDay(year: year, day: number)
-                guard case .available(let data) = try await website.fetch(.statement, for: day) else { break }
+                guard case let .available(data) = try await website.fetch(.statement, for: day) else { break }
                 let statements = try convertTaskToMarkdown(String(decoding: data, as: UTF8.self), from: day)
                 var input: Data?
                 if downloadInputs, try checkout.needsInput(for: day) {
-                    guard case .available(let data) = try await website.fetch(.input, for: day) else { break }
+                    guard case let .available(data) = try await website.fetch(.input, for: day) else { break }
                     input = data
                 }
                 try checkout.register(day, solution: sourceFileTemplate(for: day), tests: testFileTemplate(for: day),
@@ -74,44 +74,44 @@ package struct FetchEvents: AsyncParsableCommand {
         }
         let text = try element.text(trimAndNormaliseWhitespace: false)
         return switch element.tagName() {
-        case "h1":
-            "# \(text)"
-        case "h2":
-            "## \(text)"
-        case "h3":
-            "### \(text)"
-        case "h4":
-            "#### \(text)"
-        case "h5":
-            "##### \(text)"
-        case "h6":
-            "##### \(text)"
-        case "span" where element.hasAttr("title"):
-            try "\(text)<!--- \(element.attr("title")) -->"
-        case "p", "div", "span":
-            try element.getChildNodes().map(convert).joined()
-        case "li":
-            try markdownListItem(element)
-        case "em" where element.hasClass("star"):
-            "***\(text)***"
-        case "em":
-            "**\(text)**"
-        case "s":
-            "~\(text)~"
-        case "a":
-            try "[\(text)](\(linkDestination(for: element)))"
-        case "code":
-            "`\(text)`"
-        case "pre":
-            fencedCodeBlock(text)
-        case "hr":
-            "---"
-        case "br":
-            "\n"
-        case "ul":
-            try element.getChildNodes().map(convert).joined(separator: "\n")
-        default:
-            text
+            case "h1":
+                "# \(text)"
+            case "h2":
+                "## \(text)"
+            case "h3":
+                "### \(text)"
+            case "h4":
+                "#### \(text)"
+            case "h5":
+                "##### \(text)"
+            case "h6":
+                "##### \(text)"
+            case "span" where element.hasAttr("title"):
+                try "\(text)<!--- \(element.attr("title")) -->"
+            case "p", "div", "span":
+                try element.getChildNodes().map(convert).joined()
+            case "li":
+                try markdownListItem(element)
+            case "em" where element.hasClass("star"):
+                "***\(text)***"
+            case "em":
+                "**\(text)**"
+            case "s":
+                "~\(text)~"
+            case "a":
+                try "[\(text)](\(linkDestination(for: element)))"
+            case "code":
+                "`\(text)`"
+            case "pre":
+                fencedCodeBlock(text)
+            case "hr":
+                "---"
+            case "br":
+                "\n"
+            case "ul":
+                try element.getChildNodes().map(convert).joined(separator: "\n")
+            default:
+                text
         }
     }
 
@@ -145,17 +145,17 @@ package struct FetchEvents: AsyncParsableCommand {
 
         return #"""
         import Utils
-        
+
         public final class \#(id.className): Puzzle {
             private let input: Input
-        
+
             public init(_ input: Input) {
                 self.input = input
             }
-        
+
         \#(solutions)
         }
-        
+
         """#
     }
 
@@ -177,9 +177,9 @@ package struct FetchEvents: AsyncParsableCommand {
         import \#(id.moduleName)
         import Testing
         import Utils
-        
+
         private typealias CurrentPuzzle = \#(id.className)
-        
+
         extension Year\#(id.year) {
             @Suite(.disabled("Puzzle solution pending"))
             struct Day\#(id.day) {

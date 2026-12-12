@@ -10,19 +10,19 @@ public final class AoC_2022_Day7: Puzzle {
         for line in try input.wholeInput.lines {
             let current = path.last!
             switch line {
-            case "$ cd /": path = [root]
-            case "$ cd ..": if path.count > 1 { path.removeLast() }
-            case "$ ls": break
-            default:
-                if line.hasPrefix("$ cd ") {
-                    path.append(current.directory(named: String(line.dropFirst(5))))
-                } else if line.hasPrefix("dir ") {
-                    _ = current.directory(named: String(line.dropFirst(4)))
-                } else {
-                    let fields = line.split(separator: " ", maxSplits: 1)
-                    guard fields.count == 2, let size = Int(fields[0]) else { throw ParseError() }
-                    current.files[String(fields[1])] = size
-                }
+                case "$ cd /": path = [root]
+                case "$ cd ..": if path.count > 1 { path.removeLast() }
+                case "$ ls": break
+                default:
+                    if line.hasPrefix("$ cd ") {
+                        path.append(current.directory(named: String(line.dropFirst(5))))
+                    } else if line.hasPrefix("dir ") {
+                        _ = current.directory(named: String(line.dropFirst(4)))
+                    } else {
+                        let fields = line.split(separator: " ", maxSplits: 1)
+                        guard fields.count == 2, let size = Int(fields[0]) else { throw ParseError() }
+                        current.files[String(fields[1])] = size
+                    }
             }
         }
         var sizes: [Int] = []

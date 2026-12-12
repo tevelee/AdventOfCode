@@ -51,7 +51,7 @@ public final class AoC_2023_Day21: Puzzle {
                 for direction in directions {
                     let neighbor = plot &+ direction
                     // Adjacent plots lie on successive BFS layers, so only the preceding layer can lead back.
-                    if !previous.contains(neighbor) && isOpen(neighbor) { next.insert(neighbor) }
+                    if !previous.contains(neighbor), isOpen(neighbor) { next.insert(neighbor) }
                 }
             }
             if next.isEmpty { break }

@@ -75,7 +75,7 @@ public final class AoC_2023_Day23: Puzzle {
             var current = edge.destination
             var length = 1
             while true {
-                if respectingSlopes && !canLeave(previous, toward: current) { return nil }
+                if respectingSlopes, !canLeave(previous, toward: current) { return nil }
                 if let destination = junctionIndex[current] { return Corridor(destination: destination, length: length) }
                 let next = trails.outgoingEdges(of: current).first { $0.destination != previous }!.destination
                 previous = current
@@ -87,11 +87,11 @@ public final class AoC_2023_Day23: Puzzle {
 
     private func canLeave(_ tile: GridGraph.Vertex, toward next: GridGraph.Vertex) -> Bool {
         switch tiles[tile.y][tile.x] {
-        case "^": next.y < tile.y
-        case "v": next.y > tile.y
-        case "<": next.x < tile.x
-        case ">": next.x > tile.x
-        default: true
+            case "^": next.y < tile.y
+            case "v": next.y > tile.y
+            case "<": next.x < tile.x
+            case ">": next.x > tile.x
+            default: true
         }
     }
 }

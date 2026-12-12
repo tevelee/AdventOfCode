@@ -43,7 +43,7 @@ public final class AoC_2026_Day3: Puzzle {
 
 private struct Position: Hashable, CustomStringConvertible {
     let x, y: Int
-    
+
     var description: String {
         "(\(x),\(y))"
     }
@@ -51,7 +51,7 @@ private struct Position: Hashable, CustomStringConvertible {
 
 private struct Vector: Hashable {
     let x, y: Int
-    
+
     var rotatedBy90: Vector {
         Vector(x: y, y: -x)
     }

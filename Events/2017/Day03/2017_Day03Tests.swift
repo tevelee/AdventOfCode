@@ -46,7 +46,7 @@ extension Year2017 {
         func spiralNeighborSums() throws {
             let problem = try CurrentPuzzle("747")
             #expect(problem.neighborSums(count: 23) == [
-                1, 1, 2, 4, 5, 10, 11, 23, 25, 26, 54, 57, 59, 122, 133, 142, 147, 304, 330, 351, 362, 747, 806
+                1, 1, 2, 4, 5, 10, 11, 23, 25, 26, 54, 57, 59, 122, 133, 142, 147, 304, 330, 351, 362, 747, 806,
             ])
         }
 

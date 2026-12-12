@@ -1,5 +1,5 @@
-extension Collection where Element: Equatable {
-    @inlinable public func hasPrefix(_ other: some Collection<Element>) -> Bool {
+public extension Collection where Element: Equatable {
+    @inlinable func hasPrefix(_ other: some Collection<Element>) -> Bool {
         starts(with: other)
     }
 }

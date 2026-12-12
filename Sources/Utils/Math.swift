@@ -1,5 +1,5 @@
-import Foundation
 import Algorithms
+import Foundation
 
 @inlinable public func pow(_ exponent: Int, base: Int = 2) -> Int {
     precondition(exponent >= 0 && (exponent != 0 || base != 0))
@@ -42,12 +42,12 @@ import Algorithms
     return abs((a / greatestCommonDivisor(a, b)) * b)
 }
 
-extension Sequence {
-    @inlinable public func lowestCommonMultiple() -> Int where Element == Int {
+public extension Sequence {
+    @inlinable func lowestCommonMultiple() -> Int where Element == Int {
         Utils.lowestCommonMultiple(of: self)
     }
 
-    @inlinable public func lowestCommonMultiple(of property: (Element) -> Int) -> Int {
+    @inlinable func lowestCommonMultiple(of property: (Element) -> Int) -> Int {
         lazy.map(property).lowestCommonMultiple()
     }
 }
@@ -68,7 +68,7 @@ extension Sequence {
 }
 
 @usableFromInline
-internal func commonDivisor(_ a: UInt, _ b: UInt) -> UInt {
+func commonDivisor(_ a: UInt, _ b: UInt) -> UInt {
     var dividend = a
     var divisor = b
     while divisor != 0 {
@@ -77,12 +77,12 @@ internal func commonDivisor(_ a: UInt, _ b: UInt) -> UInt {
     return dividend
 }
 
-extension Sequence {
-    @inlinable public func greatestCommonDivisor() -> Int where Element == Int {
+public extension Sequence {
+    @inlinable func greatestCommonDivisor() -> Int where Element == Int {
         Utils.greatestCommonDivisor(of: self)
     }
 
-    @inlinable public func greatestCommonDivisor(of property: (Element) -> Int) -> Int {
+    @inlinable func greatestCommonDivisor(of property: (Element) -> Int) -> Int {
         lazy.map(property).greatestCommonDivisor()
     }
 }

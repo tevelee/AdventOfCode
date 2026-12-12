@@ -48,13 +48,13 @@ public final class AoC_2024_Day9: Puzzle {
     public func solvePart2() -> Int {
         var gaps = gaps
         // Gaps only shrink. Each file size can resume where it last found a fit.
-        let largestFile = files.lazy.map { $0.blocks.count }.max() ?? 0
+        let largestFile = files.lazy.map(\.blocks.count).max() ?? 0
         var firstCandidateGapBySize = Array(repeating: gaps.startIndex, count: largestFile + 1)
         var checksum = 0
         for file in files.reversed() {
             let size = file.blocks.count
             var index = firstCandidateGapBySize[size]
-            while index < gaps.endIndex && gaps[index].count < size { index += 1 }
+            while index < gaps.endIndex, gaps[index].count < size { index += 1 }
             firstCandidateGapBySize[size] = index
 
             if index < gaps.endIndex, gaps[index].lowerBound < file.blocks.lowerBound {

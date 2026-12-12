@@ -15,7 +15,7 @@ public final class AoC_2023_Day8: Puzzle {
         }
         guard !self.instructions.isEmpty else { throw ParseError("Missing navigation instructions") }
         let route = /(?<origin>.*?) = \((?<left>.*?), (?<right>.*?)\)/
-        self.routes = Dictionary(uniqueKeysWithValues: network.compactMap { line in
+        routes = Dictionary(uniqueKeysWithValues: network.compactMap { line in
             guard let match = line.firstMatch(of: route)?.output else {
                 return nil
             }

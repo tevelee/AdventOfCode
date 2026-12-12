@@ -4,7 +4,7 @@ public final class AoC_2021_Day20: Puzzle {
     private lazy var imageAfterTwoSteps = inputImage.enhanced(using: enhancement, times: 2)
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {

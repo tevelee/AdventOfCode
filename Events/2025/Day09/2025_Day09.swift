@@ -24,7 +24,7 @@ public final class AoC_2025_Day9: Puzzle {
         for (index, first) in redTiles.enumerated() {
             for second in redTiles[(index + 1)...] {
                 let area = first.rectangleArea(to: second)
-                if area > largest && allowed(first, second) { largest = area }
+                if area > largest, allowed(first, second) { largest = area }
             }
         }
         return largest
@@ -66,9 +66,9 @@ private struct TheaterFloor {
                     }
                 } else {
                     let top = min(a.y, b.y), bottom = max(a.y, b.y)
-                    if top <= y && y <= bottom { onBoundary[a.x] = true }
+                    if top <= y, y <= bottom { onBoundary[a.x] = true }
                     // Count just one edge at a shared corner when casting a ray.
-                    if top <= y && y < bottom { crossing[a.x].toggle() }
+                    if top <= y, y < bottom { crossing[a.x].toggle() }
                 }
             }
 
@@ -77,7 +77,7 @@ private struct TheaterFloor {
             var prefix = [0]
             for x in columns.indices {
                 if crossing[x] { inside.toggle() }
-                if !inside && !onBoundary[x] { exteriorInRow += 1 }
+                if !inside, !onBoundary[x] { exteriorInRow += 1 }
                 prefix.append(above[x + 1] + exteriorInRow)
             }
             counts.append(prefix)

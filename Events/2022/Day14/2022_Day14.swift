@@ -43,7 +43,7 @@ public final class AoC_2022_Day14: Puzzle {
         var settled = 0
         while let grain = descent.last {
             let nextRow = grain.y + 1
-            if floor == nil && nextRow > deepestRock { break }
+            if floor == nil, nextRow > deepestRock { break }
             if nextRow != floor, let next = grain.fallOptions.first(where: { !occupied.contains($0) }) {
                 descent.append(next)
             } else {

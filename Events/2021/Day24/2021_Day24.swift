@@ -5,7 +5,7 @@ public final class AoC_2021_Day24: Puzzle {
     private let instructions: [Instruction]?
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -46,11 +46,11 @@ public final class AoC_2021_Day24: Puzzle {
         for (index, instructions) in blocks.enumerated() {
             guard let block = DigitBlock(instructions) else { return nil }
             switch block {
-            case .push(let offset):
-                stack.append((index, offset))
-            case .pop(let check):
-                guard let earlier = stack.popLast() else { return nil }
-                pairs.append(DigitConstraint(earlier: earlier.index, later: index, offset: earlier.offset + check))
+                case let .push(offset):
+                    stack.append((index, offset))
+                case let .pop(check):
+                    guard let earlier = stack.popLast() else { return nil }
+                    pairs.append(DigitConstraint(earlier: earlier.index, later: index, offset: earlier.offset + check))
             }
         }
         return stack.isEmpty ? pairs : nil
@@ -66,11 +66,11 @@ public final class AoC_2021_Day24: Puzzle {
         var digits = inputDigits.makeIterator()
         for instruction in instructions {
             switch instruction {
-            case let .input(destination):
-                registers[destination] = digits.next()!
-            case let .binary(operation, destination, operand):
-                let lhs = registers[destination, default: 0]
-                registers[destination] = operation.apply(lhs, operand.value(in: registers))
+                case let .input(destination):
+                    registers[destination] = digits.next()!
+                case let .binary(operation, destination, operand):
+                    let lhs = registers[destination, default: 0]
+                    registers[destination] = operation.apply(lhs, operand.value(in: registers))
             }
         }
         return registers
@@ -91,8 +91,8 @@ private enum Operand: Equatable {
 
     func value(in registers: [Register: Int]) -> Int {
         switch self {
-        case let .register(register): registers[register, default: 0]
-        case let .literal(value): value
+            case let .register(register): registers[register, default: 0]
+            case let .literal(value): value
         }
     }
 }
@@ -102,11 +102,11 @@ private enum BinaryOperation: String {
 
     func apply(_ lhs: Int, _ rhs: Int) -> Int {
         switch self {
-        case .add: lhs + rhs
-        case .mul: lhs * rhs
-        case .div: lhs / rhs
-        case .mod: lhs % rhs
-        case .eql: lhs == rhs ? 1 : 0
+            case .add: lhs + rhs
+            case .mul: lhs * rhs
+            case .div: lhs / rhs
+            case .mod: lhs % rhs
+            case .eql: lhs == rhs ? 1 : 0
         }
     }
 }
@@ -154,7 +154,7 @@ private enum DigitBlock {
         func addend(to register: Register, after preceding: Instruction) -> Int? {
             for (previous, current) in instructions.adjacentPairs() where previous == preceding {
                 guard case .binary(.add, register, let operand) = current else { continue }
-                guard case .literal(let offset) = operand else { return nil }
+                guard case let .literal(offset) = operand else { return nil }
                 return offset
             }
             return nil

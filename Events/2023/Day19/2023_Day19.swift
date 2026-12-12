@@ -21,7 +21,7 @@ public final class AoC_2023_Day19: Puzzle {
         }
         workflows = try Dictionary(uniqueKeysWithValues: flows.map { line in
             let fields = try workflow.parse(line, as: "workflow")
-            return (String(fields.name), try fields.rules.split(separator: ",").map(rule))
+            return try (String(fields.name), fields.rules.split(separator: ",").map(rule))
         })
         self.parts = parts.map { line in
             Dictionary(uniqueKeysWithValues: line.matches(of: rating).map {
@@ -36,7 +36,7 @@ public final class AoC_2023_Day19: Puzzle {
 
     private func isAccepted(_ part: [Character: Int]) -> Bool {
         var decision = Decision.redirect("in")
-        while case .redirect(let name) = decision {
+        while case let .redirect(name) = decision {
             guard let rule = workflows[name]?.first(where: { $0.condition?.matches(part) ?? true }) else { return false }
             decision = rule.decision
         }
@@ -49,25 +49,25 @@ public final class AoC_2023_Day19: Puzzle {
 
     private func acceptedCombinations(in ranges: [Character: Range<Int>], at decision: Decision) -> Int {
         switch decision {
-        case .reject: return 0
-        case .accept: return ranges.values.product(of: \.count)
-        case .redirect(let name):
-            var remaining = ranges
-            var accepted = 0
-            for rule in workflows[name]! {
-                guard let condition = rule.condition else {
-                    return accepted + acceptedCombinations(in: remaining, at: rule.decision)
+            case .reject: return 0
+            case .accept: return ranges.values.product(of: \.count)
+            case let .redirect(name):
+                var remaining = ranges
+                var accepted = 0
+                for rule in workflows[name]! {
+                    guard let condition = rule.condition else {
+                        return accepted + acceptedCombinations(in: remaining, at: rule.decision)
+                    }
+                    let (match, rest) = condition.split(remaining[condition.category]!)
+                    if !match.isEmpty {
+                        var matched = remaining
+                        matched[condition.category] = match
+                        accepted += acceptedCombinations(in: matched, at: rule.decision)
+                    }
+                    if rest.isEmpty { break }
+                    remaining[condition.category] = rest
                 }
-                let (match, rest) = condition.split(remaining[condition.category]!)
-                if !match.isEmpty {
-                    var matched = remaining
-                    matched[condition.category] = match
-                    accepted += acceptedCombinations(in: matched, at: rule.decision)
-                }
-                if rest.isEmpty { break }
-                remaining[condition.category] = rest
-            }
-            return accepted
+                return accepted
         }
     }
 }
@@ -103,9 +103,9 @@ private enum Decision: Equatable {
 
     init(_ destination: Substring) {
         switch destination {
-        case "A": self = .accept
-        case "R": self = .reject
-        default: self = .redirect(String(destination))
+            case "A": self = .accept
+            case "R": self = .reject
+            default: self = .redirect(String(destination))
         }
     }
 }

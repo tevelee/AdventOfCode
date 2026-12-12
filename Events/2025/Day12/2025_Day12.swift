@@ -91,7 +91,7 @@ private struct Region {
         let presents = shapeOrder.flatMap { Array(repeating: $0, count: counts[$0]) }
         // Each candidate is a placement of one present. Choosing it eliminates
         // every other placement that would occupy one of the same tiles.
-        let footprints = placements.flatMap { $0 }
+        let footprints = placements.flatMap(\.self)
         var placementsOnTile = Array(repeating: BitSet(), count: width * height)
         for (index, cells) in footprints.enumerated() {
             for tile in cells { placementsOnTile[tile].insert(index) }

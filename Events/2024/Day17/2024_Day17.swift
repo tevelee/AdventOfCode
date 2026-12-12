@@ -14,7 +14,7 @@ public final class AoC_2024_Day17: Puzzle {
         Program:\ (?<program>.+)\n?
         /#
         guard let match = try input.wholeInput.wholeMatch(of: regex),
-            let a = Int(match.a), let b = Int(match.b), let c = Int(match.c) else { throw ParseError() }
+              let a = Int(match.a), let b = Int(match.b), let c = Int(match.c) else { throw ParseError() }
         registers = Registers(a: a, b: b, c: c)
         rawProgram = match.program.integers
         program = try match.program.matches(of: /(?<opcode>\d),(?<operand>\d),?/).map { match in
@@ -65,7 +65,7 @@ public final class AoC_2024_Day17: Puzzle {
 }
 
 private struct Registers {
-    var a,b,c: Int
+    var a, b, c: Int
 
     func overriding(a: Int) -> Registers {
         Registers(a: a, b: b, c: c)
@@ -120,8 +120,8 @@ private enum Operand {
 
     func value(registers: Registers) -> Int {
         switch self {
-            case .value(let value): Int(value)
-            case .register(let keyPath): registers[keyPath: keyPath]
+            case let .value(value): Int(value)
+            case let .register(keyPath): registers[keyPath: keyPath]
         }
     }
 }

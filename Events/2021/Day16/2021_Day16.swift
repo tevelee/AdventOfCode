@@ -39,21 +39,21 @@ private enum Packet {
 
     var versionSum: Int {
         switch self {
-        case let .literal(version, _): version
-        case let .operation(version, _, subpackets): version + subpackets.sum(of: \.versionSum)
+            case let .literal(version, _): version
+            case let .operation(version, _, subpackets): version + subpackets.sum(of: \.versionSum)
         }
     }
 
     var value: Int {
         switch self {
-        case let .literal(_, value): value
-        case let .operation(_, .sum, packets): packets.sum(of: \.value)
-        case let .operation(_, .product, packets): packets.product(of: \.value)
-        case let .operation(_, .minimum, packets): packets.minValue(of: \.value) ?? 0
-        case let .operation(_, .maximum, packets): packets.maxValue(of: \.value) ?? 0
-        case let .operation(_, .greaterThan, packets): packets[0].value > packets[1].value ? 1 : 0
-        case let .operation(_, .lessThan, packets): packets[0].value < packets[1].value ? 1 : 0
-        case let .operation(_, .equalTo, packets): packets[0].value == packets[1].value ? 1 : 0
+            case let .literal(_, value): value
+            case let .operation(_, .sum, packets): packets.sum(of: \.value)
+            case let .operation(_, .product, packets): packets.product(of: \.value)
+            case let .operation(_, .minimum, packets): packets.minValue(of: \.value) ?? 0
+            case let .operation(_, .maximum, packets): packets.maxValue(of: \.value) ?? 0
+            case let .operation(_, .greaterThan, packets): packets[0].value > packets[1].value ? 1 : 0
+            case let .operation(_, .lessThan, packets): packets[0].value < packets[1].value ? 1 : 0
+            case let .operation(_, .equalTo, packets): packets[0].value == packets[1].value ? 1 : 0
         }
     }
 
@@ -65,7 +65,7 @@ private enum Packet {
 
     private static func decode(_ digits: Span<UInt8>, bits: inout Range<Int>) throws(ParseError) -> Self {
         func read(_ width: Int) throws(ParseError) -> Int {
-            digits.integer(in: try bits.take(width))
+            try digits.integer(in: bits.take(width))
         }
 
         let version = try read(3)
@@ -88,18 +88,18 @@ private enum Packet {
             let bitCount = try read(15)
             var body = try bits.take(bitCount)
             while !body.isEmpty {
-                subpackets.append(try decode(digits, bits: &body))
+                try subpackets.append(decode(digits, bits: &body))
             }
         } else {
             let packetCount = try read(11)
             for _ in 0..<packetCount {
-                subpackets.append(try decode(digits, bits: &bits))
+                try subpackets.append(decode(digits, bits: &bits))
             }
         }
         switch operation {
-        case .greaterThan, .lessThan, .equalTo:
-            guard subpackets.count == 2 else { throw ParseError("Comparison requires two operands") }
-        default: break
+            case .greaterThan, .lessThan, .equalTo:
+                guard subpackets.count == 2 else { throw ParseError("Comparison requires two operands") }
+            default: break
         }
         return .operation(version: version, operation, subpackets: subpackets)
     }

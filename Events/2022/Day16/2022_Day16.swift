@@ -1,5 +1,5 @@
-import RegexBuilder
 import Graphs
+import RegexBuilder
 import Utils
 
 public final class AoC_2022_Day16: Puzzle {

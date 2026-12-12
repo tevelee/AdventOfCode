@@ -1,5 +1,5 @@
-extension Sequence {
-    @inlinable public func reduce(_ nextPartialResult: (Element, Element) throws -> Element) rethrows -> Element? {
+public extension Sequence {
+    @inlinable func reduce(_ nextPartialResult: (Element, Element) throws -> Element) rethrows -> Element? {
         var iterator = makeIterator()
         return try iterator.next().map { first in
             try IteratorSequence(iterator).reduce(first, nextPartialResult)
@@ -7,8 +7,8 @@ extension Sequence {
     }
 }
 
-extension AsyncSequence {
-    @inlinable public func reduce(_ nextPartialResult: (Element, Element) throws -> Element) async rethrows -> Element? {
+public extension AsyncSequence {
+    @inlinable func reduce(_ nextPartialResult: (Element, Element) throws -> Element) async rethrows -> Element? {
         var iterator = makeAsyncIterator()
         guard let first = try await iterator.next() else { return nil }
         return try await AsyncIteratorSequence(base: iterator).reduce(first, nextPartialResult)

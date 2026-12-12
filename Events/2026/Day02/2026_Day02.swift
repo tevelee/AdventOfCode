@@ -38,13 +38,13 @@ private enum Color: Int, CaseIterable {
 
     init?(_ symbol: Character) {
         switch symbol {
-        case "r": self = .red
-        case "o": self = .orange
-        case "y": self = .yellow
-        case "g": self = .green
-        case "b": self = .blue
-        case "v": self = .violet
-        default: return nil
+            case "r": self = .red
+            case "o": self = .orange
+            case "y": self = .yellow
+            case "g": self = .green
+            case "b": self = .blue
+            case "v": self = .violet
+            default: return nil
         }
     }
 

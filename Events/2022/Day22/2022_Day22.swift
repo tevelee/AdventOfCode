@@ -1,5 +1,5 @@
-import Utils
 import Algorithms
+import Utils
 
 public final class AoC_2022_Day22: Puzzle {
     private let map: Map
@@ -34,14 +34,14 @@ private struct Position: Hashable, CustomStringConvertible {
 
     func neighborPosition(in direction: Direction, distance: Int = 1) -> Position {
         switch direction {
-        case .left:
-            Position(row: row, column: column - distance)
-        case .right:
-            Position(row: row, column: column + distance)
-        case .up:
-            Position(row: row - distance, column: column)
-        case .down:
-            Position(row: row + distance, column: column)
+            case .left:
+                Position(row: row, column: column - distance)
+            case .right:
+                Position(row: row, column: column + distance)
+            case .up:
+                Position(row: row - distance, column: column)
+            case .down:
+                Position(row: row + distance, column: column)
         }
     }
 
@@ -159,12 +159,12 @@ private struct Cube: MovingStrategy {
 
         var opposite: Face {
             switch self {
-            case .front: .back
-            case .back: .front
-            case .left: .right
-            case .right: .left
-            case .top: .bottom
-            case .bottom: .top
+                case .front: .back
+                case .back: .front
+                case .left: .right
+                case .right: .left
+                case .top: .bottom
+                case .bottom: .top
             }
         }
     }
@@ -175,10 +175,10 @@ private struct Cube: MovingStrategy {
 
         func folded(toward edge: Direction) -> Self {
             switch edge {
-            case .right: Self(face: right, right: face.opposite, down: down)
-            case .left: Self(face: right.opposite, right: face, down: down)
-            case .down: Self(face: down, right: right, down: face.opposite)
-            case .up: Self(face: down.opposite, right: right, down: face)
+                case .right: Self(face: right, right: face.opposite, down: down)
+                case .left: Self(face: right.opposite, right: face, down: down)
+                case .down: Self(face: down, right: right, down: face.opposite)
+                case .up: Self(face: down.opposite, right: right, down: face)
             }
         }
 
@@ -189,8 +189,8 @@ private struct Cube: MovingStrategy {
         // Offsets increase left to right on a horizontal edge and top to bottom on a vertical one.
         func edgeAxis(_ edge: Direction) -> Face {
             switch edge {
-            case .up, .down: right
-            case .left, .right: down
+                case .up, .down: right
+                case .left, .right: down
             }
         }
     }
@@ -201,10 +201,10 @@ private struct Cube: MovingStrategy {
 
         func position(on edge: Direction, offset: Int, size: Int) -> Position {
             switch edge {
-            case .up: Position(row: origin.row, column: origin.column + offset)
-            case .down: Position(row: origin.row + size - 1, column: origin.column + offset)
-            case .left: Position(row: origin.row + offset, column: origin.column)
-            case .right: Position(row: origin.row + offset, column: origin.column + size - 1)
+                case .up: Position(row: origin.row, column: origin.column + offset)
+                case .down: Position(row: origin.row + size - 1, column: origin.column + offset)
+                case .left: Position(row: origin.row + offset, column: origin.column)
+                case .right: Position(row: origin.row + offset, column: origin.column + size - 1)
             }
         }
     }
@@ -255,24 +255,24 @@ private struct Map {
         var state = initialState
         for instruction in instructions {
             switch instruction {
-            case let .turn(rotation):
-                state.facing.apply(rotation: rotation)
-            case let .moveForward(amount):
-                for _ in 1...amount {
-                    let newState = movingStrategy.moveForward(from: state)
-                    if newState.tile.isWall {
-                        break
-                    } else {
-                        state = newState
+                case let .turn(rotation):
+                    state.facing.apply(rotation: rotation)
+                case let .moveForward(amount):
+                    for _ in 1...amount {
+                        let newState = movingStrategy.moveForward(from: state)
+                        if newState.tile.isWall {
+                            break
+                        } else {
+                            state = newState
+                        }
                     }
-                }
             }
         }
         return state
     }
 }
 
-private extension Array where Element == Instruction {
+private extension [Instruction] {
     init(from input: String) throws {
         self = try input.chunked(on: \.isWholeNumber).map { isNumeric, value in
             if isNumeric, let value = Int(value) {
@@ -303,10 +303,10 @@ private enum Direction: Int, CaseIterable {
     case up = 3
 
     mutating func apply(rotation: Rotation) {
-        var rawValue = self.rawValue
+        var rawValue = rawValue
         switch rotation {
-        case .clockwise: rawValue += 1
-        case .counterClockwise: rawValue -= 1
+            case .clockwise: rawValue += 1
+            case .counterClockwise: rawValue -= 1
         }
         self = Direction(rawValue: rawValue)
     }
@@ -319,10 +319,10 @@ private enum Direction: Int, CaseIterable {
 
     var opposite: Direction {
         switch self {
-        case .right: .left
-        case .left: .right
-        case .up: .down
-        case .down: .up
+            case .right: .left
+            case .left: .right
+            case .up: .down
+            case .down: .up
         }
     }
 }

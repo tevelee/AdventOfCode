@@ -5,7 +5,7 @@ public final class AoC_2021_Day4: Puzzle {
     private let boards: [Board]
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {

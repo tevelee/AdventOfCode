@@ -6,9 +6,9 @@ public final class AoC_2022_Day17: Puzzle {
     public init(_ input: Input) throws {
         jets = try input.wholeInput.filter { !$0.isWhitespace }.map { character in
             switch character {
-            case "<": -1
-            case ">": 1
-            default: throw ParseError()
+                case "<": -1
+                case ">": 1
+                default: throw ParseError()
             }
         }
         guard !jets.isEmpty else { throw ParseError() }

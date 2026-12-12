@@ -15,7 +15,7 @@ public final class AoC_2021_Day13: Puzzle {
     private let folds: [Fold]
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -28,7 +28,7 @@ public final class AoC_2021_Day13: Puzzle {
             let coordinates = line.split(separator: ",")
             return Point(x: Int(coordinates[0])!, y: Int(coordinates[1])!)
         })
-        folds = sections.dropFirst().flatMap { $0 }.map { line in
+        folds = sections.dropFirst().flatMap(\.self).map { line in
             let crease = line.split(separator: " ").last!.split(separator: "=")
             let axis = Fold.Axis(rawValue: String(crease[0]))!
             return Fold(axis: axis, position: Int(crease[1])!)
@@ -61,12 +61,12 @@ public final class AoC_2021_Day13: Puzzle {
         var rows = extent(along: .y, coordinate: \.y)
         for fold in folds.prefix(count) {
             switch fold.axis {
-            case .x:
-                columns = fold.extent(afterFolding: columns)
-                dots = Set(dots.map { Point(x: fold.reflect($0.x), y: $0.y) })
-            case .y:
-                rows = fold.extent(afterFolding: rows)
-                dots = Set(dots.map { Point(x: $0.x, y: fold.reflect($0.y)) })
+                case .x:
+                    columns = fold.extent(afterFolding: columns)
+                    dots = Set(dots.map { Point(x: fold.reflect($0.x), y: $0.y) })
+                case .y:
+                    rows = fold.extent(afterFolding: rows)
+                    dots = Set(dots.map { Point(x: $0.x, y: fold.reflect($0.y)) })
             }
         }
         // Keep all creases in the original coordinate system until the sheet is ready to display.

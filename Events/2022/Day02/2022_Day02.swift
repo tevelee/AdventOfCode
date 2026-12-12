@@ -36,18 +36,18 @@ private enum Outcome {
 
     init?(_ character: Character) {
         switch character {
-        case "X": self = .lose
-        case "Y": self = .draw
-        case "Z": self = .win
-        default: return nil
+            case "X": self = .lose
+            case "Y": self = .draw
+            case "Z": self = .win
+            default: return nil
         }
     }
 
     var score: Int {
         switch self {
-        case .win: 6
-        case .draw: 3
-        case .lose: 0
+            case .win: 6
+            case .draw: 3
+            case .lose: 0
         }
     }
 }
@@ -59,35 +59,35 @@ private enum Move {
 
     init?(myMove move: Character) {
         switch move {
-        case "X": self = .rock
-        case "Y": self = .paper
-        case "Z": self = .scissors
-        default: return nil
+            case "X": self = .rock
+            case "Y": self = .paper
+            case "Z": self = .scissors
+            default: return nil
         }
     }
 
     init?(opponentsMove move: Character) {
         switch move {
-        case "A": self = .rock
-        case "B": self = .paper
-        case "C": self = .scissors
-        default: return nil
+            case "A": self = .rock
+            case "B": self = .paper
+            case "C": self = .scissors
+            default: return nil
         }
     }
 
     private func outcome(against move: Move) -> Outcome {
         switch (self, move) {
-        case let (this, that) where this == that: .draw
-        case (.rock, .scissors), (.scissors, .paper), (.paper, .rock): .win
-        default: .lose
+            case let (this, that) where this == that: .draw
+            case (.rock, .scissors), (.scissors, .paper), (.paper, .rock): .win
+            default: .lose
         }
     }
 
     private var standaloneScore: Int {
         switch self {
-        case .rock: 1
-        case .paper: 2
-        case .scissors: 3
+            case .rock: 1
+            case .paper: 2
+            case .scissors: 3
         }
     }
 
@@ -97,10 +97,10 @@ private enum Move {
 
     func move(for outcome: Outcome) -> Move {
         switch (self, outcome) {
-        case (let move, .draw): move
-        case (.rock, .win), (.scissors, .lose): .paper
-        case (.paper, .win), (.rock, .lose): .scissors
-        case (.scissors, .win), (.paper, .lose): .rock
+            case let (move, .draw): move
+            case (.rock, .win), (.scissors, .lose): .paper
+            case (.paper, .win), (.rock, .lose): .scissors
+            case (.scissors, .win), (.paper, .lose): .rock
         }
     }
 }

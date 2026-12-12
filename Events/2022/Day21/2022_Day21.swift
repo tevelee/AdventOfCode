@@ -14,14 +14,14 @@ public final class AoC_2022_Day21: Puzzle {
         func expression(for name: String) throws -> Expression {
             guard let job = jobs[name] else { throw ParseError("Unknown monkey: \(name)") }
             let result: Expression = switch job {
-            case .number(let value): .number(value)
-            case let .operation(left, operation, right):
-                try .operation(expression(for: left), operation, expression(for: right))
+                case let .number(value): .number(value)
+                case let .operation(left, operation, right):
+                    try .operation(expression(for: left), operation, expression(for: right))
             }
             switch name {
-            case "root": return result
-            case "humn": return .human(result)
-            default: return result.foldingConstants()
+                case "root": return result
+                case "humn": return .human(result)
+                default: return result.foldingConstants()
             }
         }
 
@@ -35,9 +35,9 @@ public final class AoC_2022_Day21: Puzzle {
     public func solvePart2() -> Int {
         guard case let .operation(left, _, right) = root else { return root.value() }
         let answer: Int = switch (left, right) {
-        case (.number, .number): root.value()
-        case (.number(let target), _): right.humanValue(toYell: target)
-        default: left.humanValue(toYell: right.value())
+            case (.number, .number): root.value()
+            case let (.number(target), _): right.humanValue(toYell: target)
+            default: left.humanValue(toYell: right.value())
         }
         precondition(left.value(human: answer) == right.value(human: answer))
         return answer
@@ -66,28 +66,28 @@ private enum Operation: String {
 
     func apply(_ left: Int, _ right: Int) -> Int {
         switch self {
-        case .add: left + right
-        case .subtract: left - right
-        case .multiply: left * right
-        case .divide: left / right
+            case .add: left + right
+            case .subtract: left - right
+            case .multiply: left * right
+            case .divide: left / right
         }
     }
 
     func leftOperand(for result: Int, givenRight right: Int) -> Int {
         switch self {
-        case .add: result - right
-        case .subtract: result + right
-        case .multiply: result / right
-        case .divide: result * right
+            case .add: result - right
+            case .subtract: result + right
+            case .multiply: result / right
+            case .divide: result * right
         }
     }
 
     func rightOperand(for result: Int, givenLeft left: Int) -> Int {
         switch self {
-        case .add: result - left
-        case .subtract: left - result
-        case .multiply: result / left
-        case .divide: left / result
+            case .add: result - left
+            case .subtract: left - result
+            case .multiply: result / left
+            case .divide: left / result
         }
     }
 }
@@ -107,21 +107,21 @@ private enum Expression {
 
     func value(human: Int? = nil) -> Int {
         switch self {
-        case .number(let number): number
-        case .human(let job): human ?? job.value()
-        case let .operation(left, operation, right):
-            operation.apply(left.value(human: human), right.value(human: human))
+            case let .number(number): number
+            case let .human(job): human ?? job.value()
+            case let .operation(left, operation, right):
+                operation.apply(left.value(human: human), right.value(human: human))
         }
     }
 
     func humanValue(toYell target: Int) -> Int {
         switch self {
-        case .human: target
-        case let .operation(.number(left), operation, right):
-            right.humanValue(toYell: operation.rightOperand(for: target, givenLeft: left))
-        case let .operation(left, operation, right):
-            left.humanValue(toYell: operation.leftOperand(for: target, givenRight: right.value()))
-        case .number: preconditionFailure("A constant cannot be solved for humn")
+            case .human: target
+            case let .operation(.number(left), operation, right):
+                right.humanValue(toYell: operation.rightOperand(for: target, givenLeft: left))
+            case let .operation(left, operation, right):
+                left.humanValue(toYell: operation.leftOperand(for: target, givenRight: right.value()))
+            case .number: preconditionFailure("A constant cannot be solved for humn")
         }
     }
 }

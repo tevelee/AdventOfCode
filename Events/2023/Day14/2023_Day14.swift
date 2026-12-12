@@ -13,7 +13,7 @@ public final class AoC_2023_Day14: Puzzle {
         }
         let width = rows.first?.count ?? 0
         guard rows.allSatisfy({ $0.count == width }) else { throw ParseError() }
-        platform = Platform(tiles: rows.flatMap { $0 }, width: width, height: rows.count)
+        platform = Platform(tiles: rows.flatMap(\.self), width: width, height: rows.count)
     }
 
     public func solvePart1() -> Int {
@@ -57,14 +57,14 @@ private struct Platform: Hashable {
 
     mutating func tilt(_ direction: Direction) {
         switch direction {
-        case .north:
-            for x in 0..<width { rollLine(from: x, step: width, count: height) }
-        case .west:
-            for y in 0..<height { rollLine(from: y * width, step: 1, count: width) }
-        case .south:
-            for x in 0..<width { rollLine(from: (height - 1) * width + x, step: -width, count: height) }
-        case .east:
-            for y in 0..<height { rollLine(from: (y + 1) * width - 1, step: -1, count: width) }
+            case .north:
+                for x in 0..<width { rollLine(from: x, step: width, count: height) }
+            case .west:
+                for y in 0..<height { rollLine(from: y * width, step: 1, count: width) }
+            case .south:
+                for x in 0..<width { rollLine(from: (height - 1) * width + x, step: -width, count: height) }
+            case .east:
+                for y in 0..<height { rollLine(from: (y + 1) * width - 1, step: -1, count: width) }
         }
     }
 
@@ -73,11 +73,11 @@ private struct Platform: Hashable {
         var index = start
         for _ in 0..<count {
             switch tiles[index] {
-            case .cube: nextOpen = index + step
-            case .round:
-                if index != nextOpen { tiles.swapAt(index, nextOpen) }
-                nextOpen += step
-            case .empty: break
+                case .cube: nextOpen = index + step
+                case .round:
+                    if index != nextOpen { tiles.swapAt(index, nextOpen) }
+                    nextOpen += step
+                case .empty: break
             }
             index += step
         }

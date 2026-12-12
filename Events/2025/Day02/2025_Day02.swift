@@ -26,7 +26,7 @@ public final class AoC_2025_Day2: Puzzle {
             }.min()!
         }
     }
-    
+
     public func solve(next: @escaping (Int, Int) -> Int) -> Int {
         ranges.sum { range in
             let first = next(range.lowerBound - 1, range.upperBound)
@@ -35,10 +35,10 @@ public final class AoC_2025_Day2: Puzzle {
                 .sum()
         }
     }
-    
+
     private static func nextInvalid(after number: Int, repetitions: Int) -> Int {
         let digits = number.digits
-        
+
         guard digits.count.isMultiple(of: repetitions) && !digits.allSatisfy({ $0 == 9 }) else {
             return nextInvalid(after: pow10(digits.count), repetitions: repetitions)
         }
@@ -48,16 +48,16 @@ public final class AoC_2025_Day2: Puzzle {
 
         func repeating(segment: Int) -> Int {
             var candidate = 0
-            for _ in 1 ... repetitions {
+            for _ in 1...repetitions {
                 candidate = candidate * placeValue + segment
             }
             return candidate
         }
-        
+
         let candidate = repeating(segment: segment)
         return candidate > number ? candidate : repeating(segment: segment + 1)
     }
-    
+
     private static let pow10 = memoize { pow($0, base: 10) }
 }
 

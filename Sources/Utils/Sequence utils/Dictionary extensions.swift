@@ -1,12 +1,12 @@
-extension Dictionary where Value: Hashable {
-    @inlinable public var flipped: [Value: Key] {
-        Dictionary<Value, Key>(lazy.map { ($0.value, $0.key) }, uniquingKeysWith: takeOldest)
+public extension Dictionary where Value: Hashable {
+    @inlinable var flipped: [Value: Key] {
+        [Value: Key](lazy.map { ($0.value, $0.key) }, uniquingKeysWith: takeOldest)
     }
 }
 
-extension Dictionary where Value == Int {
+package extension Dictionary where Value == Int {
     /// Each successor inherits its source's count, including repeated successors.
-    @inlinable package func distributingCounts<Successors: Sequence>(
+    @inlinable func distributingCounts<Successors: Sequence>(
         to successors: (Key) -> Successors
     ) -> [Successors.Element: Int] where Successors.Element: Hashable {
         reduce(into: [:]) { counts, entry in
@@ -17,8 +17,8 @@ extension Dictionary where Value == Int {
     }
 }
 
-extension Dictionary {
-    @inlinable public func mapKeys<NewKey: Hashable>(_ transform: (Key) -> NewKey, uniquingKeysWith: (Value, Value) -> Value = takeNewest) -> [NewKey: Value] {
-        Dictionary<NewKey, Value>(map { (transform($0.key), $0.value) }, uniquingKeysWith: uniquingKeysWith)
+public extension Dictionary {
+    @inlinable func mapKeys<NewKey: Hashable>(_ transform: (Key) -> NewKey, uniquingKeysWith: (Value, Value) -> Value = takeNewest) -> [NewKey: Value] {
+        [NewKey: Value](map { (transform($0.key), $0.value) }, uniquingKeysWith: uniquingKeysWith)
     }
 }

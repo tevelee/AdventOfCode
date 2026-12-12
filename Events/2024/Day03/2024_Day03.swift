@@ -1,5 +1,5 @@
-import Utils
 import RegexBuilder
+import Utils
 
 public final class AoC_2024_Day3: Puzzle {
     private let instructions: String
@@ -39,7 +39,7 @@ public final class AoC_2024_Day3: Puzzle {
                     enabled = true
                 case ("don't()", _, _):
                     enabled = false
-                case (_, let lhs?, let rhs?) where enabled:
+                case let (_, lhs?, rhs?) where enabled:
                     return lhs * rhs
                 default:
                     break

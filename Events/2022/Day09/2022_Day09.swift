@@ -66,14 +66,14 @@ private struct Position: Hashable {
 
     mutating func move(in direction: Direction) {
         switch direction {
-        case .up:
-            y += 1
-        case .down:
-            y -= 1
-        case .left:
-            x -= 1
-        case .right:
-            x += 1
+            case .up:
+                y += 1
+            case .down:
+                y -= 1
+            case .left:
+                x -= 1
+            case .right:
+                x += 1
         }
     }
 

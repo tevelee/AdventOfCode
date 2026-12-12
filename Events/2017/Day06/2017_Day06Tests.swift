@@ -22,7 +22,7 @@ extension Year2017 {
         func reallocationCycles() throws {
             let problem = try CurrentPuzzle("0 2 7 0")
             #expect((1...5).map { problem.banks(after: $0) } == [
-                [2, 4, 1, 2], [3, 1, 2, 3], [0, 2, 3, 4], [1, 3, 4, 1], [2, 4, 1, 2]
+                [2, 4, 1, 2], [3, 1, 2, 3], [0, 2, 3, 4], [1, 3, 4, 1], [2, 4, 1, 2],
             ])
         }
 

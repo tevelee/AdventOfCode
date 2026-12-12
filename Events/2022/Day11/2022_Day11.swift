@@ -144,7 +144,7 @@ public final class AoC_2022_Day11: Puzzle {
                                                rhs: rhs == "old" ? nil : worry(rhs),
                                                multiplies: operation == "*")
                 return Monkey(number: id, startingItems: startingItems, operation: inspection, divisor: divisor,
-                             ifDivisible: ifDivisible, otherwise: otherwise)
+                              ifDivisible: ifDivisible, otherwise: otherwise)
             }
         }
     }

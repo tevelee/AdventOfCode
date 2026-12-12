@@ -39,7 +39,7 @@ private struct SpringRecord {
         }
 
         // A suffix is determined by the next spring and the next damaged group.
-        var cache = Array(repeating: Array<Int?>(repeating: nil, count: springs.count), count: damagedGroups.count)
+        var cache = Array(repeating: [Int?](repeating: nil, count: springs.count), count: damagedGroups.count)
         func count(from spring: Int, nextGroup: Int) -> Int {
             guard nextGroup < damagedGroups.count else {
                 return spring > (lastDamagedSpring ?? -1) ? 1 : 0

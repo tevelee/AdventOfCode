@@ -10,7 +10,7 @@ public final class AoC_2025_Day10: Puzzle {
             let match = try diagram.parse(line, as: "machine diagram")
             let lights = match.lights.map { $0 == "#" }
             let joltages = match.joltages.integers
-            let buttons = match.buttons.matches(of: button).map { $0.output.integers }
+            let buttons = match.buttons.matches(of: button).map(\.output.integers)
             guard lights.count == joltages.count, buttons.allSatisfy({ $0.allSatisfy(lights.indices.contains) }) else {
                 throw ParseError("Machine wiring does not match the panel")
             }
@@ -71,7 +71,7 @@ private struct ButtonPanel {
             for presses in byParity[target.map { $0 % 2 }, default: []] {
                 let remainder = zip(target, presses.increments).map(-)
                 guard remainder.allSatisfy({ $0 >= 0 }),
-                    let pairs = minimumPresses(remainder.map { $0 / 2 })
+                      let pairs = minimumPresses(remainder.map { $0 / 2 })
                 else { continue }
                 let count = presses.count + 2 * pairs
                 best = min(best ?? count, count)

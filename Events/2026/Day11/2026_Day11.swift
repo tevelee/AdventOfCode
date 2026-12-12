@@ -13,7 +13,7 @@ public final class AoC_2026_Day11: Puzzle {
 
     public func solvePart2() -> Int {
         instructions.reversed()
-            .reduce(RangeSet(2026 ..< 2027)) { $1.combine($0) }
+            .reduce(RangeSet(2026..<2027)) { $1.combine($0) }
             .ranges
             .sum(of: \.count)
     }
@@ -29,7 +29,7 @@ private struct Instruction {
         }
         operation = try Operation(match.assignment)
         range = switch (match.comparison, match.limit.flatMap { Int($0) }) {
-            case let ("<", limit?): .min ..< limit
+            case let ("<", limit?): .min..<limit
             case let (">", limit?): limit + 1 ..< .max
             default: .min ..< .max
         }
@@ -77,7 +77,7 @@ private enum Operation {
 
     func apply(to range: Range<Int>) -> Range<Int> {
         let (first, last) = (apply(to: range.lowerBound), apply(to: range.upperBound - 1))
-        return min(first, last) ..< max(first, last) + 1
+        return min(first, last)..<max(first, last) + 1
     }
 }
 

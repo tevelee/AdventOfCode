@@ -40,7 +40,7 @@ extension Year2017 {
         func fourTwists() throws {
             let problem = try CurrentPuzzle("3,4,1,5")
             #expect((1...4).map { problem.sparseHash(listSize: 5, twists: $0) } == [
-                [2, 1, 0, 3, 4], [4, 3, 0, 1, 2], [4, 3, 0, 1, 2], [3, 4, 2, 1, 0]
+                [2, 1, 0, 3, 4], [4, 3, 0, 1, 2], [4, 3, 0, 1, 2], [3, 4, 2, 1, 0],
             ])
         }
 

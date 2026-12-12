@@ -55,14 +55,14 @@ public final class AoC_2023_Day10: Puzzle {
 private extension Character {
     var pipeOpenings: [GridDirection] {
         switch self {
-        case "|": [.up, .down]
-        case "-": [.left, .right]
-        case "L": [.up, .right]
-        case "J": [.up, .left]
-        case "7": [.down, .left]
-        case "F": [.down, .right]
-        case "S": [.up, .down, .left, .right]
-        default: []
+            case "|": [.up, .down]
+            case "-": [.left, .right]
+            case "L": [.up, .right]
+            case "J": [.up, .left]
+            case "7": [.down, .left]
+            case "F": [.down, .right]
+            case "S": [.up, .down, .left, .right]
+            default: []
         }
     }
 }

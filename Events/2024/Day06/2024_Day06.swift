@@ -16,9 +16,9 @@ public final class AoC_2024_Day6: Puzzle {
             for (column, tile) in line.enumerated() {
                 let position = Position(x: column, y: row)
                 switch tile {
-                case "#": obstacles.insert(position)
-                case "^": start = position
-                default: break
+                    case "#": obstacles.insert(position)
+                    case "^": start = position
+                    default: break
                 }
             }
         }
@@ -100,11 +100,11 @@ private struct Guard: Hashable {
     func distanceAhead(to obstruction: Position) -> Int? {
         let distance: Int
         switch heading {
-        case .up where position.x == obstruction.x: distance = position.y - obstruction.y
-        case .down where position.x == obstruction.x: distance = obstruction.y - position.y
-        case .left where position.y == obstruction.y: distance = position.x - obstruction.x
-        case .right where position.y == obstruction.y: distance = obstruction.x - position.x
-        default: return nil
+            case .up where position.x == obstruction.x: distance = position.y - obstruction.y
+            case .down where position.x == obstruction.x: distance = obstruction.y - position.y
+            case .left where position.y == obstruction.y: distance = position.x - obstruction.x
+            case .right where position.y == obstruction.y: distance = obstruction.x - position.x
+            default: return nil
         }
         return distance > 0 ? distance : nil
     }

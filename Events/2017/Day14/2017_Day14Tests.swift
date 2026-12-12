@@ -24,7 +24,7 @@ extension Year2017 {
             let corner = (0..<8).map { String(problem.usedSquares(row: $0).prefix(8)) }
             #expect(corner == [
                 "##.#.#..", ".#.#.#.#", "....#.#.", "#.#.##.#",
-                ".##.#...", "##..#..#", ".#...#..", "##.#.##."
+                ".##.#...", "##..#..#", ".#...#..", "##.#.##.",
             ])
         }
 
@@ -33,7 +33,7 @@ extension Year2017 {
             let problem = try CurrentPuzzle("flqrgnkx")
             let seeds: [SIMD2<Int>] = [
                 .init(0, 0), .init(3, 0), .init(5, 0), .init(7, 1), .init(4, 2),
-                .init(6, 2), .init(0, 3), .init(2, 3), .init(7, 3)
+                .init(6, 2), .init(0, 3), .init(2, 3), .init(7, 3),
             ]
             let regions = seeds.map { problem.region(containing: $0) }
             let rows = (0..<8).map { y in

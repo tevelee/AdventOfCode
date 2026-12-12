@@ -95,7 +95,6 @@ extension Year2024 {
             #expect(problem.solvePart2() == 1_206)
         }
 
-
         @Test(.tags(.live))
         func live() throws {
             let problem = try CurrentPuzzle()

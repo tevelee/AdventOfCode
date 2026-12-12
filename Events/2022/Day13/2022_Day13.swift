@@ -48,10 +48,10 @@ private enum Packet: Decodable {
     init(from decoder: Decoder) throws {
         if var items = try? decoder.unkeyedContainer() {
             var packets: [Packet] = []
-            while !items.isAtEnd { packets.append(try items.decode(Packet.self)) }
+            while !items.isAtEnd { try packets.append(items.decode(Packet.self)) }
             self = .list(packets)
         } else {
-            self = .integer(try decoder.singleValueContainer().decode(Int.self))
+            self = try .integer(decoder.singleValueContainer().decode(Int.self))
         }
     }
 
@@ -61,20 +61,20 @@ private enum Packet: Decodable {
 
     private func compared(to other: Packet) -> ComparisonResult {
         switch (self, other) {
-        case let (.integer(left), .integer(right)):
-            if left == right { return .orderedSame }
-            return left < right ? .orderedAscending : .orderedDescending
-        case (.integer, .list):
-            return Packet.list([self]).compared(to: other)
-        case (.list, .integer):
-            return compared(to: .list([other]))
-        case let (.list(left), .list(right)):
-            for (a, b) in zip(left, right) {
-                let order = a.compared(to: b)
-                if order != .orderedSame { return order }
-            }
-            if left.count == right.count { return .orderedSame }
-            return left.count < right.count ? .orderedAscending : .orderedDescending
+            case let (.integer(left), .integer(right)):
+                if left == right { return .orderedSame }
+                return left < right ? .orderedAscending : .orderedDescending
+            case (.integer, .list):
+                return Packet.list([self]).compared(to: other)
+            case (.list, .integer):
+                return compared(to: .list([other]))
+            case let (.list(left), .list(right)):
+                for (a, b) in zip(left, right) {
+                    let order = a.compared(to: b)
+                    if order != .orderedSame { return order }
+                }
+                if left.count == right.count { return .orderedSame }
+                return left.count < right.count ? .orderedAscending : .orderedDescending
         }
     }
 }

@@ -3,7 +3,7 @@ import Utils
 public final class AoC_2023_Day1: Puzzle {
     private let input: Input
     private static let words = [
-        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     ]
 
     public init(_ input: Input) {

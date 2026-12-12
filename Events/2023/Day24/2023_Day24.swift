@@ -89,7 +89,7 @@ private extension Trajectory {
         }
         guard var equations else { return nil }
         func value(_ unknown: Unknown) -> Int128? {
-            guard case .unique(let values) = equations.solution(for: unknown) else { return nil }
+            guard case let .unique(values) = equations.solution(for: unknown) else { return nil }
             return Int128(exactly: values[0])
         }
         guard let x = value(.x), let y = value(.y), let z = value(.z),

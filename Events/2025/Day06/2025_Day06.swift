@@ -31,9 +31,9 @@ public final class AoC_2025_Day6: Puzzle {
     private func grandTotal(of problems: [[Int]]) -> Int {
         zip(problems, operators).sum { operands, operation in
             switch operation {
-            case "+": operands.sum()
-            case "*": operands.product()
-            default: 0
+                case "+": operands.sum()
+                case "*": operands.product()
+                default: 0
             }
         }
     }

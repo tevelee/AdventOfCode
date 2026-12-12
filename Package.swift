@@ -34,15 +34,15 @@ private func event(
     let inputs = paths(inputDays ?? solutionDays, suffix: ".txt")
     let statements = paths(part1 ?? solutionDays, suffix: "_Part1.md") + paths(part2 ?? solutionDays, suffix: "_Part2.md")
     let dependencies: [Target.Dependency] = switch year {
-    case 2026: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]
-    case 2022: utilsAndAsyncAlgorithms + [.product(name: "BigInt", package: "BigInt")]
-    case 2020...2025: utilsAndAsyncAlgorithms
-    default: ["Utils"]
+        case 2026: utilsAndAsyncAlgorithms + [.product(name: "Graphs", package: "swift-graphs")]
+        case 2022: utilsAndAsyncAlgorithms + [.product(name: "BigInt", package: "BigInt")]
+        case 2020...2025: utilsAndAsyncAlgorithms
+        default: ["Utils"]
     }
     let swiftSettings: [SwiftSetting]? = switch year {
-    case 2023, 2024: lapack
-    case 2025: nil
-    default: [.swiftLanguageMode(.v6)]
+        case 2023, 2024: lapack
+        case 2025: nil
+        default: [.swiftLanguageMode(.v6)]
     }
 
     return Event(
@@ -81,25 +81,25 @@ let package = Package(
     name: "AdventOfCode",
     platforms: [
         .macOS(.v15),
-        .iOS(.v18)
+        .iOS(.v18),
     ],
     products: [
         .executable(name: "FetchEvents", targets: ["FetchEvents"]),
-        .library(name: "AoC_2023", targets: ["AoC-2023"])
+        .library(name: "AoC_2023", targets: ["AoC-2023"]),
     ],
     dependencies: [
-         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
-         .package(url: "https://github.com/apple/swift-async-algorithms.git", from: "1.0.0"),
-         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
-         .package(url: "https://github.com/apple/swift-collections.git", from: "1.0.0"),
-         .package(url: "https://github.com/attaswift/BigInt.git", from: "5.7.0"),
-         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
-         .package(
-             url: "https://github.com/tevelee/swift-graphs.git",
-             .upToNextMinor(from: "0.8.0"),
-             traits: [.defaults, "GridGraph", "Optimization", "Advanced"]
-         ),
-         .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.40.0"),
+        .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
+        .package(url: "https://github.com/apple/swift-async-algorithms.git", from: "1.0.0"),
+        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
+        .package(url: "https://github.com/apple/swift-collections.git", from: "1.0.0"),
+        .package(url: "https://github.com/attaswift/BigInt.git", from: "5.7.0"),
+        .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.4.3"),
+        .package(
+            url: "https://github.com/tevelee/swift-graphs.git",
+            .upToNextMinor(from: "0.8.0"),
+            traits: [.defaults, "GridGraph", "Optimization", "Advanced"]
+        ),
+        .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.40.0"),
     ],
     targets: events.map(\.target) + [
         .executableTarget(

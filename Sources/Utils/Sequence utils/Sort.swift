@@ -1,9 +1,9 @@
-extension Collection {
-    @inlinable public func sorted<T>(by selector: (Element) -> T) -> [Element] where T: Comparable {
+public extension Collection {
+    @inlinable func sorted<T: Comparable>(by selector: (Element) -> T) -> [Element] {
         sorted(by: selector, comparator: <)
     }
 
-    @inlinable public func sorted<T>(by selector: (Element) -> T, comparator: (T, T) -> Bool) -> [Element] where T: Comparable {
+    @inlinable func sorted<T: Comparable>(by selector: (Element) -> T, comparator: (T, T) -> Bool) -> [Element] {
         sorted { comparator(selector($0), selector($1)) }
     }
 }

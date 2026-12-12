@@ -18,9 +18,9 @@ public final class AoC_2021_Day2: Puzzle {
     public func solvePart1() async throws -> Int {
         try await followCourse { position, command, distance in
             switch command {
-            case .up: position.depth -= distance
-            case .down: position.depth += distance
-            case .forward: position.horizontal += distance
+                case .up: position.depth -= distance
+                case .down: position.depth += distance
+                case .forward: position.horizontal += distance
             }
         }
     }
@@ -29,11 +29,11 @@ public final class AoC_2021_Day2: Puzzle {
         var aim = 0
         return try await followCourse { position, command, distance in
             switch command {
-            case .up: aim -= distance
-            case .down: aim += distance
-            case .forward:
-                position.horizontal += distance
-                position.depth += aim * distance
+                case .up: aim -= distance
+                case .down: aim += distance
+                case .forward:
+                    position.horizontal += distance
+                    position.depth += aim * distance
             }
         }
     }

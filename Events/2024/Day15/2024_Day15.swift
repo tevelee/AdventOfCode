@@ -16,10 +16,10 @@ public final class AoC_2024_Day15: Puzzle {
             for (x, tile) in row.enumerated() {
                 let position = Position(x: x, y: y)
                 switch tile {
-                case "#": walls.insert(position)
-                case "O": boxes.insert(position)
-                case "@": robot = position
-                default: break
+                    case "#": walls.insert(position)
+                    case "O": boxes.insert(position)
+                    case "@": robot = position
+                    default: break
                 }
             }
         }
@@ -93,8 +93,8 @@ private enum BoxWidth {
 
     func cells(startingAt left: Position) -> [Position] {
         switch self {
-        case .single: [left]
-        case .wide: [left, left.moved(.right)]
+            case .single: [left]
+            case .wide: [left, left.moved(.right)]
         }
     }
 }
@@ -102,11 +102,11 @@ private enum BoxWidth {
 private extension GridDirection {
     init?(instruction: Character) {
         switch instruction {
-        case "^": self = .up
-        case "<": self = .left
-        case "v": self = .down
-        case ">": self = .right
-        default: return nil
+            case "^": self = .up
+            case "<": self = .left
+            case "v": self = .down
+            case ">": self = .right
+            default: return nil
         }
     }
 }

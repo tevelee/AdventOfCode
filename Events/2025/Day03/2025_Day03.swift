@@ -14,13 +14,13 @@ public final class AoC_2025_Day3: Puzzle {
     public func solvePart2() async throws -> Int {
         try await totalOutputJoltage(using: 12)
     }
-    
+
     private func totalOutputJoltage(using batteryCount: Int) async throws -> Int {
         try await banks.sum { bank in
             Int(digits: highestJoltageDigits(in: bank[...], choosing: batteryCount))
         }
     }
-    
+
     private func highestJoltageDigits(in bank: ArraySlice<Int>, choosing count: Int) -> [Int] {
         guard count > 0 else { return [] }
         let candidates = bank.dropLast(count - 1)

@@ -9,7 +9,7 @@ public final class AoC_2023_Day16: Puzzle {
         guard let width = tiles.first?.count, width > 0,
               tiles.allSatisfy({ $0.count == width }) else { throw ParseError() }
         self.width = width
-        self.height = tiles.count
+        height = tiles.count
 
         // Every beam entering a tile in the same direction has the same exits.
         var exits: [BeamExits] = []
@@ -87,13 +87,13 @@ private enum Heading: Int, CaseIterable {
 
     func leaving(_ tile: Character) -> (Self, Self?) {
         switch (tile, self) {
-        case ("|", .left), ("|", .right): (.up, .down)
-        case ("-", .up), ("-", .down): (.left, .right)
-        case ("/", .up), (#"\"#, .down): (.right, nil)
-        case ("/", .down), (#"\"#, .up): (.left, nil)
-        case ("/", .left), (#"\"#, .right): (.down, nil)
-        case ("/", .right), (#"\"#, .left): (.up, nil)
-        default: (self, nil)
+            case ("|", .left), ("|", .right): (.up, .down)
+            case ("-", .up), ("-", .down): (.left, .right)
+            case ("/", .up), (#"\"#, .down): (.right, nil)
+            case ("/", .down), (#"\"#, .up): (.left, nil)
+            case ("/", .left), (#"\"#, .right): (.down, nil)
+            case ("/", .right), (#"\"#, .left): (.up, nil)
+            default: (self, nil)
         }
     }
 }

@@ -29,7 +29,7 @@ struct PuzzleBenchmark<Puzzle> {
         Benchmark("\(name) Part 1") { benchmark in
             let puzzle = try makePuzzle(input)
             benchmark.startMeasurement()
-            blackHole(try await part1(puzzle))
+            try await blackHole(part1(puzzle))
             benchmark.stopMeasurement()
             withExtendedLifetime(puzzle) {}
         }
@@ -43,9 +43,9 @@ struct PuzzleBenchmark<Puzzle> {
 
         Benchmark("\(name) Part 2") { benchmark in
             let puzzle = try makePuzzle(input)
-            blackHole(try await part1(puzzle))
+            try await blackHole(part1(puzzle))
             benchmark.startMeasurement()
-            blackHole(try await part2(puzzle))
+            try await blackHole(part2(puzzle))
             benchmark.stopMeasurement()
             withExtendedLifetime(puzzle) {}
         }

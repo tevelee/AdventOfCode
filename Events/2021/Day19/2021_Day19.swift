@@ -9,7 +9,7 @@ public final class AoC_2021_Day19: Puzzle {
     private lazy var scanners = locateScanners()
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -49,7 +49,7 @@ public final class AoC_2021_Day19: Puzzle {
         var located = [LocatedScanner(id: 0, position: .zero, beacons: Array(origin.beacons))]
         var remaining = Set(reports.keys).subtracting([0])
         var next = 0
-        while next < located.count && !remaining.isEmpty {
+        while next < located.count, !remaining.isEmpty {
             let reference = located[next]
             next += 1
             for id in remaining {

@@ -69,7 +69,7 @@ func register2024() {
         part1: { $0.solvePart1() },
         part2: { $0.solvePart2() }
     )
-    PuzzleBenchmark(2024, day: 18, { try AoC_2024_Day18($0, range: 0...70) }).measure(
+    PuzzleBenchmark(2024, day: 18) { try AoC_2024_Day18($0, range: 0...70) }.measure(
         part1: { $0.solvePart1(limit: 1024) },
         part2: { $0.solvePart2() }
     )

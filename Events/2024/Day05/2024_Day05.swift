@@ -48,6 +48,6 @@ private struct OrderingRules {
     }
 }
 
-private extension Array where Element == Int {
+private extension [Int] {
     var middlePage: Int { self[count / 2] }
 }

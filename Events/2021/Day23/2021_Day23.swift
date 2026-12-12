@@ -4,7 +4,7 @@ public final class AoC_2021_Day23: Puzzle {
     private let diagram: [String]
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -46,11 +46,11 @@ public final class AoC_2021_Day23: Puzzle {
 
         init?(_ symbol: Character) {
             switch symbol {
-            case "A": self = .amber
-            case "B": self = .bronze
-            case "C": self = .copper
-            case "D": self = .desert
-            default: return nil
+                case "A": self = .amber
+                case "B": self = .bronze
+                case "C": self = .copper
+                case "D": self = .desert
+                default: return nil
             }
         }
 
@@ -58,10 +58,10 @@ public final class AoC_2021_Day23: Puzzle {
 
         var energyPerStep: Int {
             switch self {
-            case .amber: 1
-            case .bronze: 10
-            case .copper: 100
-            case .desert: 1_000
+                case .amber: 1
+                case .bronze: 10
+                case .copper: 100
+                case .desert: 1_000
             }
         }
     }

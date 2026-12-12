@@ -30,7 +30,7 @@ extension Year2015 {
             let problem = try CurrentPuzzle(example)
             let routes = [
                 ["Dublin", "London", "Belfast"], ["London", "Dublin", "Belfast"], ["London", "Belfast", "Dublin"],
-                ["Dublin", "Belfast", "London"], ["Belfast", "Dublin", "London"], ["Belfast", "London", "Dublin"]
+                ["Dublin", "Belfast", "London"], ["Belfast", "Dublin", "London"], ["Belfast", "London", "Dublin"],
             ]
             #expect(routes.map { problem.distance(along: $0) } == [982, 605, 659, 659, 605, 982])
         }

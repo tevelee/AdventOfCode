@@ -125,13 +125,13 @@ package struct LinearSystem<Variable: Hashable> {
             constants = Array(repeating: 0, count: dimensions)
             for (operand, coefficient) in equation.terms {
                 switch operand {
-                case .variable(let name):
-                    guard coefficient != 0 else { continue }
-                    let column = variables.append(name).index
-                    combined[column, default: 0] += coefficient
-                case .constant(let values):
-                    guard values.count == dimensions else { throw .invalidRightHandSideCount }
-                    for i in values.indices { constants[i] -= coefficient * values[i] }
+                    case let .variable(name):
+                        guard coefficient != 0 else { continue }
+                        let column = variables.append(name).index
+                        combined[column, default: 0] += coefficient
+                    case let .constant(values):
+                        guard values.count == dimensions else { throw .invalidRightHandSideCount }
+                        for i in values.indices { constants[i] -= coefficient * values[i] }
                 }
             }
             coefficients = combined.filter { $0.value != 0 }

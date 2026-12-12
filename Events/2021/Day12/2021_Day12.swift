@@ -2,7 +2,7 @@ public final class AoC_2021_Day12: Puzzle {
     private let passages: [Cave: Set<Cave>]
 
     public convenience init(_ input: Input) throws {
-        self.init(try input.wholeInput)
+        try self.init(input.wholeInput)
     }
 
     public convenience init(_ inputFileURL: URL) throws {
@@ -42,9 +42,9 @@ public final class AoC_2021_Day12: Puzzle {
 
         init(_ name: Substring) {
             switch name {
-            case "start": self = .start
-            case "end": self = .end
-            default: self = name.allSatisfy(\.isLowercase) ? .small(String(name)) : .large(String(name))
+                case "start": self = .start
+                case "end": self = .end
+                default: self = name.allSatisfy(\.isLowercase) ? .small(String(name)) : .large(String(name))
             }
         }
     }

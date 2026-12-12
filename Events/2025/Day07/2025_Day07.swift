@@ -8,7 +8,7 @@ public final class AoC_2025_Day7: Puzzle {
         let lines = try input.wholeInput.lines.map(Array.init)
         guard let start = lines.first?.firstIndex(of: "S") else { throw ParseError() }
         self.start = start
-        self.splittersByRow = lines.dropFirst().map { line in
+        splittersByRow = lines.dropFirst().map { line in
             Set(line.indices.filter { line[$0] == "^" })
         }
     }
